@@ -3489,7 +3489,8 @@ if (document.readyState === "loading") {
 <script>
 // Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });
+  // klappt es nicht (manche eingebauten Browser erlauben es nicht), läuft die App trotzdem, nur eben nicht offline
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
 }
 // bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
