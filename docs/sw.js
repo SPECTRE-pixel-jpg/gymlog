@@ -1,6 +1,6 @@
 // Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)
 // Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.
-const VERSION = "gymlog-30218af3d391";
+const VERSION = "gymlog-9bd47f4bd2e5";
 const DATEIEN = [
   "./",
   "./icons/icon-180.png",
@@ -16,8 +16,10 @@ const DATEIEN = [
   "./manifest.webmanifest"
 ];
 
+// cache: "reload" holt jede Datei frisch vom Server (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); }));
+  const frisch = DATEIEN.map(function (d) { return new Request(d, { cache: "reload" }); });
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(frisch); }).then(function () { return self.skipWaiting(); }));
 });
 
 // alte Versionen löschen und sofort übernehmen
