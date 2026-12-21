@@ -34,10 +34,11 @@ test("zyklus-anlegen", async (page) => {
   await tag(page, "2026-12-16");
   await page.click('nav.leiste button[data-tab="splits"]');
   await page.click('[data-aktion="zyklus-neu"]');
-  // ohne Fokus-Übung geht es nicht
+  assert.strictEqual(await page.locator("#zyklus-fokus").count(), 0, "Muskelaufbau misst alle Übungen, also keine Auswahl");
+  await page.click('[data-aktion="wahl"][data-wert="kraft"]');
+  // beim Ziel Kraft geht es ohne Fokus-Übung nicht
   await page.click('[data-aktion="zyklus-starten"]');
   assert.ok((await page.textContent("#meldung-zyklus")).includes("mindestens eine Fokus-Übung"));
-  await page.click('[data-aktion="wahl"][data-wert="kraft"]');
   await page.click('[data-aktion="wahl"][data-wert="6"]');
   for (const id of ["bankdruecken", "kniebeugen", "kreuzheben"]) {
     await page.click('[data-aktion="fokus-neu"]');
@@ -57,6 +58,17 @@ test("zyklus-anlegen", async (page) => {
   const karte = await page.textContent("#zyklus-karte");
   assert.ok(karte.includes("Kraft") && karte.includes("Woche 1 von 6") && karte.includes("0 von 3 Trainings"), karte);
   assert.strictEqual(await page.locator('[data-aktion="zyklus-neu"]').count(), 0, "nur einer gleichzeitig");
+});
+
+test("muskelaufbau-ohne-auswahl-anlegen", async (page) => {
+  await page.evaluate(() => oeffneZyklusFormular());
+  // erst Kraft mit Übung gewählt, dann doch Muskelaufbau: die Auswahl wird nicht mitgespeichert
+  await page.click('[data-aktion="wahl"][data-wert="kraft"]');
+  await page.evaluate(() => { zyklusEntwurf.fokus = ["bankdruecken"]; });
+  await page.click('[data-aktion="wahl"][data-wert="muskel"]');
+  await page.click('[data-aktion="zyklus-starten"]');
+  assert.deepStrictEqual(await page.evaluate(() => [daten.zyklen[0].ziel, daten.zyklen[0].fokus]), ["muskel", []]);
+  assert.ok((await page.textContent("#tab-zyklus")).includes("Muskelaufbau"));
 });
 
 test("zyklus-start-am-wochenende", async (page) => {
@@ -236,6 +248,49 @@ test("ergebnis-und-abschliessen", async (page) => {
   assert.strictEqual(await page.locator('[data-aktion="zyklus-neu"]').count(), 1, "ein neuer geht wieder");
 });
 
+test("alle-uebungen-gemessen", async (page) => {
+  await tag(page, "2026-12-30");
+  for (const ziel of ["muskel", "abnahme"]) {
+    await page.evaluate(() => { daten.zyklen = []; daten.trainings = []; });
+    await zyklus(page, { ziel, fokus: [] });
+    await training(page, "2026-12-01", "latzug", [[8, 50]]);   // vor dem Zyklus: zählt nicht
+    await training(page, "2026-12-15", "bankdruecken", [[8, 60]]);
+    await training(page, "2026-12-22", "bankdruecken", [[8, 66]]);
+    await training(page, "2026-12-15", "kniebeugen", [[8, 100]]);
+    await training(page, "2026-12-22", "kniebeugen", [[8, 100]]);
+    await training(page, "2026-12-15", "liegestuetze", [[20, 0]]);
+    await training(page, "2026-12-22", "liegestuetze", [[25, 0]]);
+    await training(page, "2026-12-22", "seitheben", [[8, 10]]);
+    await page.evaluate(() => oeffneZyklus("z1"));
+    const text = (await page.textContent("#zyklus-kraft")).replace(/\u00a0/g, " ");
+    assert.ok(text.includes("76 → 84 kg+10 %") && text.includes("127 → 127 kg±0 %"), text);
+    assert.ok(text.includes("20 → 25 Wdh+25 %"), "ohne Zusatzgewicht zählen Wiederholungen: " + text);
+    assert.ok(text.includes("Seitheben13 kg") && !text.includes("Latzug"), text);
+    assert.strictEqual(await page.textContent("#zyklus-schnitt"), "+5 %", "Schnitt nur aus Übungen mit Gewicht");
+  }
+});
+
+test("lange-liste-aufklappen", async (page) => {
+  await tag(page, "2026-12-30");
+  await zyklus(page, { fokus: [] });
+  for (const id of ["bankdruecken", "kniebeugen", "latzug", "rudern", "seitheben", "beinpresse", "face-pulls"]) await training(page, "2026-12-15", id, [[8, 40]]);
+  await page.evaluate(() => oeffneZyklus("z1"));
+  assert.strictEqual(await page.locator("#zyklus-kraft .zyklus-kraft").count(), 5);
+  await page.click('[data-aktion="zyklus-alle"]');
+  assert.strictEqual(await page.locator("#zyklus-kraft .zyklus-kraft").count(), 7);
+  assert.strictEqual(await page.locator('[data-aktion="zyklus-alle"]').count(), 0);
+});
+
+test("kraft-misst-nur-fokus", async (page) => {
+  await tag(page, "2026-12-30");
+  await zyklus(page, { ziel: "kraft" });
+  await training(page, "2026-12-15", "bankdruecken", [[5, 60]]);
+  await training(page, "2026-12-15", "seitheben", [[8, 10]]);
+  assert.deepStrictEqual(await page.evaluate(() => zyklusUebungen(daten.zyklen[0])), ["bankdruecken"]);
+  await page.evaluate(() => oeffneZyklus("z1"));
+  assert.strictEqual(await page.locator("#zyklus-schnitt").count(), 0);
+});
+
 test("vorzeitig-beenden-und-loeschen", async (page) => {
   await tag(page, "2026-12-23");
   await zyklus(page);
@@ -345,12 +400,14 @@ test("zyklus-englisch", async (page) => {
     return funde;
   }).then((f) => assert.deepStrictEqual(f, [], ort));
   await page.evaluate(() => { zeigeTab("splits"); }); await reste("Splits leer");
-  await page.evaluate(() => { oeffneZyklusFormular(); zyklusEntwurf.fokus = ["bankdruecken"]; zeigeZyklus(); }); await reste("Formular");
+  await page.evaluate(() => { oeffneZyklusFormular(); zyklusEntwurf.ziel = "kraft"; zyklusEntwurf.fokus = ["bankdruecken"]; zeigeZyklus(); }); await reste("Formular");
   assert.deepStrictEqual(await page.locator("#tab-zyklus p.feld-label").allTextContents(), ["Goal", "Duration", "Start", "Focus exercises (1 to 3)"]);
   await zyklus(page, { ziel: "kraft" });
   await training(page, "2026-12-15", "bankdruecken", [[8, 60]]);
   await page.evaluate(() => { trageGewichtEin("2026-12-15", 80); trageGewichtEin("2026-12-29", 79); zeigeTab("start"); }); await reste("Start");
   await page.evaluate(() => oeffneZyklus("z1")); await reste("Seite");
+  await page.evaluate(() => { daten.zyklen[0].ziel = "muskel"; ["kniebeugen", "latzug", "rudern", "seitheben", "beinpresse", "liegestuetze"].forEach((u, i) => ["2026-12-15", "2026-12-22"].forEach((d) => daten.trainings.push({ id: u + d, datum: d, start: null, ende: null, uebungen: [{ uebungId: u, saetze: [{ wdh: 8, kg: i === 5 ? 0 : 20 }] }] }))); oeffneZyklus("z1"); }); await reste("Seite mit allen Übungen");
+  await page.evaluate(() => { daten.zyklen[0].ziel = "kraft"; });
   await page.evaluate(() => { starteTraining(["bankdruecken", "kniebeugen"]); oeffneUebung(0); }); await reste("Training");
   assert.ok((await page.innerText("#training-vorschlag")).startsWith("Today: 1 × 3–5 at"));
 });

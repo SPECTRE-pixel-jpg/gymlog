@@ -576,6 +576,7 @@
   .zyklus-kraft > span:first-child { min-width: 0; overflow-wrap: break-word; }
   .zyklus-kraft > span:last-child { flex-shrink: 0; }
   .zyklus-prozent { display: inline-block; min-width: 3.2em; text-align: right; font-weight: 600; color: var(--text); }
+  .zyklus-mehr { width: 100%; margin-bottom: -10px; border-top: var(--linie) solid var(--rand); border-radius: 0; }
   .zyklus-klein { margin: -8px 0 12px; font-size: calc(15 * var(--pt)); }
   .zyklus-weg { display: inline-grid; place-items: center; width: 36px; height: 32px; margin: -6px -10px -6px 2px; padding: 0; vertical-align: middle; color: var(--pfeil); background: none; border: none; }
   .zyklus-weg .icon { width: 16px; height: 16px; stroke-width: 2.4; }
@@ -978,7 +979,7 @@ const EN = {
   "Startet am {datum}": "Starts {datum}", "Geschafft": "Completed", "Woche {n} von {alle}": "Week {n} of {alle}", "{n} von {ziel} Trainings": "{n} of {ziel} workouts", "bis {datum}": "until {datum}",
   "noch kein Training": "no workout yet", "Eine Woche ohne Training. Nachholen oder weitermachen?": "One week without a workout. Make it up or move on?", "{n} Wochen ohne Training. Nachholen oder weitermachen?": "{n} weeks without a workout. Make them up or move on?",
   "Nachholen": "Make up", "Weitermachen": "Move on", "Mesozyklus geschafft": "Mesocycle completed", "Ergebnis": "Results", "Wochenschnitt": "Weekly average", "{kg} seit Beginn": "{kg} since the start",
-  "Keine Einträge": "No entries", "Heute in kg": "Today in kg", "Eintragen": "Add", "Eintrag löschen": "Delete entry", "Erholungswoche": "Deload week", "von {n}": "of {n}", "geschätztes 1RM": "estimated 1RM",
+  "Keine Einträge": "No entries", "Heute in kg": "Today in kg", "Eintragen": "Add", "Eintrag löschen": "Delete entry", "Erholungswoche": "Deload week", "von {n}": "of {n}", "geschätztes 1RM": "estimated 1RM", "im Schnitt seit Beginn": "on average since the start", "Alle {n} Übungen zeigen": "Show all {n} exercises",
   "Mesozyklus abschließen": "Finish mesocycle", "Vorzeitig beenden": "End early", "Mesozyklus löschen": "Delete mesocycle", "Mesozyklus jetzt beenden? Das Ergebnis bleibt gespeichert.": "End the mesocycle now? The results will be kept.",
   "Mesozyklus löschen? Deine Trainings bleiben erhalten.": "Delete the mesocycle? Your workouts will be kept.",
   "Heute: {saetze}": "Today: {saetze}", "Heute: {saetze} mit {gewicht}": "Today: {saetze} at {gewicht}", "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 10 reps.",
@@ -3688,15 +3689,43 @@ function vorschlagText(uebungId, v) {
   return T("Heute: {saetze} mit {gewicht}", { saetze: saetze, gewicht: min === max ? gewichtText(x, min) : gewichtText(x, min) + " – " + gewichtText(x, max) });
 }
 
-// Kraft einer Fokus-Übung im Zyklus (geschätztes 1RM): { anfang, jetzt } oder null ohne Training.
-// Anfang ist das erste Training im Zyklus, jetzt der bessere Wert der letzten zwei; die Erholungswoche zählt nicht.
-function zyklusKraft(z, uebungId) {
+// Alle Trainings des Zyklus, an denen die Kraft gemessen wird (ohne die leichte Erholungswoche), älteste zuerst
+function zyklusMessTrainings(z) {
   const bis = z.beendet !== null && z.beendet < zyklusEnde(z) ? z.beendet : zyklusEnde(z);
-  const werte = trainingsChronologisch().filter(function (t) { return t.datum >= z.start && t.datum <= bis && !warErholung(t.datum); })
-    .map(function (t) { return saetzeAus([t], uebungId); }).filter(function (s) { return s.length > 0; })
-    .map(function (saetze) { return Math.max.apply(null, saetze.map(function (s) { return schaetze1RM(uebungId, s); })); });
-  if (werte.length === 0) return null;
-  return { anfang: werte[0], jetzt: werte.length === 1 ? null : Math.max.apply(null, werte.slice(1).slice(-2)) };
+  return trainingsChronologisch().filter(function (t) { return t.datum >= z.start && t.datum <= bis && !warErholung(t.datum); });
+}
+
+// Welche Übungen gemessen werden: beim Ziel Kraft die Fokus-Übungen, sonst alle, die im Zyklus trainiert wurden (die häufigsten zuerst)
+function zyklusUebungen(z) {
+  if (z.ziel === "kraft") return z.fokus;
+  const anzahl = {};
+  zyklusMessTrainings(z).forEach(function (t) {
+    t.uebungen.forEach(function (ue) { anzahl[ue.uebungId] = (anzahl[ue.uebungId] || 0) + 1; });
+  });
+  return Object.keys(anzahl).sort(function (a, b) { return anzahl[b] - anzahl[a] || uebungsName(a).localeCompare(uebungsName(b), sprache()); });
+}
+
+// Kraft einer Übung im Zyklus: { anfang, jetzt, prozent, inWdh } oder null ohne Training. Gemessen wird das geschätzte 1RM,
+// bei Körpergewichtsübungen ohne Zusatz die meisten Wiederholungen (inWdh). Anfang ist das erste Training im Zyklus,
+// jetzt der bessere Wert der letzten zwei; nach nur einem Training sind jetzt und prozent null.
+function zyklusKraft(z, uebungId) {
+  const einheiten = zyklusMessTrainings(z).map(function (t) { return saetzeAus([t], uebungId); }).filter(function (s) { return s.length > 0; });
+  if (einheiten.length === 0) return null;
+  const x = findeUebung(uebungId);
+  const inWdh = !!(x && x.koerpergewicht) && einheiten.every(function (saetze) { return saetze.every(function (s) { return s.kg === 0; }); });
+  const werte = einheiten.map(function (saetze) {
+    return Math.max.apply(null, saetze.map(function (s) { return inWdh ? s.wdh : schaetze1RM(uebungId, s); }));
+  });
+  const jetzt = werte.length === 1 ? null : Math.max.apply(null, werte.slice(1).slice(-2));
+  return { anfang: werte[0], jetzt: jetzt, prozent: jetzt === null || werte[0] === 0 ? null : (jetzt - werte[0]) / werte[0] * 100, inWdh: inWdh };
+}
+
+// Durchschnittliche Veränderung in Prozent über alle gemessenen Übungen mit Gewicht oder null, wenn es noch keine zweite Messung gibt
+// (Wiederholungen bleiben draußen: von 10 auf 12 Liegestütze wären schon 20 %)
+function zyklusKraftSchnitt(z) {
+  const werte = zyklusUebungen(z).map(function (id) { return zyklusKraft(z, id); })
+    .filter(function (k) { return k !== null && k.prozent !== null && !k.inWdh; }).map(function (k) { return k.prozent; });
+  return werte.length === 0 ? null : werte.reduce(function (summe, p) { return summe + p; }, 0) / werte.length;
 }
 
 // Gemachte und geplante Trainings bis heute (Wochen, die nachgeholt werden, zählen nicht)
@@ -3723,6 +3752,8 @@ function zyklusGewichte(z) {
 
 let zyklusEntwurf = null;   // Eingaben im Formular für einen neuen Zyklus (null = Formular zu)
 let zyklusOffen = null;     // Id des Zyklus, dessen Seite offen ist
+let zyklusListeGanz = false;   // true, wenn die Liste der gemessenen Übungen ganz aufgeklappt ist
+const ZYKLUS_LISTE_KURZ = 5;    // so viele Übungen stehen zuerst da
 
 // "Woche 3 von 5", "Startet am 04.01.2027" oder "Geschafft"
 function zyklusStandText(z) {
@@ -3747,19 +3778,31 @@ function zyklusTrainingsText(z) {
   return T("{n} von {ziel} Trainings", { n: t.gemacht, ziel: t.geplant });
 }
 
-// Eine Zeile je Fokus-Übung: Name, "78 → 82 kg" und die Veränderung in Prozent
+// Veränderung als Text: "+5 %", "−3 %" oder "±0 %"
+function prozentText(prozent) {
+  const p = Math.round(prozent);
+  return (p > 0 ? "+" + p : p < 0 ? "−" + (-p) : "±0") + (sprache() === "en" ? "%" : " %");
+}
+
+// Inhalt der Karte "Kraft": beim Ziel Muskelaufbau und Abnahme groß der Schnitt, darunter eine Zeile je Übung
+// (Name, "78 → 82 kg" oder "10 → 12 Wdh" und die Veränderung in Prozent)
 function zyklusKraftZeilenHtml(z) {
-  return z.fokus.map(function (id) {
+  const alle = zyklusUebungen(z);
+  if (alle.length === 0) return '<p class="gedimmt">' + T("noch kein Training") + '</p>';
+  const schnitt = z.ziel === "kraft" ? null : zyklusKraftSchnitt(z);
+  let html = schnitt === null ? "" : '<p class="best-gross"><span class="wert-gross" id="zyklus-schnitt">' + prozentText(schnitt) + '</span></p><p class="gedimmt zyklus-klein">' + T("im Schnitt seit Beginn") + '</p>';
+  html += (zyklusListeGanz ? alle : alle.slice(0, ZYKLUS_LISTE_KURZ)).map(function (id) {
     const k = zyklusKraft(z, id);
     let wert = T("noch kein Training");
-    let prozent = "";
     if (k !== null) {
-      wert = Math.round(k.anfang) + (k.jetzt === null ? "" : " → " + Math.round(k.jetzt)) + "\u00a0kg";
-      const p = k.jetzt === null ? null : Math.round((k.jetzt - k.anfang) / k.anfang * 100);
-      if (p !== null) prozent = '<span class="zyklus-prozent">' + (p > 0 ? "+" + p : p < 0 ? "−" + (-p) : "±0") + (sprache() === "en" ? "%" : " %") + '</span>';
+      const zahlen = Math.round(k.anfang) + (k.jetzt === null ? "" : " → " + Math.round(k.jetzt));
+      wert = k.inWdh ? T("{n} Wdh", { n: zahlen }) : zahlen + "\u00a0kg";
+      if (k.prozent !== null) wert += '<span class="zyklus-prozent">' + prozentText(k.prozent) + '</span>';
     }
-    return '<p class="zyklus-kraft"><span>' + escapeHtml(uebungsName(id)) + '</span><span class="gedimmt">' + wert + prozent + '</span></p>';
+    return '<p class="zyklus-kraft"><span>' + escapeHtml(uebungsName(id)) + '</span><span class="gedimmt">' + wert + '</span></p>';
   }).join("");
+  if (!zyklusListeGanz && alle.length > ZYKLUS_LISTE_KURZ) html += '<button class="btn-klein zyklus-mehr" data-aktion="zyklus-alle">' + T("Alle {n} Übungen zeigen", { n: alle.length }) + '</button>';
+  return html;
 }
 
 // Bereich "Mesozyklus" oben im Tab Splits: der aktive Zyklus als Karte oder ein Knopf zum Anlegen, darunter die früheren
@@ -3877,10 +3920,10 @@ function zyklusFormularHtml() {
     }).join("") + '</div>' +
     '<p class="feld-label">' + T("Dauer") + '</p>' + zyklusWahlHtml("wochen", ZYKLUS_DAUER.map(function (n) { return [n, T("{n} Wochen", { n: n })]; })) +
     '<p class="feld-label">' + T("Beginn") + '</p>' + zyklusWahlHtml("wann", [["jetzt", T("Diese Woche")], ["montag", T("Nächster Montag")]]) +
-    '<p class="feld-label">' + T("Fokus-Übungen (1 bis 3)") + '</p><div class="split-tag" id="zyklus-fokus">' + e.fokus.map(function (id, n) {
+    (e.ziel === "kraft" ? '<p class="feld-label">' + T("Fokus-Übungen (1 bis 3)") + '</p><div class="split-tag" id="zyklus-fokus">' + e.fokus.map(function (id, n) {
       return '<div class="split-uebung"><span class="split-uebung-name">' + escapeHtml(uebungsName(id)) + '</span>' +
         '<button class="t-gefahr" data-aktion="fokus-weg" data-n="' + n + '" aria-label="' + T("Übung entfernen") + '">' + icon("zu") + '</button></div>';
-    }).join("") + (e.fokus.length < FOKUS_HOECHSTENS ? '<div class="split-tag-aktionen"><button class="btn-klein" data-aktion="fokus-neu">' + icon("plus") + T("Übung hinzufügen") + '</button></div>' : "") + '</div>' +
+    }).join("") + (e.fokus.length < FOKUS_HOECHSTENS ? '<div class="split-tag-aktionen"><button class="btn-klein" data-aktion="fokus-neu">' + icon("plus") + T("Übung hinzufügen") + '</button></div>' : "") + '</div>' : "") +
     '<label class="schalter"><input id="zyklus-erholung" type="checkbox"' + (e.erholung ? " checked" : "") + '><span>' + T("Letzte Woche leichter trainieren") + '<small>' + T("Erholungswoche: weniger Sätze, leichter") + '</small></span></label>' +
     '<button class="btn btn-akzent" data-aktion="zyklus-starten">' + T("Mesozyklus starten") + '</button>';
 }
@@ -3906,6 +3949,7 @@ function oeffneZyklusFormular() {
 function oeffneZyklus(id) {
   zyklusEntwurf = null;
   zyklusOffen = id;
+  zyklusListeGanz = false;
   zeigeTab("zyklus");
   window.scrollTo(0, 0);   // auch, wenn vorher das Formular im selben Bereich offen war
 }
@@ -3914,10 +3958,10 @@ function oeffneZyklus(id) {
 function starteZyklus() {
   const e = zyklusEntwurf;
   if (aktiverZyklus() !== null) return T("Es läuft schon ein Mesozyklus.");
-  if (e.fokus.length === 0) return T("Bitte wähle mindestens eine Fokus-Übung.");
+  if (e.ziel === "kraft" && e.fokus.length === 0) return T("Bitte wähle mindestens eine Fokus-Übung.");
   const montag = wochenStart(datumText(new Date()));
   const z = {
-    id: neueSplitId("z"), ziel: e.ziel, wochen: e.wochen, start: e.wann === "jetzt" ? montag : datumPlusTage(montag, 7), fokus: e.fokus.slice(),
+    id: neueSplitId("z"), ziel: e.ziel, wochen: e.wochen, start: e.wann === "jetzt" ? montag : datumPlusTage(montag, 7), fokus: e.ziel === "kraft" ? e.fokus.slice() : [],
     erholung: e.erholung, proWoche: einstellung("wochenZiel"), pausen: [], verpasst: [], beendet: null
   };
   daten.zyklen.push(z);
@@ -3962,6 +4006,7 @@ document.getElementById("tab-zyklus").addEventListener("click", function (e) {
     if (fehler) { zeigeMeldung("meldung-zyklus", fehler, "fehler"); window.scrollTo(0, 0); }
   }
   else if (aktion === "zyklus-nachholen" || aktion === "zyklus-weiter") { klickOffeneWochen(aktion === "zyklus-nachholen"); zeigeZyklus(); }
+  else if (aktion === "zyklus-alle") { zyklusListeGanz = true; zeigeZyklus(); }
   else if (aktion === "zyklus-gewicht") klickGewichtEintragen();
   else if (aktion === "zyklus-gewicht-weg") { loescheGewicht(knopf.dataset.datum); zeigeZyklus(); }
   else if (aktion === "zyklus-abschliessen") { z.beendet = zyklusEnde(z); speichereDaten(); zeigeZyklus(); window.scrollTo(0, 0); }
