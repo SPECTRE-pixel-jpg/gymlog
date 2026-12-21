@@ -1,4 +1,3 @@
-# Nur die fertige Offline-App wird hochgeladen (GitHub Pages: Branch main, Ordner /docs)
-/*
-!/docs/
-!/.gitignore
+# Alles wird versioniert (Quellcode, Tests, Build), nur die installierten Pakete nicht.
+# GitHub Pages veröffentlicht weiterhin nur den Ordner /docs (Branch main).
+node_modules/

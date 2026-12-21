@@ -1,0 +1,24 @@
+{
+  "name": "gymlog",
+  "version": "1.0.0",
+  "description": "GymLog – Krafttraining-App (Wahlkurs Appentwicklung)",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node tests/schritt1.test.js && node tests/schritt2.test.js && node tests/schritt3.test.js && node tests/schritt4.test.js && node tests/schritt5.test.js && node tests/schritt6.test.js && node tests/schritt7.test.js && node tests/schritt8.test.js && node build.js && node tests/pwa.test.js",
+    "build": "node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "body-muscles": "1.0.0",
+    "chart.js": "4.4.1",
+    "playwright": "^1.66.0"
+  },
+  "private": true
+}
