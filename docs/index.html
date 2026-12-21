@@ -481,6 +481,7 @@
   .segment { display: flex; gap: 2px; margin: 0 0 14px; padding: 2px; background: var(--fuellung); border-radius: 9px; }
   .segment button { flex: 1; min-width: 0; min-height: 30px; padding: 0 6px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--text); background: none; border: none; border-radius: 7px; }
   .segment button.aktiv { font-weight: 600; background: var(--karte); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+  [data-thema="nacht"] .segment button.aktiv { background: var(--leiste-an); }   /* sonst hebt sich die Wahl kaum ab */
   .segment button:active:not(:disabled) { transform: none; }
   .karte .segment { margin-bottom: 12px; }
   .woche-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 -8px 10px; }
@@ -564,6 +565,31 @@
   .karte .kennzahl-kachel { padding: 0; background: none; border-radius: 0; }
   .karte .kennzahl-label { order: 0; margin: 2px 0 0; font-size: calc(13 * var(--pt)); font-weight: 400; color: var(--gedimmt); }
   .karte .kennzahl-wert { font-size: calc(28 * var(--pt)); }
+
+  /* ===== N2. Mesozyklus: Karte im Tab Splits, Seite und Formular ===== */
+  .zyklus-karte { display: block; width: 100%; text-align: left; color: var(--text); border: none; }
+  .zyklus-stand { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: calc(15 * var(--pt)); }
+  .zyklus-punkte { display: flex; gap: 7px; padding: 3px; }
+  .zyklus-punkte .punkt { width: 12px; height: 12px; }
+  .zyklus-punkte .punkt.jetzt { box-shadow: 0 0 0 2px var(--karte), 0 0 0 3.5px var(--orange); }   /* Ring = diese Woche */
+  .zyklus-kraft { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; font-size: calc(15 * var(--pt)); border-top: var(--linie) solid var(--rand); font-variant-numeric: tabular-nums; }
+  .zyklus-kraft > span:first-child { min-width: 0; overflow-wrap: break-word; }
+  .zyklus-kraft > span:last-child { flex-shrink: 0; }
+  .zyklus-prozent { display: inline-block; min-width: 3.2em; text-align: right; font-weight: 600; color: var(--text); }
+  .zyklus-klein { margin: -8px 0 12px; font-size: calc(15 * var(--pt)); }
+  .zyklus-weg { display: inline-grid; place-items: center; width: 36px; height: 32px; margin: -6px -10px -6px 2px; padding: 0; vertical-align: middle; color: var(--pfeil); background: none; border: none; }
+  .zyklus-weg .icon { width: 16px; height: 16px; stroke-width: 2.4; }
+  .einst-zeile.zyklus-eingabe { margin: 12px 0 8px; padding: 0; }
+  .zyklus-eingabe .feld-label { flex: 1; }
+  .zyklus-frage p { margin: 0 0 14px; font-size: calc(17 * var(--pt)); }
+  .zyklus-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
+  .zyklus-ziel .icon { flex-shrink: 0; width: 20px; height: 20px; color: var(--akzent); stroke-width: 2.6; }
+  #tab-zyklus .zyklus-ziel + .zyklus-ziel::before { left: 16px; }
+  .segment.zyklus-wahl { margin: 0; }
+  .segment.zyklus-wahl button { min-height: 38px; font-size: 15px; }
+  .schalter small { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
+  #training-vorschlag { margin: 0 4px 6px; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--orange); }
+  #training-vorschlag small { display: block; margin-top: 2px; font-size: calc(15 * var(--pt)); font-weight: 400; color: var(--gedimmt); }
 
   /* ===== O. Einstellungen und Datensicherung ===== */
   .feld.ungueltig { color: var(--warnung) !important; box-shadow: inset 0 0 0 2px var(--warnung); }
@@ -683,6 +709,7 @@
     <div id="splitedit-liste"></div>
     <button class="zeile-knopf btn-uebung-neu" data-aktion="tag-neu"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span data-t="Tag hinzufügen">Tag hinzufügen</span></button>
   </section>
+  <section id="tab-zyklus" class="tab"></section>
   <section id="tab-einstellungen" class="tab"></section>
 </main>
 
@@ -942,6 +969,22 @@ const EN = {
   "Name des Tages (z. B. Push)": "Name of the day (e.g. Push)", "Name des Tages": "Name of the day", "Tag löschen": "Delete day", "Noch kein Tag. Tippe unten auf „Tag hinzufügen“.": "No days yet. Tap “Add day” below.",
   "Link zum Split einfügen": "Paste the link to the split", "Split gespeichert.": "Split saved.", "ohne Namen": "unnamed", "Tag „{name}“ mit {uebungen} löschen?": "Delete day “{name}” with {uebungen}?",
   "Name des Splits": "Split name", "z. B. Mein Push/Pull": "e.g. My Push/Pull", "Tage": "Days", "Tag hinzufügen": "Add day",
+  // Mesozyklus
+  "Mesozyklus": "Mesocycle", "Neuer Mesozyklus": "New Mesocycle", "Ziel für 4 bis 6 Wochen setzen": "Set a goal for 4 to 6 weeks", "Muskelaufbau": "Muscle Gain", "Kraft": "Strength", "Abnahme": "Fat Loss",
+  "6–10 Wiederholungen, Gewicht steigern": "6–10 reps, increase the weight", "Fokus 3–5 Wiederholungen, Rest 6–10": "Focus 3–5 reps, the rest 6–10",
+  "Gewichte halten, Körpergewicht verfolgen": "Hold your weights, track your body weight", "Ziel": "Goal", "Beginn": "Start", "Nächster Montag": "Next Monday", "Fokus-Übungen (1 bis 3)": "Focus exercises (1 to 3)",
+  "Letzte Woche leichter trainieren": "Go lighter in the last week", "Mesozyklus starten": "Start mesocycle",
+  "Es läuft schon ein Mesozyklus.": "A mesocycle is already running.", "Bitte wähle mindestens eine Fokus-Übung.": "Please choose at least one focus exercise.",
+  "Startet am {datum}": "Starts {datum}", "Geschafft": "Completed", "Woche {n} von {alle}": "Week {n} of {alle}", "{n} von {ziel} Trainings": "{n} of {ziel} workouts", "bis {datum}": "until {datum}",
+  "noch kein Training": "no workout yet", "Eine Woche ohne Training. Nachholen oder weitermachen?": "One week without a workout. Make it up or move on?", "{n} Wochen ohne Training. Nachholen oder weitermachen?": "{n} weeks without a workout. Make them up or move on?",
+  "Nachholen": "Make up", "Weitermachen": "Move on", "Mesozyklus geschafft": "Mesocycle completed", "Ergebnis": "Results", "Wochenschnitt": "Weekly average", "{kg} seit Beginn": "{kg} since the start",
+  "Keine Einträge": "No entries", "Heute in kg": "Today in kg", "Eintragen": "Add", "Eintrag löschen": "Delete entry", "Erholungswoche": "Deload week", "von {n}": "of {n}", "geschätztes 1RM": "estimated 1RM",
+  "Mesozyklus abschließen": "Finish mesocycle", "Vorzeitig beenden": "End early", "Mesozyklus löschen": "Delete mesocycle", "Mesozyklus jetzt beenden? Das Ergebnis bleibt gespeichert.": "End the mesocycle now? The results will be kept.",
+  "Mesozyklus löschen? Deine Trainings bleiben erhalten.": "Delete the mesocycle? Your workouts will be kept.",
+  "Heute: {saetze}": "Today: {saetze}", "Heute: {saetze} mit {gewicht}": "Today: {saetze} at {gewicht}", "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 10 reps.",
+  "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 5 reps.", "Letztes Mal alles geschafft: 2,5 kg mehr": "You hit every rep last time: 2.5 kg more",
+  "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
+  "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Einstellungen
   "Körper &amp; Ziele": "Body &amp; Goals", "Körpergewicht in kg": "Body weight in kg", "Satz-Ziel je Muskel und Woche": "Set goal per muscle and week", "Pause in Sekunden": "Rest in seconds", "Sprache": "Language",
   "Design": "Design", "Farbthema": "Color theme", "Datensicherung": "Backup", "Daten exportieren": "Export data", "Daten importieren": "Import data", "Über": "About", "Daten bleiben nur in diesem Browser.": "Your data stays in this browser only.",
@@ -1057,6 +1100,8 @@ function standardDaten() {
     eigeneUebungen: [],
     splits: [],
     aktiverSplitId: null,
+    zyklen: [],     // Mesozyklen (Abschnitt 16b)
+    gewichte: [],   // eingetragenes Körpergewicht: { datum, kg }, älteste zuerst, je Tag höchstens eins
     einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", sprache: handySprache() },
     laufend: null
   };
@@ -1184,6 +1229,10 @@ function pruefeDaten(roh) {
   if (d.splits.indexOf(null) >= 0) return null;
   // eine aktive Split-ID, die es nicht gibt, gilt als "kein aktiver Split"
   d.aktiverSplitId = d.splits.some(function (sp) { return sp.id === roh.aktiverSplitId; }) ? roh.aktiverSplitId : null;
+  // Zyklen und Körpergewicht gibt es seit v0.6. Ein unlesbarer Eintrag wird weggelassen, damit er nicht alle Trainings ungültig macht.
+  d.zyklen = Array.isArray(roh.zyklen) ? roh.zyklen.filter(zyklusGueltig) : [];
+  d.gewichte = gueltigeGewichte(roh.gewichte);
+  if (d.gewichte.length > 0) d.einstellungen.koerpergewicht = d.gewichte[d.gewichte.length - 1].kg;
   // ein kaputtes laufendes Training wird verworfen, eine ungültige aktive Übung zeigt die Übersicht
   d.laufend = istObjekt(roh.laufend) && Array.isArray(roh.laufend.uebungen) ? roh.laufend : null;
   if (d.laufend && !(Number.isInteger(d.laufend.aktiveUebung) && d.laufend.aktiveUebung >= 0 && d.laufend.aktiveUebung < d.laufend.uebungen.length)) d.laufend.aktiveUebung = null;
@@ -1312,7 +1361,7 @@ function zuletztBenutzt(anzahl) {
 function berechneVolumen(training) {
   let summe = 0;
   training.uebungen.forEach(function (ue) {
-    ue.saetze.forEach(function (s) { summe += s.wdh * kgEffektiv(ue.uebungId, s.kg); });
+    ue.saetze.forEach(function (s) { summe += s.wdh * kgEffektiv(ue.uebungId, s.kg, training.datum); });
   });
   return summe;
 }
@@ -1321,16 +1370,53 @@ function berechneVolumen(training) {
 // 4. FORTSCHRITT und REKORDE: Logik (ohne Oberfläche, alles aus den Trainings berechnet)
 // =====================================================================
 
-// Gewicht, das wirklich bewegt wurde: bei Körpergewichtsübungen Körpergewicht plus Zusatz
-function kgEffektiv(uebungId, kg) {
-  const x = findeUebung(uebungId);
-  const extra = x && x.koerpergewicht ? einstellung("koerpergewicht") : 0;
-  return kg + extra;
+// Körpergewicht an einem Tag: der letzte Eintrag bis dahin; vor dem ersten Eintrag gilt der erste. Ohne Einträge zählt die
+// Einstellung, ohne Datum das neueste Gewicht. So bleiben alte Klimmzüge gleich viel wert, wenn man später ab- oder zunimmt.
+function gewichtAm(datum) {
+  const g = daten.gewichte;
+  if (g.length === 0) return einstellung("koerpergewicht");
+  if (datum === undefined) return g[g.length - 1].kg;
+  return g.reduce(function (kg, e) { return e.datum <= datum ? e.kg : kg; }, g[0].kg);
 }
 
-// Geschätztes Einer-Maximum nach Epley: Gewicht mal (1 + Wdh / 30); bei 1 Wdh das Gewicht selbst
+// Nur gültige Einträge, nach Datum sortiert, je Tag einer
+function gueltigeGewichte(roh) {
+  if (!Array.isArray(roh)) return [];
+  const liste = roh.filter(function (g) {
+    return istObjekt(g) && typeof g.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g.datum) && einstellungGueltig(EINSTELLUNGS_FELDER[0], g.kg);
+  }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
+  return liste.filter(function (g, i) { return i === liste.length - 1 || liste[i + 1].datum !== g.datum; }).map(function (g) { return { datum: g.datum, kg: g.kg }; });
+}
+
+// Trägt das Körpergewicht für einen Tag ein (ein Eintrag vom selben Tag wird ersetzt). Beim allerersten Eintrag wird das bisherige
+// Gewicht aus den Einstellungen für die alten Trainings festgehalten.
+function trageGewichtEin(datum, kg) {
+  const bisher = daten.einstellungen.koerpergewicht;
+  if (daten.gewichte.length === 0 && bisher !== null && daten.trainings.length > 0) {
+    const erster = trainingsChronologisch()[0].datum;
+    if (erster < datum) daten.gewichte.push({ datum: erster, kg: bisher });
+  }
+  daten.gewichte = gueltigeGewichte(daten.gewichte.filter(function (g) { return g.datum !== datum; }).concat([{ datum: datum, kg: kg }]));
+  daten.einstellungen.koerpergewicht = gewichtAm();
+  speichereDaten();
+}
+
+// Löscht den Eintrag eines Tages
+function loescheGewicht(datum) {
+  daten.gewichte = daten.gewichte.filter(function (g) { return g.datum !== datum; });
+  if (daten.gewichte.length > 0) daten.einstellungen.koerpergewicht = gewichtAm();
+  speichereDaten();
+}
+
+// Gewicht, das wirklich bewegt wurde: bei Körpergewichtsübungen Körpergewicht an diesem Tag plus Zusatz (ohne Datum: das heutige)
+function kgEffektiv(uebungId, kg, datum) {
+  const x = findeUebung(uebungId);
+  return kg + (x && x.koerpergewicht ? gewichtAm(datum) : 0);
+}
+
+// Geschätztes Einer-Maximum nach Epley: Gewicht mal (1 + Wdh / 30); bei 1 Wdh das Gewicht selbst (satz.datum: Tag des Trainings)
 function schaetze1RM(uebungId, satz) {
-  const kg = kgEffektiv(uebungId, satz.kg);
+  const kg = kgEffektiv(uebungId, satz.kg, satz.datum);
   return satz.wdh === 1 ? kg : kg * (1 + satz.wdh / 30);
 }
 
@@ -1386,7 +1472,7 @@ function verlaufFuerUebung(uebungId) {
 function bestleistungen(uebungId) {
   const saetze = saetzeAus(trainingsChronologisch(), uebungId);
   if (saetze.length === 0) return null;
-  const schwer = besterSatz(saetze, function (s) { return kgEffektiv(uebungId, s.kg); });
+  const schwer = besterSatz(saetze, function (s) { return s.kg; });   // bei Körpergewicht zählt das Zusatzgewicht
   const einsRM = besterSatz(saetze, function (s) { return schaetze1RM(uebungId, s); });
   const jeGewicht = [];
   saetze.forEach(function (s) {
@@ -1413,7 +1499,7 @@ function fuegeZuStand(stand, training) {
     const e = stand[ue.uebungId] || (stand[ue.uebungId] = { kg: -Infinity, eins: -Infinity, wdhJeKg: {} });
     ue.saetze.forEach(function (s) {
       e.kg = Math.max(e.kg, s.kg);
-      e.eins = Math.max(e.eins, schaetze1RM(ue.uebungId, s));
+      e.eins = Math.max(e.eins, schaetze1RM(ue.uebungId, { wdh: s.wdh, kg: s.kg, datum: training.datum }));
       e.wdhJeKg[s.kg] = Math.max(e.wdhJeKg[s.kg] || 0, s.wdh);
     });
   });
@@ -1431,11 +1517,10 @@ function rekordeGegenStand(stand, training) {
     if (!alt) return;
     const x = findeUebung(id);
     const jetzt = saetzeAus([training], id);
-    const kgEff = function (s) { return kgEffektiv(id, s.kg); };
     const einsRM = function (s) { return schaetze1RM(id, s); };
-    // Gewicht: nur bei echt höherem Gewicht
-    const jetztSchwer = besterSatz(jetzt, kgEff);
-    if (kgEff(jetztSchwer) > kgEffektiv(id, alt.kg)) {
+    // Gewicht: nur bei echt höherem Gewicht (bei Körpergewicht das Zusatzgewicht; selbst schwerer werden ist kein Rekord)
+    const jetztSchwer = besterSatz(jetzt, function (s) { return s.kg; });
+    if (jetztSchwer.kg > alt.kg) {
       rekorde.push({ uebungId: id, art: "gewicht", neu: gewichtText(x, jetztSchwer.kg), vorher: gewichtText(x, alt.kg) });
     }
     // 1RM: nur bei echt höherem geschätzten Einer-Maximum
@@ -1508,28 +1593,24 @@ function bestgewichteBis(training) {
   let trainings = trainingsChronologisch();
   const stelle = trainings.findIndex(function (t) { return t.id === training.id; });
   if (stelle >= 0) trainings = trainings.slice(0, stelle + 1);
-  const hoechstes = {};   // höchstes eingetragenes Gewicht je Übung
+  const best = {};
+  training.uebungen.forEach(function (ue) { best[ue.uebungId] = 0; });
   trainings.forEach(function (t) {
     t.uebungen.forEach(function (ue) {
-      ue.saetze.forEach(function (s) {
-        if (hoechstes[ue.uebungId] === undefined || s.kg > hoechstes[ue.uebungId]) hoechstes[ue.uebungId] = s.kg;
-      });
+      if (best[ue.uebungId] === undefined || ue.saetze.length === 0) return;   // nur die Übungen dieses Trainings
+      const schwerster = Math.max.apply(null, ue.saetze.map(function (s) { return s.kg; }));
+      best[ue.uebungId] = Math.max(best[ue.uebungId], kgEffektiv(ue.uebungId, schwerster, t.datum));
     });
-  });
-  // das Körpergewicht ist für alle Sätze einer Übung gleich, darum reicht es, es einmal dazuzurechnen
-  const best = {};
-  training.uebungen.forEach(function (ue) {
-    best[ue.uebungId] = hoechstes[ue.uebungId] === undefined ? 0 : kgEffektiv(ue.uebungId, hoechstes[ue.uebungId]);
   });
   return best;
 }
 
-// Reiz eines Satzes für einen Muskel: Muskelfaktor mal Wdh-Faktor mal Gewichtsfaktor (rolle: "haupt" oder "hilfs", best: Bestgewicht der Übung)
-function reizFuerSatz(uebungId, satz, rolle, best) {
+// Reiz eines Satzes für einen Muskel: Muskelfaktor mal Wdh-Faktor mal Gewichtsfaktor (rolle: "haupt" oder "hilfs", best: Bestgewicht der Übung, datum: Tag des Trainings)
+function reizFuerSatz(uebungId, satz, rolle, best, datum) {
   const muskelFaktor = rolle === "haupt" ? 1 : 0.5;
   let gewichtFaktor = 1;   // das Gewicht zählt nur bei 5 bis 10 Wdh
   if (wdhFaktor(satz.wdh) === 1 && best > 0) {
-    gewichtFaktor = Math.min(1, kgEffektiv(uebungId, satz.kg) / best);
+    gewichtFaktor = Math.min(1, kgEffektiv(uebungId, satz.kg, datum) / best);
   }
   return muskelFaktor * wdhFaktor(satz.wdh) * gewichtFaktor;
 }
@@ -1546,8 +1627,8 @@ function muskelReizFuerTraining(training) {
     const x = findeUebung(ue.uebungId);
     if (!x) return;   // unbekannte Übung (z. B. gelöscht): kein Reiz
     ue.saetze.forEach(function (s) {
-      x.haupt.forEach(function (m) { dazu(m, reizFuerSatz(ue.uebungId, s, "haupt", best[ue.uebungId])); });
-      x.hilfs.forEach(function (m) { dazu(m, reizFuerSatz(ue.uebungId, s, "hilfs", best[ue.uebungId])); });
+      x.haupt.forEach(function (m) { dazu(m, reizFuerSatz(ue.uebungId, s, "haupt", best[ue.uebungId], training.datum)); });
+      x.hilfs.forEach(function (m) { dazu(m, reizFuerSatz(ue.uebungId, s, "hilfs", best[ue.uebungId], training.datum)); });
     });
   });
   return reiz;
@@ -1642,7 +1723,7 @@ function reizText(reiz) {
 // =====================================================================
 
 // Alle Bereiche, die zeigeTab kennt
-const TAB_NAMEN = ["start", "training", "editor", "log", "fortschritt", "muskeln", "splits", "splitedit", "einstellungen"];
+const TAB_NAMEN = ["start", "training", "editor", "log", "fortschritt", "muskeln", "splits", "splitedit", "zyklus", "einstellungen"];
 // Titel der Bereiche mit eigenem Knopf in der Leiste (für den Zurück-Knopf der Einstellungen)
 const TAB_TITEL = { start: "Start", log: "Log", fortschritt: "Fortschritt", muskeln: "Muskeln", splits: "Splits" };
 let einstellungenVon = "start";   // Bereich, aus dem die Einstellungen geöffnet wurden
@@ -1684,6 +1765,8 @@ function zeigeTab(name) {
   if (name === "muskeln") { muskelZeitraum = "woche"; muskelWocheDatum = datumText(new Date()); zeigeMuskeln(); }
   // der Tab Splits wird jedes Mal neu gezeichnet (zeigeSplits steht in Abschnitt 16)
   if (name === "splits") zeigeSplits();
+  // die Seite eines Mesozyklus oder das Formular (Abschnitt 16c)
+  if (name === "zyklus") zeigeZyklus();
   // der Tab Einstellungen wird jedes Mal neu gezeichnet (zeigeEinstellungen steht in Abschnitt 19)
   if (name === "einstellungen") zeigeEinstellungen();
 }
@@ -1868,7 +1951,7 @@ function wochenKartenHtml() {
 // Zeichnet die Startseite wie die Health-Übersicht: Heute-Karte, Liste, "Diese Woche" und "Highlights"
 function zeigeStart() {
   document.getElementById("tab-start").innerHTML =
-    titelZeileHtml(T("Start")) + '<div id="meldung-start"></div>' +
+    titelZeileHtml(T("Start")) + '<div id="meldung-start"></div>' + zyklusHinweisHtml() +
     '<div class="karte held">' + heldInhaltHtml() + '</div>' + startListeHtml() +
     '<p class="abschnitt"><span>' + T("Diese Woche") + '</span><button class="abschnitt-link" data-aktion="ziele">' + T("Ziele") + '</button></p>' + wochenKartenHtml() +
     '<p class="abschnitt"><span>' + T("Highlights") + '</span></p>' + startHighlightsHtml();
@@ -1995,10 +2078,11 @@ function speichereEigeneUebung(x) {
   return null;
 }
 
-// Kommt die Übung in einem gespeicherten oder im laufenden Training oder in einem Split vor?
+// Kommt die Übung in einem gespeicherten oder im laufenden Training, in einem Split oder als Fokus eines Mesozyklus vor?
 function uebungWirdVerwendet(id) {
   const trainings = daten.laufend ? daten.trainings.concat([daten.laufend]) : daten.trainings;
   const inTraining = trainings.some(function (t) { return t.uebungen.some(function (ue) { return ue.uebungId === id; }); });
+  if (daten.zyklen.some(function (z) { return z.fokus.indexOf(id) >= 0; })) return true;
   return inTraining || daten.splits.some(function (sp) { return sp.tage.some(function (t) { return t.uebungen.indexOf(id) >= 0; }); });
 }
 
@@ -2100,7 +2184,7 @@ function starteTraining(uebungIds, herkunft) {
   daten.laufend = { id: "t" + jetzt, datum: datumText(new Date()), start: jetzt, aktiveUebung: null, uebungen: [] };
   if (herkunft) { daten.laufend.splitId = herkunft.splitId; daten.laufend.tagId = herkunft.tagId; }
   uebungIds.forEach(function (id) {
-    daten.laufend.uebungen.push({ uebungId: id, saetze: neueSaetze(id, daten.laufend.id) });
+    daten.laufend.uebungen.push({ uebungId: id, saetze: saetzeFuersTraining(id) });
   });
   zusammenfassung = null;
   stoppeTimer();
@@ -2186,7 +2270,7 @@ function satzEntfernen(ueb) {
 
 // Fügt eine Übung hinzu und öffnet gleich ihre Detailansicht
 function uebungHinzufuegen(id) {
-  daten.laufend.uebungen.push({ uebungId: id, saetze: neueSaetze(id, daten.laufend.id) });
+  daten.laufend.uebungen.push({ uebungId: id, saetze: saetzeFuersTraining(id) });
   daten.laufend.aktiveUebung = daten.laufend.uebungen.length - 1;
   speichereDaten();
   zeigeTraining();
@@ -2202,7 +2286,7 @@ function uebungEntfernen(index) {
 
 // Ersetzt die Übung durch eine andere (nur in diesem Training); die Sätze beginnen neu
 function uebungTauschen(index, neueId) {
-  daten.laufend.uebungen[index] = { uebungId: neueId, saetze: neueSaetze(neueId, daten.laufend.id) };
+  daten.laufend.uebungen[index] = { uebungId: neueId, saetze: saetzeFuersTraining(neueId) };
   speichereDaten();
   zeigeTraining();
 }
@@ -2413,7 +2497,9 @@ function detailHtml(i) {
   const x = findeUebung(ue.uebungId);
   const kgLabel = x && x.koerpergewicht ? "+ kg" : "kg";
   const aktiv = ue.saetze.findIndex(function (s) { return !s.fertig; });   // erster offener Satz
+  const v = vorschlag(ue.uebungId, daten.laufend.datum);   // Vorschlag des Mesozyklus oder null
   let html = '<h2 class="uebung-titel">' + escapeHtml(uebungsName(ue.uebungId)) + '</h2>' +
+    (v === null ? "" : '<p id="training-vorschlag">' + escapeHtml(vorschlagText(ue.uebungId, v)) + '<small>' + T(VORSCHLAG_GRUND[v.grund]) + '</small></p>') +
     '<p id="training-letzte" class="gedimmt">' + escapeHtml(letztesMalText(ue.uebungId)) + '</p>';
   ue.saetze.forEach(function (s, n) {
     html += '<div class="satz' + (s.fertig ? ' fertig' : '') + (n === aktiv ? ' aktiv' : '') + '">' +
@@ -2864,9 +2950,9 @@ function zeigeFortschrittUebersicht() {
 }
 
 // Text für das höchste Gewicht: bei Körpergewichtsübungen das effektive Gewicht wie im Diagramm, dazu in Klammern das Zusatzgewicht
-function hoechstesGewichtText(x, kg) {
+function hoechstesGewichtText(x, kg, datum) {
   if (!x || !x.koerpergewicht) return gewichtText(x, kg);
-  return kgText(kgEffektiv(x.id, kg)) + "\u00a0kg (" + gewichtText(x, kg) + ")";
+  return kgText(kgEffektiv(x.id, kg, datum)) + "\u00a0kg (" + gewichtText(x, kg) + ")";
 }
 
 // Baut die Karte "Bestleistungen" (oder nichts, wenn es noch keine gibt)
@@ -2880,7 +2966,7 @@ function bestleistungenHtml(uebungId) {
   const gross = trenn > 0 ? '<span class="wert-gross">' + escapeHtml(best.slice(0, trenn)) + '</span> <span class="einheit">' + escapeHtml(best.slice(trenn + 1)) + '</span>'
     : '<span class="wert-gross">' + escapeHtml(best) + '</span>';
   let html = '<div class="karte">' + karteKopfHtml("pokal-voll", T("Bestleistungen")) + '<p class="best-gross">' + gross + '</p>' +
-    '<p class="best-zeile"><span class="gedimmt">' + T("Höchstes Gewicht: ") + '</span>' + escapeHtml(hoechstesGewichtText(x, b.gewicht.kg) + " × " + b.gewicht.wdh + " · " + logDatumText(b.gewicht.datum)) + '</p>' +
+    '<p class="best-zeile"><span class="gedimmt">' + T("Höchstes Gewicht: ") + '</span>' + escapeHtml(hoechstesGewichtText(x, b.gewicht.kg, b.gewicht.datum) + " × " + b.gewicht.wdh + " · " + logDatumText(b.gewicht.datum)) + '</p>' +
     '<p class="best-zeile"><span class="gedimmt">' + T("Bestes 1RM: ") + '</span>' + escapeHtml("≈ " + Math.round(b.einsRM.wert) + "\u00a0kg (" + gewichtText(x, b.einsRM.kg) + " × " + b.einsRM.wdh + ") · " + logDatumText(b.einsRM.datum)) + '</p>' +
     '<p class="best-zeile gedimmt">' + T("Wiederholungen je Gewicht") + '</p><div class="best-chips">';
   b.wdhJeGewicht.forEach(function (g) {
@@ -3276,7 +3362,7 @@ function vorlageKarteHtml(v, index) {
 // Zeichnet den Tab: eigene Splits, darunter die Vorlagen
 function zeigeSplits() {
   let html = titelZeileHtml(T("Splits"), kapselKnopfHtml("split-einfuegen", "export", T("Geteilten Split einfügen")) + kapselKnopfHtml("split-neu", "plus", T("Neuer Split"))) + '<div id="meldung-splits"></div>' +
-    '<p class="abschnitt erster">' + T("Meine Splits") + '</p>';
+    zyklusBereichHtml() + '<p class="abschnitt">' + T("Meine Splits") + '</p>';
   html += daten.splits.length === 0 ? '<div class="karte">' + leerHtml("splits", T("Noch kein eigener Split. Lege einen an oder starte mit einer Vorlage.")) + '</div>'
     : daten.splits.map(splitKarteHtml).join("");
   html += '<p class="abschnitt">' + T("Vorlagen") + '</p><div class="karte vorlagen-gruppe">' + SPLIT_VORLAGEN.map(vorlageKarteHtml).join("") + '</div>';
@@ -3347,6 +3433,8 @@ document.getElementById("tab-splits").addEventListener("click", function (e) {
   if (!knopf) return;
   const aktion = knopf.dataset.aktion;
   if (aktion === "split-neu") oeffneSplitEditor(null);
+  else if (aktion === "zyklus-neu") oeffneZyklusFormular();
+  else if (aktion === "zyklus-oeffnen") oeffneZyklus(knopf.dataset.id);
   else if (aktion === "split-einfuegen") {
     const text = window.prompt(T("Link zum Split einfügen"));
     if (text) fuegeGeteiltenSplitEin(text);
@@ -3412,6 +3500,489 @@ document.getElementById("tab-splitedit").addEventListener("input", function (e) 
 });
 
 // =====================================================================
+// 16b. MESOZYKLUS: Logik (Wochen, Vorschläge fürs Training, Auswertung; ohne Oberfläche)
+// =====================================================================
+
+// Ein Mesozyklus ist ein Ziel für 4 bis 6 Wochen. Er legt sich über den Split: Der Split sagt, welche Übungen dran sind,
+// der Zyklus schlägt Wiederholungen und Gewicht vor. Gespeichert wird nur, was man auswählt; Vorschläge und Ergebnisse
+// werden wie die Rekorde jedes Mal neu aus den Trainings berechnet.
+const ZYKLUS_ZIELE = {
+  muskel: { name: "Muskelaufbau", text: "6–10 Wiederholungen, Gewicht steigern" },
+  kraft: { name: "Kraft", text: "Fokus 3–5 Wiederholungen, Rest 6–10" },
+  abnahme: { name: "Abnahme", text: "Gewichte halten, Körpergewicht verfolgen" }
+};
+const ZYKLUS_DAUER = [4, 5, 6];   // mögliche Wochen
+const FOKUS_HOECHSTENS = 3;       // so viele Fokus-Übungen sind erlaubt
+const KG_SCHRITT = 2.5;           // um so viel wird gesteigert oder gesenkt
+
+// Kurze Begründung zu jedem Vorschlag
+const VORSCHLAG_GRUND = {
+  neu: "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.",
+  neuKraft: "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.",
+  mehr: "Letztes Mal alles geschafft: 2,5 kg mehr",
+  gleich: "Gleiches Gewicht, mehr Wiederholungen",
+  weniger: "Zweimal zu schwer: 2,5 kg weniger",
+  umgerechnet: "Auf den neuen Bereich umgerechnet",
+  wiederholung: "Eine Wiederholung mehr als letztes Mal",
+  halten: "Gewicht halten",
+  erholung: "Erholungswoche: weniger Sätze, leichter"
+};
+
+// Ist das ein Zyklus, den die App selbst so speichern würde?
+function zyklusGueltig(z) {
+  const istTag = function (d) { return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && datumText(datumAlsDate(d)) === d; };
+  return istObjekt(z) && istId(z.id) && ZYKLUS_ZIELE[z.ziel] !== undefined && ZYKLUS_DAUER.indexOf(z.wochen) >= 0 &&
+    istTag(z.start) && wochenStart(z.start) === z.start && Array.isArray(z.fokus) && z.fokus.length <= FOKUS_HOECHSTENS && z.fokus.every(istId) &&
+    Number.isInteger(z.proWoche) && z.proWoche >= 1 && z.proWoche <= 7 && Array.isArray(z.pausen) && z.pausen.every(istTag) &&
+    Array.isArray(z.verpasst) && z.verpasst.every(istTag) && (z.beendet === null || istTag(z.beendet));
+}
+
+// Der laufende oder geplante Zyklus (es gibt höchstens einen) oder null
+function aktiverZyklus() {
+  return daten.zyklen.find(function (z) { return z.beendet === null; }) || null;
+}
+
+// Alle Kalenderwochen des Zyklus der Reihe nach: { montag, nr, erholung }; nachgeholte Wochen ohne Training haben nr = null und verlängern ihn
+function zyklusWochen(z) {
+  const liste = [];
+  let montag = z.start;
+  let nr = 0;
+  while (nr < z.wochen) {
+    if (z.pausen.indexOf(montag) >= 0) liste.push({ montag: montag, nr: null, erholung: false });
+    else {
+      nr++;
+      liste.push({ montag: montag, nr: nr, erholung: z.erholung && nr === z.wochen });
+    }
+    montag = datumPlusTage(montag, 7);
+  }
+  return liste;
+}
+
+// Letzter Tag des Zyklus (Sonntag der letzten Woche)
+function zyklusEnde(z) {
+  const wochen = zyklusWochen(z);
+  return datumPlusTage(wochen[wochen.length - 1].montag, 6);
+}
+
+// Die Woche des Zyklus, in der ein Datum liegt, oder null (davor, danach oder nach vorzeitigem Beenden)
+function wocheAm(z, datum) {
+  if (z.beendet !== null && datum > z.beendet) return null;
+  const montag = wochenStart(datum);
+  return zyklusWochen(z).find(function (w) { return w.montag === montag; }) || null;
+}
+
+// Wo steht der Zyklus heute: "geplant", "laeuft" oder "vorbei"
+function zyklusPhase(z) {
+  const heute = datumText(new Date());
+  if (z.beendet !== null) return "vorbei";
+  if (heute < z.start) return "geplant";
+  return heute > zyklusEnde(z) ? "vorbei" : "laeuft";
+}
+
+// Trainings in der Woche, die mit diesem Montag beginnt
+function trainingsInWoche(montag) {
+  const bis = datumPlusTage(montag, 6);
+  return daten.trainings.filter(function (t) { return t.datum >= montag && t.datum <= bis; }).length;
+}
+
+// Vergangene Wochen ohne ein einziges Training, für die noch nicht entschieden ist, ob sie nachgeholt werden (die Erholungswoche zählt nicht)
+function offeneWochen(z) {
+  const dieseWoche = wochenStart(datumText(new Date()));
+  return zyklusWochen(z).filter(function (w) {
+    return w.nr !== null && !w.erholung && w.montag < dieseWoche && z.verpasst.indexOf(w.montag) < 0 && trainingsInWoche(w.montag) === 0;
+  }).map(function (w) { return w.montag; });
+}
+
+// Antwort auf die Frage nach verpassten Wochen: nachholen verlängert den Zyklus, sonst zählen sie als verpasst
+function entscheideOffeneWochen(z, nachholen) {
+  let offen = offeneWochen(z);
+  while (offen.length > 0) {   // durch das Verlängern können weitere leere Wochen in den Zyklus rutschen
+    offen.forEach(function (m) { (nachholen ? z.pausen : z.verpasst).push(m); });
+    offen = nachholen ? offeneWochen(z) : [];
+  }
+  speichereDaten();
+}
+
+// Lag dieser Tag in der Erholungswoche eines Zyklus?
+function warErholung(datum) {
+  return daten.zyklen.some(function (z) { const w = wocheAm(z, datum); return w !== null && w.erholung; });
+}
+
+// Alle Trainings mit dieser Übung, älteste zuerst: { datum, saetze }. Erholungswochen fehlen, weil dort absichtlich leichter
+// trainiert wurde; nur wenn es sonst nichts gibt, zählen sie mit.
+function einheitenMit(uebungId) {
+  const alle = trainingsChronologisch().map(function (t) { return { datum: t.datum, saetze: saetzeAus([t], uebungId) }; })
+    .filter(function (e) { return e.saetze.length > 0; });
+  const normale = alle.filter(function (e) { return !warErholung(e.datum); });
+  return normale.length > 0 ? normale : alle;
+}
+
+// Rundet auf 2,5 kg ab; bei Gewichten bleiben mindestens 2,5 kg, bei Körpergewicht geht auch 0
+function rundeKg(kg, x) {
+  return Math.max(x && x.koerpergewicht ? 0 : KG_SCHRITT, Math.floor(kg / KG_SCHRITT + 0.0001) * KG_SCHRITT);
+}
+
+// Vorschlag für eine Übung an einem Tag: { saetze, von, bis, grund } oder null, wenn kein Zyklus läuft
+function vorschlag(uebungId, datum) {
+  const z = aktiverZyklus();
+  const woche = z ? wocheAm(z, datum) : null;
+  if (woche === null || woche.nr === null) return null;
+  const x = findeUebung(uebungId);
+  const schwer = z.ziel === "kraft" && z.fokus.indexOf(uebungId) >= 0;
+  const von = schwer ? 3 : 6;
+  const bis = schwer ? 5 : 10;
+  const ergebnis = function (saetze, grund) { return { saetze: saetze, von: von, bis: bis, grund: grund }; };
+  const alle = einheitenMit(uebungId);
+  const letzte = alle.length > 0 ? alle[alle.length - 1].saetze : [];
+  const ohneGewicht = letzte.every(function (s) { return s.kg === 0; });
+  // noch nie gemacht (oder nur alte Einträge mit 0 kg): 3 Sätze, das Gewicht wählt man selbst
+  if (letzte.length === 0 || (ohneGewicht && !(x && x.koerpergewicht))) {
+    return ergebnis([1, 2, 3].map(function () { return { wdh: bis, kg: 0 }; }), schwer ? "neuKraft" : "neu");
+  }
+  // Erholungswoche: halb so viele Sätze, rund 10 % leichter
+  if (woche.erholung) {
+    return ergebnis(letzte.slice(0, Math.ceil(letzte.length / 2)).map(function (s) {
+      return ohneGewicht ? { wdh: Math.max(1, Math.round(s.wdh * 0.8)), kg: 0 } : { wdh: von, kg: rundeKg(s.kg * 0.9, x) };
+    }), "erholung");
+  }
+  if (z.ziel === "abnahme") return ergebnis(letzte.map(function (s) { return { wdh: s.wdh, kg: s.kg }; }), "halten");
+  // Körpergewicht ohne Zusatz (Liegestütze, Crunches …): eine Wiederholung mehr statt mehr Gewicht
+  if (ohneGewicht) return ergebnis(letzte.map(function (s) { return { wdh: Math.min(200, s.wdh + 1), kg: 0 }; }), "wiederholung");
+  const zielWdh = Math.max(von, bis - 2);   // Startwert nach einem neuen Gewicht
+  const mitNeuemGewicht = function (kg) { return function (s) { return { wdh: zielWdh, kg: Math.min(1000, kg(s)) }; }; };
+  const imZyklus = alle.filter(function (e) { return e.datum >= z.start; });
+  // erstes Mal im Zyklus und bisher ein ganz anderer Bereich (z. B. 8 Wdh, jetzt 3–5): über das 1RM umrechnen
+  const wdh = letzte.map(function (s) { return s.wdh; });
+  if (imZyklus.length === 0 && (Math.max.apply(null, wdh) > bis || Math.max.apply(null, wdh) < von)) {
+    const einsRM = letzte.reduce(function (summe, s) { return summe + schaetze1RM(uebungId, s); }, 0) / letzte.length;
+    const eigenes = kgEffektiv(uebungId, 0, datum);   // bei Körpergewichtsübungen das Körpergewicht, sonst 0
+    return ergebnis(letzte.map(mitNeuemGewicht(function () { return rundeKg(einsRM / (1 + bis / 30) - eigenes, x); })), "umgerechnet");
+  }
+  if (wdh.every(function (w) { return w >= bis; })) return ergebnis(letzte.map(mitNeuemGewicht(function (s) { return s.kg + KG_SCHRITT; })), "mehr");
+  // zu schwer heißt: im Schnitt unter der unteren Grenze, und das zweimal nacheinander
+  const zuSchwer = function (e) { return e.saetze.reduce(function (summe, s) { return summe + s.wdh; }, 0) / e.saetze.length < von; };
+  if (imZyklus.length >= 2 && imZyklus.slice(-2).every(zuSchwer)) {
+    return ergebnis(letzte.map(mitNeuemGewicht(function (s) { return Math.max(x && x.koerpergewicht ? 0 : KG_SCHRITT, s.kg - KG_SCHRITT); })), "weniger");
+  }
+  return ergebnis(letzte.map(function (s) { return { wdh: Math.max(von, Math.min(bis, s.wdh + 1)), kg: s.kg }; }), "gleich");
+}
+
+// Sätze für eine Übung im Live-Training: der Vorschlag des Zyklus, ohne Zyklus wie letztes Mal
+function saetzeFuersTraining(uebungId) {
+  const v = vorschlag(uebungId, daten.laufend.datum);
+  if (v === null) return neueSaetze(uebungId, daten.laufend.id);
+  return v.saetze.map(function (s) { return { wdh: s.wdh, kg: s.kg, fertig: false }; });
+}
+
+// Vorschlag als Text: "Heute: 3 × 6–10 mit 62,5 kg"
+function vorschlagText(uebungId, v) {
+  const x = findeUebung(uebungId);
+  const wdh = v.saetze.map(function (s) { return s.wdh; });
+  const kg = v.saetze.map(function (s) { return s.kg; });
+  const feste = ["wiederholung", "halten"].indexOf(v.grund) >= 0 || (v.grund === "erholung" && kg.every(function (k) { return k === 0; }));
+  const gleich = wdh.every(function (w) { return w === wdh[0]; });
+  const saetze = !feste ? wdh.length + " × " + v.von + "–" + v.bis : gleich ? wdh.length + " × " + wdh[0] : wdh.join(" · ");
+  if (kg.every(function (k) { return k === 0; })) return T("Heute: {saetze}", { saetze: saetze });
+  const min = Math.min.apply(null, kg);
+  const max = Math.max.apply(null, kg);
+  return T("Heute: {saetze} mit {gewicht}", { saetze: saetze, gewicht: min === max ? gewichtText(x, min) : gewichtText(x, min) + " – " + gewichtText(x, max) });
+}
+
+// Kraft einer Fokus-Übung im Zyklus (geschätztes 1RM): { anfang, jetzt } oder null ohne Training.
+// Anfang ist das erste Training im Zyklus, jetzt der bessere Wert der letzten zwei; die Erholungswoche zählt nicht.
+function zyklusKraft(z, uebungId) {
+  const bis = z.beendet !== null && z.beendet < zyklusEnde(z) ? z.beendet : zyklusEnde(z);
+  const werte = trainingsChronologisch().filter(function (t) { return t.datum >= z.start && t.datum <= bis && !warErholung(t.datum); })
+    .map(function (t) { return saetzeAus([t], uebungId); }).filter(function (s) { return s.length > 0; })
+    .map(function (saetze) { return Math.max.apply(null, saetze.map(function (s) { return schaetze1RM(uebungId, s); })); });
+  if (werte.length === 0) return null;
+  return { anfang: werte[0], jetzt: werte.length === 1 ? null : Math.max.apply(null, werte.slice(1).slice(-2)) };
+}
+
+// Gemachte und geplante Trainings bis heute (Wochen, die nachgeholt werden, zählen nicht)
+function zyklusTrainings(z) {
+  const heute = datumText(new Date());
+  const bis = z.beendet !== null ? z.beendet : heute;
+  const wochen = zyklusWochen(z).filter(function (w) { return w.nr !== null && w.montag <= bis; });
+  return { gemacht: wochen.reduce(function (summe, w) { return summe + trainingsInWoche(w.montag); }, 0), geplant: wochen.length * z.proWoche };
+}
+
+// Körpergewicht im Zyklus: Einträge mit Wochenschnitt (Mittel der Einträge aus den 7 Tagen bis zu diesem Tag)
+function zyklusGewichte(z) {
+  const bis = z.beendet !== null ? z.beendet : zyklusEnde(z);
+  const eintraege = daten.gewichte.filter(function (g) { return g.datum >= z.start && g.datum <= bis; });
+  return eintraege.map(function (g) {
+    const woche = eintraege.filter(function (a) { return a.datum <= g.datum && a.datum > datumPlusTage(g.datum, -7); });
+    return { datum: g.datum, kg: g.kg, schnitt: Math.round(woche.reduce(function (summe, a) { return summe + a.kg; }, 0) / woche.length * 10) / 10 };
+  });
+}
+
+// =====================================================================
+// 16c. MESOZYKLUS: Anzeige (Karte im Tab Splits, Hinweis auf der Startseite, eigene Seite, Formular)
+// =====================================================================
+
+let zyklusEntwurf = null;   // Eingaben im Formular für einen neuen Zyklus (null = Formular zu)
+let zyklusOffen = null;     // Id des Zyklus, dessen Seite offen ist
+
+// "Woche 3 von 5", "Startet am 04.01.2027" oder "Geschafft"
+function zyklusStandText(z) {
+  const phase = zyklusPhase(z);
+  if (phase === "geplant") return T("Startet am {datum}", { datum: datumKurz(z.start) });
+  if (phase === "vorbei") return z.beendet !== null ? datumKurz(z.start) + " – " + datumKurz(z.beendet) : T("Geschafft");
+  const w = wocheAm(z, datumText(new Date()));
+  return T("Woche {n} von {alle}", { n: w.nr, alle: z.wochen });
+}
+
+// Ein Punkt je Woche: gefüllt = Wochenziel erreicht, mit Ring = diese Woche
+function zyklusPunkteHtml(z) {
+  const dieseWoche = wochenStart(datumText(new Date()));
+  return '<span class="zyklus-punkte" aria-hidden="true">' + zyklusWochen(z).filter(function (w) { return w.nr !== null; }).map(function (w) {
+    return '<span class="punkt' + (trainingsInWoche(w.montag) >= z.proWoche ? " fertig" : "") + (w.montag === dieseWoche ? " jetzt" : "") + '"></span>';
+  }).join("") + '</span>';
+}
+
+// Text "7 von 9 Trainings"
+function zyklusTrainingsText(z) {
+  const t = zyklusTrainings(z);
+  return T("{n} von {ziel} Trainings", { n: t.gemacht, ziel: t.geplant });
+}
+
+// Eine Zeile je Fokus-Übung: Name, "78 → 82 kg" und die Veränderung in Prozent
+function zyklusKraftZeilenHtml(z) {
+  return z.fokus.map(function (id) {
+    const k = zyklusKraft(z, id);
+    let wert = T("noch kein Training");
+    let prozent = "";
+    if (k !== null) {
+      wert = Math.round(k.anfang) + (k.jetzt === null ? "" : " → " + Math.round(k.jetzt)) + "\u00a0kg";
+      const p = k.jetzt === null ? null : Math.round((k.jetzt - k.anfang) / k.anfang * 100);
+      if (p !== null) prozent = '<span class="zyklus-prozent">' + (p > 0 ? "+" + p : p < 0 ? "−" + (-p) : "±0") + (sprache() === "en" ? "%" : " %") + '</span>';
+    }
+    return '<p class="zyklus-kraft"><span>' + escapeHtml(uebungsName(id)) + '</span><span class="gedimmt">' + wert + prozent + '</span></p>';
+  }).join("");
+}
+
+// Bereich "Mesozyklus" oben im Tab Splits: der aktive Zyklus als Karte oder ein Knopf zum Anlegen, darunter die früheren
+function zyklusBereichHtml() {
+  const z = aktiverZyklus();
+  let html = '<p class="abschnitt erster">' + T("Mesozyklus") + '</p>';
+  if (z === null) {
+    html += '<div class="karte liste">' + zeileHtml(' data-aktion="zyklus-neu"', "fortschritt", T("Ziel für 4 bis 6 Wochen setzen")) + '</div>';
+  } else {
+    html += '<button class="karte zyklus-karte" id="zyklus-karte" data-aktion="zyklus-oeffnen" data-id="' + escapeHtml(z.id) + '">' +
+      karteKopfHtml("fortschritt-voll", T(ZYKLUS_ZIELE[z.ziel].name), zyklusStandText(z), true, "span") +
+      '<span class="zyklus-stand">' + zyklusPunkteHtml(z) + (zyklusPhase(z) === "geplant" ? "" : '<span class="gedimmt">' + zyklusTrainingsText(z) + '</span>') + '</span></button>';
+  }
+  const alte = daten.zyklen.filter(function (a) { return a.beendet !== null; }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+  if (alte.length > 0) {
+    html += '<div class="karte liste" id="zyklus-alte">' + alte.map(function (a) {
+      return zeileHtml(' data-aktion="zyklus-oeffnen" data-id="' + escapeHtml(a.id) + '"', "haken", T(ZYKLUS_ZIELE[a.ziel].name) + '<small>' + zyklusStandText(a) + '</small>');
+    }).join("") + '</div>';
+  }
+  return html;
+}
+
+// Frage nach verpassten Wochen (auf der Startseite und auf der Seite des Zyklus); leer, wenn nichts offen ist
+function zyklusFrageHtml(z) {
+  const n = offeneWochen(z).length;
+  if (n === 0) return "";
+  return '<div class="karte zyklus-frage">' + karteKopfHtml("kalender-voll", T("Mesozyklus")) +
+    '<p>' + mehrzahl(n, "Eine Woche ohne Training. Nachholen oder weitermachen?", "{n} Wochen ohne Training. Nachholen oder weitermachen?") + '</p>' +
+    '<div class="zyklus-knoepfe"><button class="pille" data-aktion="zyklus-nachholen">' + T("Nachholen") + '</button>' +
+    '<button class="pille" data-aktion="zyklus-weiter">' + T("Weitermachen") + '</button></div></div>';
+}
+
+// Hinweis auf der Startseite: nur, wenn der Zyklus eine Antwort braucht oder zu Ende ist
+function zyklusHinweisHtml() {
+  const z = aktiverZyklus();
+  if (z === null || zyklusPhase(z) === "geplant") return "";
+  const frage = zyklusFrageHtml(z);
+  if (frage !== "" || zyklusPhase(z) !== "vorbei") return frage;
+  return '<div class="karte liste zyklus-fertig">' + zeileHtml(' data-aktion="zyklus-oeffnen" data-id="' + escapeHtml(z.id) + '"', "pokal", T("Mesozyklus geschafft"), T("Ergebnis")) + '</div>';
+}
+
+// Karte Körpergewicht: Schnitt, Veränderung, Diagramm, Eingabe und die letzten Einträge
+function zyklusGewichtKarteHtml(z) {
+  const liste = zyklusGewichte(z);
+  let html = '<div class="karte" id="zyklus-gewicht">' + karteKopfHtml("muskeln-voll", T("Körpergewicht"), liste.length > 0 ? relativDatumText(liste[liste.length - 1].datum) : "");
+  if (liste.length > 0) {
+    const jetzt = liste[liste.length - 1].schnitt;
+    const diff = Math.round((jetzt - liste[0].kg) * 10) / 10;
+    html += '<p class="best-gross"><span class="wert-gross">' + dezimal(jetzt) + '</span> <span class="einheit">kg</span></p>' +
+      '<p class="gedimmt zyklus-klein">' + T("Wochenschnitt") + (liste.length > 1 ? " · " + T("{kg} seit Beginn", { kg: (diff > 0 ? "+" : diff < 0 ? "−" : "±") + dezimal(Math.abs(diff)) + "\u00a0kg" }) : "") + '</p>';
+    if (liste.length > 1) html += chartBoxHtml("chart-gewicht", 160);
+  }
+  if (z.beendet !== null) return html + (liste.length === 0 ? '<p class="gedimmt">' + T("Keine Einträge") + '</p>' : "") + '</div>';
+  html += '<div class="einst-zeile zyklus-eingabe"><label class="feld-label" for="zyklus-kg">' + T("Heute in kg") + '</label>' +
+    '<input id="zyklus-kg" class="feld" type="text" inputmode="decimal" autocomplete="off" value="">' +
+    '<button class="pille" data-aktion="zyklus-gewicht">' + T("Eintragen") + '</button></div><div id="meldung-gewicht"></div>';
+  return html + liste.slice(-3).reverse().map(function (g) {
+    return '<p class="zyklus-kraft"><span>' + logDatumText(g.datum) + '</span><span class="gedimmt">' + dezimal(g.kg) + '\u00a0kg<button class="zyklus-weg" data-aktion="zyklus-gewicht-weg" data-datum="' + g.datum + '" aria-label="' + T("Eintrag löschen") + '">' + icon("zu") + '</button></span></p>';
+  }).join("") + '</div>';
+}
+
+// Zeichnet das Diagramm: graue Punkte = Einträge, farbige Linie = Wochenschnitt
+function zeichneGewichtChart(z) {
+  const liste = zyklusGewichte(z);
+  if (liste.length < 2) return;
+  const orange = cssFarbe("--orange");
+  const optionen = chartOptionen("kg");
+  optionen.scales.y.ticks.precision = undefined;   // hier sind halbe Kilo wichtig
+  zeichneChart("gewicht", "chart-gewicht", {
+    type: "line",
+    data: { labels: liste.map(function (g) { return datumOhneJahr(g.datum); }), datasets: [
+      { data: liste.map(function (g) { return g.schnitt; }), borderColor: orange, borderWidth: 2.5, tension: 0.3, pointRadius: 0 },
+      { data: liste.map(function (g) { return g.kg; }), showLine: false, pointRadius: 3.5, pointBackgroundColor: cssFarbe("--pfeil"), pointBorderColor: cssFarbe("--karte") }
+    ] },
+    options: optionen
+  });
+}
+
+// Seite eines Zyklus: Stand, Frage nach verpassten Wochen, Kraft, Körpergewicht und Aktionen
+function zyklusSeiteHtml(z) {
+  const phase = zyklusPhase(z);
+  const woche = phase === "laeuft" ? wocheAm(z, datumText(new Date())) : null;
+  const t = zyklusTrainings(z);
+  let html = '<h2 class="detail-titel">' + T(ZYKLUS_ZIELE[z.ziel].name) + '</h2>' +
+    '<p class="fortschritt-muskeln">' + zyklusStandText(z) + (z.beendet === null ? " · " + T("bis {datum}", { datum: datumKurz(zyklusEnde(z)) }) : "") + '</p><div id="meldung-zyklus"></div>';
+  if (z.beendet === null) html += zyklusFrageHtml(z);
+  if (phase !== "geplant") {
+    html += '<div class="karte" id="zyklus-trainings">' + karteKopfHtml("kalender-voll", T("Trainings"), woche && woche.erholung ? T("Erholungswoche") : "") +
+      '<div class="zyklus-stand"><span><span class="wert-gross">' + t.gemacht + '</span> <span class="einheit">' + T("von {n}", { n: t.geplant }) + '</span></span>' + zyklusPunkteHtml(z) + '</div></div>';
+  }
+  html += '<div class="karte" id="zyklus-kraft">' + karteKopfHtml("fortschritt-voll", T("Kraft"), T("geschätztes 1RM")) + zyklusKraftZeilenHtml(z) + '</div>' + zyklusGewichtKarteHtml(z);
+  html += '<div class="karte liste aktionen">';
+  if (z.beendet === null && phase === "vorbei") html += zeileHtml(' data-aktion="zyklus-abschliessen"', "haken", T("Mesozyklus abschließen"), "", "blau", true);
+  if (z.beendet === null && phase === "laeuft") html += zeileHtml(' data-aktion="zyklus-beenden"', "zu", T("Vorzeitig beenden"), "", "t-gefahr", true);
+  if (z.beendet !== null || phase === "geplant") html += zeileHtml(' data-aktion="zyklus-loeschen"', "loeschen", T("Mesozyklus löschen"), "", "t-gefahr", true);
+  return html + '</div>';
+}
+
+// Eine Auswahl aus wenigen Möglichkeiten als Umschalter; liste = [[wert, text], …]
+function zyklusWahlHtml(feld, liste) {
+  return '<div class="segment zyklus-wahl" role="radiogroup">' + liste.map(function (w) {
+    const an = zyklusEntwurf[feld] === w[0];
+    return '<button role="radio" aria-checked="' + an + '" class="' + (an ? "aktiv" : "") + '" data-aktion="wahl" data-feld="' + feld + '" data-wert="' + w[0] + '">' + w[1] + '</button>';
+  }).join("") + '</div>';
+}
+
+// Formular für einen neuen Zyklus
+function zyklusFormularHtml() {
+  const e = zyklusEntwurf;
+  return '<h2 class="editor-titel">' + T("Neuer Mesozyklus") + '</h2><div id="meldung-zyklus"></div>' +
+    '<p class="feld-label">' + T("Ziel") + '</p><div class="karte liste" role="radiogroup">' + Object.keys(ZYKLUS_ZIELE).map(function (id) {
+      const an = e.ziel === id;
+      return '<button class="zeile zyklus-ziel" role="radio" aria-checked="' + an + '" data-aktion="wahl" data-feld="ziel" data-wert="' + id + '"><span class="zeile-text">' + T(ZYKLUS_ZIELE[id].name) +
+        '<small>' + T(ZYKLUS_ZIELE[id].text) + '</small></span>' + (an ? icon("haken") : "") + '</button>';
+    }).join("") + '</div>' +
+    '<p class="feld-label">' + T("Dauer") + '</p>' + zyklusWahlHtml("wochen", ZYKLUS_DAUER.map(function (n) { return [n, T("{n} Wochen", { n: n })]; })) +
+    '<p class="feld-label">' + T("Beginn") + '</p>' + zyklusWahlHtml("wann", [["jetzt", T("Diese Woche")], ["montag", T("Nächster Montag")]]) +
+    '<p class="feld-label">' + T("Fokus-Übungen (1 bis 3)") + '</p><div class="split-tag" id="zyklus-fokus">' + e.fokus.map(function (id, n) {
+      return '<div class="split-uebung"><span class="split-uebung-name">' + escapeHtml(uebungsName(id)) + '</span>' +
+        '<button class="t-gefahr" data-aktion="fokus-weg" data-n="' + n + '" aria-label="' + T("Übung entfernen") + '">' + icon("zu") + '</button></div>';
+    }).join("") + (e.fokus.length < FOKUS_HOECHSTENS ? '<div class="split-tag-aktionen"><button class="btn-klein" data-aktion="fokus-neu">' + icon("plus") + T("Übung hinzufügen") + '</button></div>' : "") + '</div>' +
+    '<label class="schalter"><input id="zyklus-erholung" type="checkbox"' + (e.erholung ? " checked" : "") + '><span>' + T("Letzte Woche leichter trainieren") + '<small>' + T("Erholungswoche: weniger Sätze, leichter") + '</small></span></label>' +
+    '<button class="btn btn-akzent" data-aktion="zyklus-starten">' + T("Mesozyklus starten") + '</button>';
+}
+
+// Zeichnet die Seite: Formular oder ein Zyklus
+function zeigeZyklus() {
+  zerstoereChart("gewicht");
+  const z = daten.zyklen.find(function (a) { return a.id === zyklusOffen; });
+  document.getElementById("tab-zyklus").innerHTML = '<button class="zurueck" data-aktion="zyklus-zurueck">' + icon("zurueck") + T("Splits") + '</button>' +
+    (zyklusEntwurf !== null ? zyklusFormularHtml() : z ? zyklusSeiteHtml(z) : "");
+  if (zyklusEntwurf === null && z) zeichneGewichtChart(z);
+}
+
+// Öffnet das Formular (ab Freitag ist der nächste Montag vorausgewählt, weil von der Woche nicht mehr viel übrig ist)
+function oeffneZyklusFormular() {
+  const wochentag = (new Date().getDay() + 6) % 7;   // 0 = Montag
+  zyklusEntwurf = { ziel: "muskel", wochen: 5, wann: wochentag >= 4 ? "montag" : "jetzt", fokus: [], erholung: true };
+  zeigeTab("zyklus");
+  window.scrollTo(0, 0);
+}
+
+// Öffnet die Seite eines Zyklus
+function oeffneZyklus(id) {
+  zyklusEntwurf = null;
+  zyklusOffen = id;
+  zeigeTab("zyklus");
+  window.scrollTo(0, 0);   // auch, wenn vorher das Formular im selben Bereich offen war
+}
+
+// Legt den Zyklus aus dem Formular an; gibt einen Fehlertext oder null zurück
+function starteZyklus() {
+  const e = zyklusEntwurf;
+  if (aktiverZyklus() !== null) return T("Es läuft schon ein Mesozyklus.");
+  if (e.fokus.length === 0) return T("Bitte wähle mindestens eine Fokus-Übung.");
+  const montag = wochenStart(datumText(new Date()));
+  const z = {
+    id: neueSplitId("z"), ziel: e.ziel, wochen: e.wochen, start: e.wann === "jetzt" ? montag : datumPlusTage(montag, 7), fokus: e.fokus.slice(),
+    erholung: e.erholung, proWoche: einstellung("wochenZiel"), pausen: [], verpasst: [], beendet: null
+  };
+  daten.zyklen.push(z);
+  speichereDaten();
+  oeffneZyklus(z.id);
+  return null;
+}
+
+// Beantwortet die Frage nach verpassten Wochen
+function klickOffeneWochen(nachholen) {
+  const z = aktiverZyklus();
+  if (z !== null) entscheideOffeneWochen(z, nachholen);
+}
+
+// Trägt das Körpergewicht aus dem Feld ein oder zeigt den Fehler
+function klickGewichtEintragen() {
+  const zahl = parseZahl(document.getElementById("zyklus-kg").value);
+  const feld = EINSTELLUNGS_FELDER[0];   // gleiche Grenzen wie in den Einstellungen
+  if (!einstellungGueltig(feld, zahl)) { zeigeMeldung("meldung-gewicht", T(feld.fehler), "fehler"); return; }
+  trageGewichtEin(datumText(new Date()), zahl);
+  zeigeZyklus();
+}
+
+// Alle Klicks auf der Seite
+document.getElementById("tab-zyklus").addEventListener("click", function (e) {
+  const knopf = e.target.closest("[data-aktion]");
+  if (!knopf) return;
+  const aktion = knopf.dataset.aktion;
+  const z = daten.zyklen.find(function (a) { return a.id === zyklusOffen; });
+  if (aktion === "zyklus-zurueck") { zyklusEntwurf = null; zeigeTab("splits"); }
+  else if (aktion === "wahl") {
+    zyklusEntwurf[knopf.dataset.feld] = knopf.dataset.feld === "wochen" ? Number(knopf.dataset.wert) : knopf.dataset.wert;
+    zeigeZyklus();
+  }
+  else if (aktion === "fokus-neu") oeffneUebungsauswahl(function (id) {
+    if (zyklusEntwurf.fokus.indexOf(id) < 0) zyklusEntwurf.fokus.push(id);
+    zeigeZyklus();
+  });
+  else if (aktion === "fokus-weg") { zyklusEntwurf.fokus.splice(Number(knopf.dataset.n), 1); zeigeZyklus(); }
+  else if (aktion === "zyklus-starten") {
+    const fehler = starteZyklus();
+    if (fehler) { zeigeMeldung("meldung-zyklus", fehler, "fehler"); window.scrollTo(0, 0); }
+  }
+  else if (aktion === "zyklus-nachholen" || aktion === "zyklus-weiter") { klickOffeneWochen(aktion === "zyklus-nachholen"); zeigeZyklus(); }
+  else if (aktion === "zyklus-gewicht") klickGewichtEintragen();
+  else if (aktion === "zyklus-gewicht-weg") { loescheGewicht(knopf.dataset.datum); zeigeZyklus(); }
+  else if (aktion === "zyklus-abschliessen") { z.beendet = zyklusEnde(z); speichereDaten(); zeigeZyklus(); window.scrollTo(0, 0); }
+  else if (aktion === "zyklus-beenden") {
+    if (!confirm(T("Mesozyklus jetzt beenden? Das Ergebnis bleibt gespeichert."))) return;
+    z.beendet = datumText(new Date());
+    speichereDaten();
+    zeigeZyklus();
+  }
+  else if (aktion === "zyklus-loeschen") {
+    if (!confirm(T("Mesozyklus löschen? Deine Trainings bleiben erhalten."))) return;
+    daten.zyklen = daten.zyklen.filter(function (a) { return a !== z; });
+    speichereDaten();
+    zeigeTab("splits");
+  }
+});
+document.getElementById("tab-zyklus").addEventListener("change", function (e) {
+  if (e.target.id === "zyklus-erholung") zyklusEntwurf.erholung = e.target.checked;
+});
+
+// =====================================================================
 // 17. STATISTIK und DIAGRAMME (Reihen und Serie ohne Oberfläche, dazu die Chart.js-Diagramme)
 // =====================================================================
 
@@ -3425,9 +3996,9 @@ function fortschrittsReihe(uebungId, art) {
     const saetze = saetzeAus([t], uebungId);
     if (saetze.length === 0) return;
     let wert;
-    if (art === "gewicht") wert = Math.max.apply(null, saetze.map(function (s) { return kgEffektiv(uebungId, s.kg); }));
+    if (art === "gewicht") wert = Math.max.apply(null, saetze.map(function (s) { return kgEffektiv(uebungId, s.kg, s.datum); }));
     else if (art === "1rm") wert = Math.round(Math.max.apply(null, saetze.map(function (s) { return schaetze1RM(uebungId, s); })) * 2) / 2;
-    else wert = Math.round(saetze.reduce(function (summe, s) { return summe + s.wdh * kgEffektiv(uebungId, s.kg); }, 0));
+    else wert = Math.round(saetze.reduce(function (summe, s) { return summe + s.wdh * kgEffektiv(uebungId, s.kg, s.datum); }, 0));
     labels.push(datumOhneJahr(t.datum));
     werte.push(wert);
   });
@@ -3872,6 +4443,9 @@ function speichereEinstellungen() {
     zeigeMeldung("meldung-einstellungen", T("Bitte die rot markierten Felder korrigieren."), "fehler");
     return false;
   }
+  // ein geändertes Körpergewicht gilt ab heute, alte Trainings behalten ihres; leer lassen geht nur, solange nichts eingetragen ist
+  if (neu.koerpergewicht === null && daten.gewichte.length > 0) neu.koerpergewicht = gewichtAm();
+  if (neu.koerpergewicht !== null && neu.koerpergewicht !== daten.einstellungen.koerpergewicht) trageGewichtEin(datumText(new Date()), neu.koerpergewicht);
   Object.assign(daten.einstellungen, neu);
   speichereDaten();
   zeigeEinstellungen();
@@ -4056,6 +4630,11 @@ document.getElementById("tab-start").addEventListener("click", function (e) {
   else if (knopf && knopf.dataset.aktion === "zum-log") zeigeTab("log");
   else if (knopf && knopf.dataset.aktion === "zum-fortschritt") zeigeTab("fortschritt");
   else if (knopf && knopf.dataset.aktion === "ziele") zeigeTab("einstellungen");
+  else if (knopf && knopf.dataset.aktion === "zyklus-oeffnen") oeffneZyklus(knopf.dataset.id);
+  else if (knopf && (knopf.dataset.aktion === "zyklus-nachholen" || knopf.dataset.aktion === "zyklus-weiter")) {
+    klickOffeneWochen(knopf.dataset.aktion === "zyklus-nachholen");
+    zeigeStart();
+  }
 });
 
 // Ein unterbrochenes Training fortsetzen oder verwerfen, dann den ersten Bereich zeigen
