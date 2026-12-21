@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f1f6">
+<meta name="theme-color" content="#EFEDF0">
 <!-- Schrift für Geräte ohne Apple-Systemschrift: Inter (OFL-Lizenz) mit Display-Schnitt, feste Version; lädt nicht blockierend (media=print, danach all), ohne Internet greift die Systemschrift -->
 <link rel="stylesheet" href="lib/inter/inter.css" media="print" onload="this.media='all'">
 <title>GymLog</title>
@@ -15,26 +15,55 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GymLog">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Farbthema schon vor dem ersten Zeichnen setzen, damit beim Öffnen nichts in einer anderen Farbe aufblitzt -->
+<script>try { document.documentElement.dataset.thema = JSON.parse(localStorage.getItem("gymlog_daten")).einstellungen.thema || "original"; } catch (e) { document.documentElement.dataset.thema = "original"; }</script>
 <style>
   /* ===== A. Design-Werte: gemessen an Apple Health (Übersicht) und Apple Music (Mediathek), Stand 16.12.2026 ===== */
+  /* Farbthemen (das zentrale AppTheme): jedes Thema setzt nur diese Farb-Werte, Werte aus der Farbthemen-Anweisung vom 21.12.2026.
+     Zuordnung: --bg base, --grad grad, --text ink, --gedimmt sub, --karte card, --trennlinie line, --pfeil chev, --akzent accent,
+     --akzent-weich tint, --kachel-oben/--kachel-unten tileTop/tileBottom, --orange hot, --avatar-oben/--avatar-unten avatarTop/avatarBottom,
+     --leiste tab, --leiste-an tabOn; --auf-akzent ist die Schrift auf gefüllten Akzent-Flächen */
+  :root, [data-thema="original"] {
+    --bg: #EFEDF0; --grad: #F2B597; --text: #111114; --gedimmt: #6E6E76; --karte: #FFFFFF; --trennlinie: #E3E2E6; --pfeil: #B5B5BC;
+    --akzent: #1E66D8; --akzent-weich: #D5E6FB; --kachel-oben: #F39256; --kachel-unten: #E5572B; --orange: #D2491C;
+    --avatar-oben: #9AAEE0; --avatar-unten: #5B71B5; --leiste: #FAF7F6; --leiste-an: #E8E5E5; --auf-akzent: #FFFFFF;
+  }
+  [data-thema="koralle"] {
+    --bg: #F1EEEE; --grad: #F4A799; --text: #1A1213; --gedimmt: #6F6466; --karte: #FFFFFF; --trennlinie: #EADFDF; --pfeil: #BCAFB0;
+    --akzent: #B83A27; --akzent-weich: #FBE0DA; --kachel-oben: #F57F66; --kachel-unten: #CF3F2A; --orange: #B83A27;
+    --avatar-oben: #E07A66; --avatar-unten: #A43B2A; --leiste: #FCF7F6; --leiste-an: #F6E3DF; --auf-akzent: #FFFFFF;
+  }
+  [data-thema="salbei"] {
+    --bg: #EEF0EC; --grad: #B7D3B6; --text: #111712; --gedimmt: #5F6B62; --karte: #FFFFFF; --trennlinie: #DFE6DF; --pfeil: #AEBAB0;
+    --akzent: #226B4C; --akzent-weich: #D8EBDD; --kachel-oben: #63AC82; --kachel-unten: #2B7A56; --orange: #B9541E;
+    --avatar-oben: #6E9C78; --avatar-unten: #33603F; --leiste: #F7FAF7; --leiste-an: #E2ECE3; --auf-akzent: #FFFFFF;
+  }
+  [data-thema="ozean"] {
+    --bg: #ECEFF3; --grad: #A8C6EE; --text: #0F1420; --gedimmt: #5D6677; --karte: #FFFFFF; --trennlinie: #DEE4EC; --pfeil: #AAB4C3;
+    --akzent: #1757B0; --akzent-weich: #D6E5F8; --kachel-oben: #F59A4A; --kachel-unten: #E26A1E; --orange: #C2541A;
+    --avatar-oben: #7FA8E6; --avatar-unten: #2F5DA8; --leiste: #F6F8FC; --leiste-an: #E0E8F4; --auf-akzent: #FFFFFF;
+  }
+  [data-thema="lavendel"] {
+    --bg: #EFEDF3; --grad: #CDBDF0; --text: #14111C; --gedimmt: #665F75; --karte: #FFFFFF; --trennlinie: #E4DFEC; --pfeil: #B4ADC2;
+    --akzent: #5534BF; --akzent-weich: #E4DCFA; --kachel-oben: #A387F4; --kachel-unten: #6442D6; --orange: #B8306F;
+    --avatar-oben: #C9B4F2; --avatar-unten: #7254C9; --leiste: #F9F7FC; --leiste-an: #ECE6F8; --auf-akzent: #FFFFFF;
+  }
+  [data-thema="nacht"] {
+    --bg: #0E0E10; --grad: #6A3420; --text: #F5F5F7; --gedimmt: #A1A1AA; --karte: #1C1C1F; --trennlinie: #2E2E33; --pfeil: #6B6B73;
+    --akzent: #FF9A5C; --akzent-weich: #3A2418; --kachel-oben: #F39256; --kachel-unten: #E5572B; --orange: #FF8A4C;
+    --avatar-oben: #F0A070; --avatar-unten: #A84A26; --leiste: #242428; --leiste-an: #3A3A40; --auf-akzent: #0E0E10;
+    color-scheme: dark;
+  }
   :root {
-    --bg: #f2f1f6;                          /* Grau hinter den Karten (Health) */
-    --karte: #ffffff;
-    --text: #000000;
-    --gedimmt: #8a8a8d;                     /* Nebentext, Kopf "HEALTH CHECKLIST" */
-    --pfeil: #c4c4c7;                       /* Chevrons rechts in Zeilen */
     --fuellung: rgba(118, 118, 128, 0.12);  /* graue Flächen: Suchfeld, Stepper, Segment */
     --fuellung-stark: rgba(118, 118, 128, 0.2);
-    --rand: rgba(60, 60, 67, 0.2);          /* Trennlinie zwischen Zeilen */
+    --rand: var(--trennlinie);              /* Trennlinie zwischen Zeilen */
     --linie: 1px;                           /* auf Retina-Displays 0,5 px wie in iOS (siehe unten) */
-    --akzent: #007aff;                      /* iOS-Blau: alles, was man antippt */
-    --akzent-weich: #cee9ff;                /* helle Pille wie "Review" */
-    --orange: #fe4902;                      /* Health-Orange: Daten, Kartentitel, Figur, Diagramme */
-    --orange-weich: rgba(254, 73, 2, 0.1);
-    --balken-grau: #e6e5ea;                 /* graue Balken im Mini-Diagramm */
+    --orange-weich: color-mix(in srgb, var(--orange) 10%, transparent);
+    --balken-grau: var(--trennlinie);       /* graue Balken im Mini-Diagramm */
     --warnung: #ff3b30;
     --warnung-weich: rgba(255, 59, 48, 0.1);
-    --glas: rgba(250, 250, 250, 0.78);      /* Leiste unten und Mini-Player wie in Music */
+    --glas: color-mix(in srgb, var(--leiste) 96%, transparent);   /* Leiste unten, Kapseln und Live-Leiste */
     --glas-rand: rgba(0, 0, 0, 0.07);
     --glas-schatten: 0 10px 34px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.04);
     /* Schrift: auf iPhone und Mac die Apple-Systemschrift (SF Pro, wie in den Vorlagen), sonst Inter mit Display-Schnitt für große Größen */
@@ -43,20 +72,20 @@
     --sanft: cubic-bezier(0.22, 1, 0.36, 1);       /* weiches Abbremsen */
     --r-karte: 22px; --r-klein: 12px; --r-pille: 999px;
   }
-  @media (min-resolution: 2dppx) { :root { --linie: 0.5px; --rand: rgba(60, 60, 67, 0.29); } }
+  @media (min-resolution: 2dppx) { :root { --linie: 0.5px; } }
 
   /* ===== B. Grundlagen: Schrift, Knöpfe, Symbole ===== */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 17px; line-height: 1.3; letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-optical-sizing: auto; }
   /* Pfirsich-Verlauf oben nur auf der Startseite, genau wie in der Health-Übersicht (Werte aus dem Screenshot) */
-  body.auf-start { background: linear-gradient(180deg, #ffaf8a 0, #ffb898 85px, #ffc2a6 128px, #fed0bf 170px, #fddbce 191px, #fbe2dd 213px, #f6ebec 250px, var(--bg) 320px) no-repeat, var(--bg); }
+  body.auf-start { background: linear-gradient(180deg, var(--grad) 0, color-mix(in srgb, var(--grad) 87%, var(--bg)) 85px, color-mix(in srgb, var(--grad) 73%, var(--bg)) 128px, color-mix(in srgb, var(--grad) 50%, var(--bg)) 170px, color-mix(in srgb, var(--grad) 35%, var(--bg)) 191px, color-mix(in srgb, var(--grad) 23%, var(--bg)) 213px, color-mix(in srgb, var(--grad) 9%, var(--bg)) 250px, var(--bg) 320px) no-repeat, var(--bg); }
   /* Wie in Health (Video vom 17.12.2026): Zieht man oben weiter nach unten, wächst das Orange mit und füllt die freie Fläche.
      Dafür liegt über dem Seitenanfang eine orange Fläche; sie ist nur beim Herunterziehen (Gummiband-Effekt) zu sehen.
      Beim normalen Scrollen wandert der Verlauf mit dem Inhalt nach oben weg. */
   html { background: var(--bg); }   /* eigener Hintergrund, damit der Verlauf an der Seite hängt und beim Ziehen mitwandert */
   body { position: relative; }
-  body.auf-start::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200vh; background: #ffaf8a; pointer-events: none; }
+  body.auf-start::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200vh; background: var(--grad); pointer-events: none; }
   button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.35s var(--feder), background-color 0.25s var(--sanft), color 0.25s var(--sanft), opacity 0.25s var(--sanft); }
   button:active:not(:disabled) { transform: scale(0.97); opacity: 0.75; transition-duration: 0.1s; }
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
@@ -84,7 +113,7 @@
   /* ===== C. Profil-Knopf oben rechts: Kreis mit Initialen wie in Health und Music (öffnet die Einstellungen) ===== */
   header.kopf { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 16px; z-index: 20; }
   header.kopf h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  #btn-einstellungen { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; font-size: 17px; font-weight: 600; letter-spacing: 0.01em; color: #ffffff; background: linear-gradient(180deg, #a6b9df 0%, #8a9fcf 50%, #6f84b2 100%); border: 2.5px solid rgba(255, 255, 255, 0.85); border-radius: 50%; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.12); }
+  #btn-einstellungen { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; font-size: 17px; font-weight: 600; letter-spacing: 0.01em; color: #ffffff; background: linear-gradient(180deg, var(--avatar-oben) 0%, var(--avatar-unten) 100%); border: 2.5px solid color-mix(in srgb, var(--karte) 85%, transparent); border-radius: 50%; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.12); }
   body.auf-einstellungen header.kopf { display: none; }
 
   /* Hauptbereich: unten Platz für die schwebende Leiste */
@@ -94,7 +123,7 @@
 
   /* ===== D. Karten, Kartenköpfe, Listen, Knöpfe, Meldungen ===== */
   .karte { display: block; width: 100%; margin: 0 0 16px; padding: 14px 16px 16px; text-align: left; background: var(--karte); border: none; border-radius: var(--r-karte); }
-  button.karte:active:not(:disabled) { transform: scale(0.985); opacity: 1; background: #f7f7f9; }
+  button.karte:active:not(:disabled) { transform: scale(0.985); opacity: 1; background: color-mix(in srgb, var(--text) 3%, var(--karte)); }
   /* Kopf einer Karte wie "Steps": links Symbol und Titel in Orange, rechts Nebentext und Pfeil in Grau */
   .karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 10px; }
   .karte h3, .karte-titel { display: flex; overflow-wrap: anywhere; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; line-height: 22px; color: var(--orange); overflow-wrap: break-word; hyphens: auto; }
@@ -116,7 +145,7 @@
   .zeile { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; border-radius: 0; font-size: 17px; }
   .zeile + .zeile::before, .zeile + .tag-wahl::before, .tag-wahl + .zeile::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: var(--linie) solid var(--rand); }
   .liste.ohne-symbol .zeile + .zeile::before { left: 16px; }
-  button.zeile:active:not(:disabled) { transform: none; opacity: 1; background: rgba(0, 0, 0, 0.05); }
+  button.zeile:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .zeile-symbol { display: grid; place-items: center; width: 24px; flex-shrink: 0; color: var(--text); }
   .zeile-symbol .icon { width: 23px; height: 23px; }
   .zeile-text { flex: 1; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
@@ -139,7 +168,7 @@
   .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; padding: 0 20px; font-size: 17px; font-weight: 600; color: var(--akzent); background: var(--fuellung); border: none; border-radius: var(--r-pille); overflow-wrap: break-word; hyphens: auto; }
   .btn .icon { width: 20px; height: 20px; }
   .btn:disabled { opacity: 0.4; cursor: default; }
-  .btn-akzent { color: #ffffff; background: var(--akzent); }
+  .btn-akzent { color: var(--auf-akzent); background: var(--akzent); }
   .btn.t-gefahr { color: var(--warnung); }
   .btn-text, .btn-link { width: auto; min-height: 44px; margin: 0; padding: 0 4px; font-weight: 400; color: var(--akzent); background: none; }
   .btn-text-stark { font-weight: 600; }
@@ -167,25 +196,25 @@
   .leer p { margin: 0; max-width: 290px; font-size: 15px; color: var(--gedimmt); text-wrap: balance; }
   .karte .leer { padding: 18px 8px 10px; }
   .leer .btn { width: auto; margin: 4px 0 0; }
-  .leer-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; color: #ffffff; background: linear-gradient(180deg, #ff8a4d, var(--orange)); }
+  .leer-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); }
   .leer-icon .icon { width: 28px; height: 28px; }
 
   /* ===== E. Leiste unten (wie Apple Music): Glas-Kapsel, aktiver Bereich in grauer Kapsel mit blauem Symbol ===== */
   nav.leiste { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; display: flex; width: min(calc(100% - 40px), 440px); padding: 4px; transform: translateX(-50%); background: var(--glas); border: 1px solid var(--glas-rand); border-radius: var(--r-pille); box-shadow: var(--glas-schatten); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); touch-action: none; user-select: none; -webkit-user-select: none; }
-  nav.leiste button { position: relative; z-index: 1; flex: 1; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; background: none; border: none; color: #111111; touch-action: none; }
+  nav.leiste button { position: relative; z-index: 1; flex: 1; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; background: none; border: none; color: var(--text); touch-action: none; }
   nav.leiste button:active:not(:disabled) { transform: none; opacity: 1; }
   .nav-icon { display: grid; place-items: center; width: 44px; height: 28px; }
   .nav-icon .icon { width: 25px; height: 25px; fill: currentColor; stroke: none; }
   .nav-text { font-size: 10.5px; font-weight: 600; letter-spacing: 0; }
   nav.leiste button.aktiv, nav.leiste button.unter { color: var(--akzent); }
-  .leiste-linse { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: var(--r-pille); background: rgba(0, 0, 0, 0.075); pointer-events: none; transition: transform 0.5s var(--feder), width 0.5s var(--feder), opacity 0.3s var(--sanft), background-color 0.3s var(--sanft), box-shadow 0.3s var(--sanft); }
+  .leiste-linse { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: var(--r-pille); background: var(--leiste-an); pointer-events: none; transition: transform 0.5s var(--feder), width 0.5s var(--feder), opacity 0.3s var(--sanft), background-color 0.3s var(--sanft), box-shadow 0.3s var(--sanft); }
   .leiste-linse.weg { opacity: 0; }
-  nav.leiste.zieht .leiste-linse { transition: none; background: rgba(255, 255, 255, 0.8); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.95); }
+  nav.leiste.zieht .leiste-linse { transition: none; background: color-mix(in srgb, var(--karte) 80%, transparent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 0 0 1px color-mix(in srgb, var(--karte) 95%, transparent); }
   /* Mini-Player wie "Not Playing": läuft ein Training, schwebt er über der Leiste */
   #live-leiste { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 19; display: flex; align-items: center; gap: 12px; width: min(calc(100% - 40px), 440px); min-height: 52px; padding: 7px 10px 7px 8px; transform: translateX(-50%); text-align: left; color: var(--text); background: var(--glas); border: 1px solid var(--glas-rand); border-radius: var(--r-pille); box-shadow: var(--glas-schatten); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); animation: live-rein 0.5s var(--feder); }
   #live-leiste[hidden] { display: none; }
   #live-leiste:active:not(:disabled) { transform: translateX(-50%) scale(0.98); }
-  .live-symbol { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; color: #ffffff; background: linear-gradient(180deg, #ff8a4d, var(--orange)); border-radius: 8px; }
+  .live-symbol { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); border-radius: 8px; }
   .live-symbol .icon { width: 20px; height: 20px; stroke-width: 2.2; }
   .live-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
   .live-text strong { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -209,7 +238,7 @@
   /* ===== F. Startseite: Heute-Karte (wie "Health Checklist"), Wochen-Karten (wie "Steps"), Highlights ===== */
   .held { padding-bottom: 18px; }
   .held-inhalt { display: flex; align-items: flex-start; gap: 16px; }
-  .held-symbol { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-top: 2px; color: #ffffff; background: linear-gradient(180deg, #ff8a4d 0%, var(--orange) 100%); border-radius: 10px; box-shadow: 0 -3px 0 -1px #ffc3a3, 0 -6px 0 -2px #ffe0cf; }
+  .held-symbol { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-top: 2px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben) 0%, var(--kachel-unten) 100%); border-radius: 10px; box-shadow: 0 -3px 0 -1px color-mix(in srgb, var(--kachel-oben) 51%, var(--karte)), 0 -6px 0 -2px color-mix(in srgb, var(--kachel-oben) 26%, var(--karte)); }
   .held-symbol .icon { width: 24px; height: 24px; stroke-width: 2.2; }
   .held-text-block { flex: 1; min-width: 0; }
   .karte.held h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; line-height: 27px; letter-spacing: -0.015em; }
@@ -225,6 +254,8 @@
   .mini-balken { display: flex; align-items: flex-end; gap: 4px; height: 52px; flex-shrink: 0; }
   .mini-balken span { display: block; width: 8px; min-height: 3px; background: var(--balken-grau); border-radius: 2px 2px 1px 1px; }
   .mini-balken span:last-child { background: var(--orange); }
+  .streak-punkte { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 120px; padding-bottom: 8px; }
+  .streak-punkte .punkt { width: 12px; height: 12px; }
   /* Highlights: ein Satz in groß, darunter Linie und Details (wie "Active Energy") */
   .highlight-satz { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; overflow-wrap: break-word; hyphens: auto; }
   .highlight-satz em { font-style: normal; color: var(--orange); }
@@ -254,14 +285,14 @@
   .chips::-webkit-scrollbar { display: none; }
   /* Filter-Chips: graue Kapsel, ausgewählt blau */
   .muskel-chip { flex-shrink: 0; min-height: 34px; padding: 0 14px; font-size: 15px; white-space: nowrap; color: var(--text); background: var(--karte); border: none; border-radius: var(--r-pille); }
-  .muskel-chip.aktiv { color: #ffffff; background: var(--akzent); font-weight: 600; }
+  .muskel-chip.aktiv { color: var(--auf-akzent); background: var(--akzent); font-weight: 600; }
   #auswahl-liste { flex: 1; overflow-y: auto; padding: 0 16px 24px; }
   #auswahl-liste h3 { margin: 18px 16px 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
   #auswahl-liste .gruppe { overflow: hidden; background: var(--karte); border-radius: var(--r-karte); }
   .auswahl-zeile { position: relative; display: flex; align-items: center; }
   .auswahl-zeile + .auswahl-zeile::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
   .auswahl-eintrag { flex: 1; min-width: 0; min-height: 58px; padding: 9px 16px; text-align: left; color: inherit; background: none; border: none; }
-  button.auswahl-eintrag:active:not(:disabled) { transform: none; opacity: 1; background: rgba(0, 0, 0, 0.05); }
+  button.auswahl-eintrag:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .auswahl-name { display: block; font-size: 17px; }
   .auswahl-muskeln { display: block; margin-top: 2px; font-size: 14px; color: var(--gedimmt); }
   .auswahl-loeschen { display: grid; place-items: center; width: 52px; min-height: 52px; flex-shrink: 0; color: var(--warnung); background: none; border: none; }
@@ -319,8 +350,8 @@
   .satz-kopf strong { font-size: 17px; font-weight: 600; }
   .satz.aktiv .satz-kopf strong { color: var(--akzent); }
   /* runder Haken wie in Erinnerungen: leerer Kreis, erledigt orange gefüllt */
-  .satz-haken { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px -6px 0; padding: 0; color: #ffffff; background: none; border: none; }
-  .satz-haken::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border: 2px solid #c7c7cc; border-radius: 50%; }
+  .satz-haken { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px -6px 0; padding: 0; color: var(--auf-akzent); background: none; border: none; }
+  .satz-haken::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border: 2px solid var(--pfeil); border-radius: 50%; }
   .satz-haken .icon { grid-area: 1 / 1; width: 16px; height: 16px; stroke-width: 3; }
   .satz.fertig .satz-haken::before { background: var(--orange); border-color: var(--orange); }
   .satz-gross .icon { stroke-width: 2.6; }
@@ -332,7 +363,7 @@
   /* Stepper wie in iOS: graue Kapsel mit − und +, Wert in der Mitte */
   .stepper { display: flex; align-items: center; height: 46px; padding: 3px; background: var(--fuellung); border-radius: var(--r-pille); }
   .stepper button { width: 40px; height: 40px; flex-shrink: 0; padding: 0; font-size: 24px; font-weight: 300; line-height: 1; color: var(--text); background: none; border: none; border-radius: var(--r-pille); }
-  .stepper button:active:not(:disabled) { background: rgba(255, 255, 255, 0.9); transform: none; opacity: 1; }
+  .stepper button:active:not(:disabled) { background: color-mix(in srgb, var(--karte) 90%, transparent); transform: none; opacity: 1; }
   .stepper input { flex: 1; min-width: 0; height: 40px; padding: 0; text-align: center; font-size: 20px; font-weight: 600; color: var(--text); background: none; border: none; border-radius: var(--r-klein); font-variant-numeric: tabular-nums; }
   .stepper input.ungueltig { color: var(--warnung); box-shadow: inset 0 0 0 2px var(--warnung); }
   .satz-gross { min-height: 50px; margin: 16px 0 0; }
@@ -355,7 +386,7 @@
   #timer-leiste:empty { display: none; }
   #timer-leiste button { min-height: 46px; padding: 0 14px; font-size: 15px; font-weight: 600; background: var(--fuellung); border: none; border-radius: var(--r-pille); font-variant-numeric: tabular-nums; }
   #timer-leiste .timer-start { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 16px 0 6px; font-size: 17px; background: none; }
-  .timer-symbol { display: grid; place-items: center; width: 34px; height: 34px; color: #ffffff; background: linear-gradient(180deg, #ff8a4d, var(--orange)); border-radius: 8px; }
+  .timer-symbol { display: grid; place-items: center; width: 34px; height: 34px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); border-radius: 8px; }
   .timer-symbol .icon { width: 20px; height: 20px; stroke-width: 2.2; }
   .timer-start #timer-zeit { margin-left: auto; color: var(--gedimmt); font-weight: 400; }
   #timer-leiste.laeuft #timer-zeit { flex: 1; padding-left: 14px; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--orange); font-variant-numeric: tabular-nums; }
@@ -364,6 +395,17 @@
   #timer-leiste .timer-text { flex: 1; padding-left: 14px; font-size: 17px; font-weight: 600; }
 
   /* ===== I. Log und Editor ===== */
+  .kal-kopf { display: flex; align-items: center; gap: 4px; margin: -6px -8px 8px 0; }
+  .kal-titel { flex: 1; flex-wrap: wrap; column-gap: 8px; }
+  .kal-titel .karte-meta { font-weight: 400; }
+  .kal-pfeil { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--akzent); background: none; border: none; }
+  .kal-pfeil .icon { width: 20px; height: 20px; stroke-width: 2.4; }
+  .kal-pfeil:disabled { color: var(--pfeil); opacity: 0.5; }
+  .kal-raster { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+  .kal-wochentag { padding-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--gedimmt); }
+  .kal-tag { display: grid; place-items: center; justify-self: center; width: 36px; height: 36px; padding: 0; font-size: 17px; color: var(--text); background: none; border: none; border-radius: 50%; }
+  .kal-tag.heute { font-weight: 700; color: var(--orange); }
+  .kal-tag.trainiert { font-weight: 600; color: var(--auf-akzent); background: var(--orange); }
   .log-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 4px; }
   .log-datum { margin: 0; font-size: 17px; font-weight: 600; color: var(--orange); font-variant-numeric: tabular-nums; }
   .log-datum .gedimmt { font-weight: 600; color: var(--orange); }
@@ -404,7 +446,7 @@
   .btn-suche .icon { width: 18px; height: 18px; stroke-width: 2.2; }
   .fortschritt-karte { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; }
   .fortschritt-karte + .fortschritt-karte::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
-  button.fortschritt-karte:active:not(:disabled) { transform: none; opacity: 1; background: rgba(0, 0, 0, 0.05); }
+  button.fortschritt-karte:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .fortschritt-text { flex: 1; min-width: 0; }
   .fortschritt-name { display: block; font-size: 17px; overflow-wrap: break-word; hyphens: auto; }
   .fortschritt-info { display: block; margin-top: 2px; font-size: 14px; color: var(--gedimmt); }
@@ -458,7 +500,7 @@
   .split-zeile > div { flex: 1; min-width: 0; }
   .split-zeile h3 { margin: 0 0 2px; }
   .split-meta { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; color: var(--gedimmt); }
-  .badge-aktiv { padding: 1px 8px; font-size: 13px; font-weight: 600; color: #ffffff; background: var(--orange); border-radius: var(--r-pille); }
+  .badge-aktiv { padding: 1px 8px; font-size: 13px; font-weight: 600; color: var(--auf-akzent); background: var(--orange); border-radius: var(--r-pille); }
   .tage-reihe { display: flex; flex-wrap: wrap; margin: 10px 0 2px; font-size: 15px; line-height: 1.45; color: var(--text); }
   .tag-schritt { min-width: 0; overflow-wrap: anywhere; }
   .tag-schritt + .tag-schritt::before { content: "→"; padding: 0 7px; color: var(--pfeil); }
@@ -495,7 +537,7 @@
   .figur-info { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 12px 4px 10px; padding: 8px 14px; font-size: 15px; font-weight: 600; text-align: center; background: var(--fuellung); border-radius: var(--r-pille); }
   .figur-info.leise { font-weight: 400; color: var(--gedimmt); }
   .figur-legende { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--gedimmt); }
-  .figur-verlauf { flex: 0 1 140px; height: 6px; border-radius: var(--r-pille); background: linear-gradient(90deg, #bdbdc4, rgba(254, 73, 2, 0.3) 12%, var(--orange)); }
+  .figur-verlauf { flex: 0 1 140px; height: 6px; border-radius: var(--r-pille); background: linear-gradient(90deg, var(--pfeil), color-mix(in srgb, var(--orange) 30%, transparent) 12%, var(--orange)); }
 
   /* ===== N. Diagramme (Chart.js): fester Rahmen, damit die Größe stabil bleibt ===== */
   .chart-box { position: relative; height: 220px; }
@@ -523,6 +565,18 @@
   .einst-zeile .feld:focus { color: var(--text); }
   .einst-karte #meldung-einstellungen, .einst-karte #meldung-sicherung { padding: 0 16px; }
   .einst-karte .meldung { margin: 8px 0; }
+  /* Farbthemen: kleine Vorschau je Thema (Verlauf, Symbolkachel, Karte), das gewählte mit Ring in der Akzentfarbe */
+  .themen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; padding: 8px 16px 18px; }
+  .thema { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; background: none; border: none; }
+  .thema-muster { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.1; overflow: hidden; background: linear-gradient(180deg, var(--grad) 0, var(--bg) 85%); border-radius: 16px; box-shadow: 0 0 0 var(--linie) var(--rand); outline: 2.5px solid transparent; outline-offset: 2px; transition: outline-color 0.25s var(--sanft); }
+  .thema.aktiv .thema-muster { outline-color: var(--akzent); }
+  .thema-kachel { position: absolute; top: 14%; left: 12%; width: 26%; aspect-ratio: 1; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); border-radius: 22%; }
+  .thema-karte { position: absolute; left: 12%; right: 12%; bottom: 10%; height: 34%; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 10%; background: var(--karte); border-radius: 8px; }
+  .thema-karte span { display: block; height: 4px; border-radius: var(--r-pille); }
+  .thema-karte span:first-child { width: 55%; background: var(--orange); }
+  .thema-karte span:last-child { width: 80%; background: var(--akzent-weich); }
+  .thema-name { font-size: 13px; color: var(--gedimmt); }
+  .thema.aktiv .thema-name { font-weight: 600; color: var(--text); }
   .einst-karte .einst-zeile + .zeile::before, .einst-karte .feld-hinweis + .zeile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: var(--linie) solid var(--rand); }
   .zeile.mittig { justify-content: center; font-weight: 600; }
   .zeile.mittig .zeile-text { flex: 0 1 auto; }
@@ -577,7 +631,7 @@
 <!-- Profil-Knopf oben rechts (Initialen wie in Apple Health und Music); öffnet die Einstellungen -->
 <header class="kopf">
   <h1>GymLog</h1>
-  <button id="btn-einstellungen" aria-label="Einstellungen">JV</button>
+  <button id="btn-einstellungen" aria-label="Einstellungen">GL</button>
 </header>
 
 <main>
@@ -758,17 +812,35 @@ const ALTER_SCHLUESSEL = "gymlog_trainings";   // Speicherort der alten Version
 // Die globalen Daten (werden beim Start in ladeDaten gefüllt)
 let daten;
 
-// Liefert die Standard-Daten für einen leeren Start
+// Die sechs Farbthemen (Farbwerte stehen zentral im Stylesheet, Abschnitt A, unter [data-thema="..."])
+const FARBTHEMEN = { original: "Original", koralle: "Koralle", salbei: "Salbei", ozean: "Ozean", lavendel: "Lavendel", nacht: "Nacht" };
+
+// Schaltet das Farbthema der ganzen App um (auch die Farbe unter der Uhrzeit)
+function wendeThemaAn(thema) {
+  document.documentElement.dataset.thema = FARBTHEMEN[thema] ? thema : "original";
+  setzeOberkantenFarbe();
+}
+
+// Werte, mit denen gerechnet wird, solange ein Feld der Einstellungen leer ist
+const STANDARD_EINSTELLUNGEN = { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90 };
+
+// Liefert die Standard-Daten für einen leeren Start (Einstellungen leer, null = nicht eingetragen)
 function standardDaten() {
   return {
-    version: 1,
+    version: 2,
     trainings: [],
     eigeneUebungen: [],
     splits: [],
     aktiverSplitId: null,
-    einstellungen: { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90 },
+    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original" },
     laufend: null
   };
+}
+
+// Der Wert einer Einstellung zum Rechnen: der eingetragene oder, wenn leer, der Standardwert
+function einstellung(key) {
+  const wert = daten.einstellungen[key];
+  return wert === null || wert === undefined ? STANDARD_EINSTELLUNGEN[key] : wert;
 }
 
 // Übernimmt die alten Trainings (einmalig) in die neuen Daten und löscht den alten Schlüssel
@@ -819,16 +891,20 @@ function istObjekt(x) {
   return x !== null && typeof x === "object" && !Array.isArray(x);
 }
 
-// Gibt die geprüften Einstellungen zurück (fehlende = Standardwerte) oder null, wenn ein Wert nicht passt
-function pruefeEinstellungen(roh) {
+// Gibt die geprüften Einstellungen zurück (fehlende = leer) oder null, wenn ein Wert nicht passt; ein unbekanntes Farbthema wird zum Original
+function pruefeEinstellungen(roh, version) {
   const e = standardDaten().einstellungen;
   if (roh === undefined) return e;
   if (!istObjekt(roh)) return null;
   for (const f of EINSTELLUNGS_FELDER) {
-    if (roh[f.key] === undefined) continue;
+    if (roh[f.key] === undefined || roh[f.key] === null) continue;
     if (!einstellungGueltig(f, roh[f.key])) return null;
     e[f.key] = roh[f.key];
   }
+  if (FARBTHEMEN[roh.thema]) e.thema = roh.thema;
+  // Daten von vor Version 2 hatten die Standardwerte fest eingetragen: wer nie etwas geändert hat, bekommt leere Felder
+  const unveraendert = EINSTELLUNGS_FELDER.every(function (f) { return e[f.key] === null || e[f.key] === STANDARD_EINSTELLUNGEN[f.key]; });
+  if (!(version >= 2) && unveraendert) EINSTELLUNGS_FELDER.forEach(function (f) { e[f.key] = null; });
   return e;
 }
 
@@ -867,8 +943,7 @@ function trainingGueltig(t, gesehen, eigene) {
 function pruefeDaten(roh) {
   if (!istObjekt(roh) || !Array.isArray(roh.trainings)) return null;
   const d = standardDaten();
-  d.version = roh.version === undefined ? d.version : roh.version;
-  d.einstellungen = pruefeEinstellungen(roh.einstellungen);
+  d.einstellungen = pruefeEinstellungen(roh.einstellungen, roh.version);
   if (d.einstellungen === null) return null;
   d.eigeneUebungen = roh.eigeneUebungen === undefined ? [] : roh.eigeneUebungen;
   if (!Array.isArray(d.eigeneUebungen) || !d.eigeneUebungen.every(eigeneUebungGueltig)) return null;
@@ -1012,7 +1087,7 @@ function berechneVolumen(training) {
 // Gewicht, das wirklich bewegt wurde: bei Körpergewichtsübungen Körpergewicht plus Zusatz
 function kgEffektiv(uebungId, kg) {
   const x = findeUebung(uebungId);
-  const extra = x && x.koerpergewicht ? daten.einstellungen.koerpergewicht : 0;
+  const extra = x && x.koerpergewicht ? einstellung("koerpergewicht") : 0;
   return kg + extra;
 }
 
@@ -1285,7 +1360,7 @@ function zeitraumLetzte7Tage(heute) {
 
 // Alle 15 Muskeln für einen Zeitraum: Reiz, Trainingstage und Farbstärke (0 bis 1); mit splitId zählen nur Trainings dieses Splits
 function muskelUebersicht(von, bis, splitId) {
-  const ziel = daten.einstellungen.satzZiel > 0 ? daten.einstellungen.satzZiel : 10;
+  const ziel = einstellung("satzZiel");
   const reiz = {};
   const tage = {};
   daten.trainings.forEach(function (t) {
@@ -1352,7 +1427,7 @@ function zeigeTab(name) {
   setzeLinse();
   zeigeLiveLeiste();
   if (name === "start") { startAndereOffen = false; zeigeStart(); }
-  if (name === "log") zeigeLog();
+  if (name === "log") { kalenderMonat = null; zeigeLog(); }
   // fortschrittUebung steht in Abschnitt 13; zeigeTab läuft erst nach START, dann gibt es sie schon
   if (name === "fortschritt") { fortschrittUebung = null; zeigeFortschritt(); }
   // der Tab Muskeln beginnt immer mit der aktuellen Kalenderwoche (Variablen stehen in Abschnitt 14)
@@ -1363,10 +1438,10 @@ function zeigeTab(name) {
   if (name === "einstellungen") zeigeEinstellungen();
 }
 
-// Farbe ganz oben (Feld unter der Uhrzeit, theme-color): auf der Startseite oben Orange wie in Health,
-// sobald der Verlauf weggescrollt ist oder in anderen Bereichen das Grau des Hintergrunds
+// Farbe ganz oben (Feld unter der Uhrzeit, theme-color): auf der Startseite oben die Verlaufsfarbe des Themas wie in Health,
+// sobald der Verlauf weggescrollt ist oder in anderen Bereichen der Hintergrund
 function setzeOberkantenFarbe() {
-  const farbe = document.body.classList.contains("auf-start") && window.scrollY < 160 ? "#ffaf8a" : "#f2f1f6";
+  const farbe = cssFarbe(document.body.classList.contains("auf-start") && window.scrollY < 160 ? "--grad" : "--bg");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && meta.content !== farbe) meta.content = farbe;
 }
@@ -1448,6 +1523,24 @@ function trainingsDieseWoche() {
   return trainingsDerWoche().length;
 }
 
+// Streak: jedes Training zählt +1, solange jede abgeschlossene Woche davor mindestens das Wochenziel erreicht hat; die laufende Woche zählt immer mit
+function streak() {
+  const ziel = einstellung("wochenZiel");
+  const proWoche = {};
+  daten.trainings.forEach(function (t) {
+    const w = wochenStart(t.datum);
+    proWoche[w] = (proWoche[w] || 0) + 1;
+  });
+  let woche = wochenStart(datumText(new Date()));
+  let summe = proWoche[woche] || 0;
+  woche = datumPlusTage(woche, -7);
+  while ((proWoche[woche] || 0) >= ziel) {
+    summe += proWoche[woche];
+    woche = datumPlusTage(woche, -7);
+  }
+  return summe;
+}
+
 // Volumen aller Trainings der aktuellen Woche in kg
 function volumenDieseWoche() {
   return trainingsDerWoche().reduce(function (summe, t) { return summe + berechneVolumen(t); }, 0);
@@ -1506,7 +1599,14 @@ function wochenKartenHtml() {
   const reihe = wochenReihe(7);
   const kw = reihe[reihe.length - 1].titel;
   const anzahl = trainingsDieseWoche();
-  return '<button class="karte woche-karte" data-aktion="zum-log">' + karteKopfHtml("flamme", "Trainings", kw, true, "span") +
+  const ziel = einstellung("wochenZiel");
+  const folge = streak();
+  let punkte = "";
+  for (let i = 0; i < ziel; i++) punkte += '<span class="punkt' + (i < anzahl ? " fertig" : "") + '"></span>';
+  return '<button class="karte woche-karte" id="start-streak-karte" data-aktion="zum-log">' + karteKopfHtml("flamme", "Streak", Math.min(anzahl, ziel) + " von " + ziel, true, "span") +
+    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-streak">' + folge + '</span> <span class="einheit">' + (folge === 1 ? "Training" : "Trainings") + '</span></span>' +
+    '<span class="streak-punkte" aria-label="' + Math.min(anzahl, ziel) + ' von ' + ziel + ' Trainings diese Woche">' + punkte + '</span></span></button>' +
+    '<button class="karte woche-karte" data-aktion="zum-log">' + karteKopfHtml("log-voll", "Trainings", kw, true, "span") +
     '<span class="woche-inhalt"><span><span class="wert-gross" id="start-trainings">' + anzahl + '</span> <span class="einheit">' + (anzahl === 1 ? "Training" : "Trainings") + '</span></span>' +
     miniBalkenHtml(reihe.map(function (w) { return w.trainings; })) + '</span></button>' +
     '<button class="karte woche-karte" data-aktion="zum-fortschritt">' + karteKopfHtml("fortschritt-voll", "Volumen", kw, true, "span") +
@@ -1913,7 +2013,7 @@ function dauerText(ms) {
 
 // Startet die Pause (Dauer aus den Einstellungen)
 function starteTimer() {
-  timerEnde = Date.now() + daten.einstellungen.pauseSek * 1000;
+  timerEnde = Date.now() + einstellung("pauseSek") * 1000;
   timerVorbei = false;
   zeigeTimer();
 }
@@ -1957,7 +2057,7 @@ function zeigeTimer() {
     }
   }
   const zeit = document.getElementById("timer-zeit");
-  if (zeit) zeit.textContent = zeitText(zustand === "laeuft" ? rest : daten.einstellungen.pauseSek);
+  if (zeit) zeit.textContent = zeitText(zustand === "laeuft" ? rest : einstellung("pauseSek"));
 }
 
 // =====================================================================
@@ -2221,7 +2321,7 @@ function logKarteHtml(t) {
   let dauer = "";
   if (typeof t.start === "number" && typeof t.ende === "number") dauer = " · " + Math.max(1, Math.round((t.ende - t.start) / 60000)) + " min";
   // Kopf wie "Steps": Datum und Dauer in Orange; Sätze als ruhige graue Zeile; unten Volumen und die Textknöpfe
-  let html = '<div class="karte log-karte"><div class="log-kopf"><p class="log-datum"><span class="gedimmt">' + escapeHtml(teile[0]) + '\u00a0</span>' +
+  let html = '<div class="karte log-karte" data-datum="' + escapeHtml(t.datum) + '"><div class="log-kopf"><p class="log-datum"><span class="gedimmt">' + escapeHtml(teile[0]) + '\u00a0</span>' +
     escapeHtml(teile[1]) + '<span class="gedimmt">' + dauer + '</span></p></div>';
   t.uebungen.forEach(function (ue) {
     const x = findeUebung(ue.uebungId);
@@ -2235,9 +2335,62 @@ function logKarteHtml(t) {
 }
 
 // Zeichnet den Log: neueste Trainings zuerst, oder einen Hinweis wenn er leer ist
+let kalenderMonat = null;   // gezeigter Monat im Kalender als "JJJJ-MM" (null = aktueller Monat)
+
+// Grenzen des Kalenders: frühestens der Monat des ersten Trainings, spätestens der aktuelle (oder ein späterer nachgetragener) Monat
+function kalenderGrenzen() {
+  const jetzt = datumText(new Date()).slice(0, 7);
+  const monate = daten.trainings.map(function (t) { return t.datum.slice(0, 7); });
+  return { von: monate.reduce(function (a, b) { return b < a ? b : a; }, jetzt), bis: monate.reduce(function (a, b) { return b > a ? b : a; }, jetzt), jetzt: jetzt };
+}
+
+// Verschiebt einen Monat "JJJJ-MM" um n Monate
+function monatPlus(monat, n) {
+  const d = new Date(Number(monat.slice(0, 4)), Number(monat.slice(5, 7)) - 1 + n, 1);
+  return datumText(d).slice(0, 7);
+}
+
+// Baut den Monatskalender für den Log: Wochentage Mo bis So, Trainingstage gefüllt, heute farbig
+function kalenderHtml() {
+  const g = kalenderGrenzen();
+  const monat = kalenderMonat || g.jetzt;
+  const erster = datumAlsDate(monat + "-01");
+  const tageImMonat = new Date(erster.getFullYear(), erster.getMonth() + 1, 0).getDate();
+  const versatz = (erster.getDay() + 6) % 7;
+  const heute = datumText(new Date());
+  const trainingsTage = {};
+  daten.trainings.forEach(function (t) { trainingsTage[t.datum] = (trainingsTage[t.datum] || 0) + 1; });
+  const titel = erster.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  const anzahl = daten.trainings.filter(function (t) { return t.datum.slice(0, 7) === monat; }).length;
+  let zellen = ["M", "D", "M", "D", "F", "S", "S"].map(function (w) { return '<span class="kal-wochentag">' + w + '</span>'; }).join("");
+  for (let i = 0; i < versatz; i++) zellen += '<span></span>';
+  for (let tag = 1; tag <= tageImMonat; tag++) {
+    const datum = monat + "-" + String(tag).padStart(2, "0");
+    const klassen = "kal-tag" + (trainingsTage[datum] ? " trainiert" : "") + (datum === heute ? " heute" : "");
+    zellen += trainingsTage[datum]
+      ? '<button class="' + klassen + '" data-aktion="kal-tag" data-datum="' + datum + '" aria-label="' + datumAlsDate(datum).toLocaleDateString("de-DE") + ', Training">' + tag + '</button>'
+      : '<span class="' + klassen + '">' + tag + '</span>';
+  }
+  return '<div class="karte kalender" id="log-kalender" data-monat="' + monat + '"><div class="kal-kopf">' +
+    '<h3 class="kal-titel">' + titel + '<span class="karte-meta">' + (anzahl === 1 ? "1 Training" : anzahl + " Trainings") + '</span></h3>' +
+    '<button class="kal-pfeil" data-aktion="kal-zurueck" aria-label="Vorheriger Monat"' + (monat <= g.von ? " disabled" : "") + '>' + icon("zurueck") + '</button>' +
+    '<button class="kal-pfeil kal-vor" data-aktion="kal-vor" aria-label="Nächster Monat"' + (monat >= g.bis ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>' +
+    '<div class="kal-raster">' + zellen + '</div></div>';
+}
+
+// Zeichnet nur den Kalender neu (Monat wechseln, ohne die Liste neu zu bauen)
+function wechsleKalenderMonat(n) {
+  const g = kalenderGrenzen();
+  const neu = monatPlus(kalenderMonat || g.jetzt, n);
+  if (neu < g.von || neu > g.bis) return;
+  kalenderMonat = neu;
+  document.getElementById("log-kalender").outerHTML = kalenderHtml();
+}
+
 function zeigeLog() {
   let html = titelZeileHtml("Log", kapselKnopfHtml("nachtragen", "plus", "Training nachtragen")) +
     '<div id="meldung-log"></div>';
+  if (daten.trainings.length > 0) html += kalenderHtml();
   if (daten.trainings.length === 0) {
     html += leerHtml("log", "Noch keine Trainings gespeichert.", '<button class="btn btn-akzent" data-aktion="nachtragen">Training nachtragen</button>');
   } else {
@@ -2388,6 +2541,12 @@ document.getElementById("tab-log").addEventListener("click", function (e) {
   if (aktion === "nachtragen") oeffneEditor(null);
   else if (aktion === "bearbeiten") oeffneEditor(knopf.dataset.id);
   else if (aktion === "loeschen" && confirm("Dieses Training wirklich löschen?")) loescheTraining(knopf.dataset.id);
+  else if (aktion === "kal-zurueck") wechsleKalenderMonat(-1);
+  else if (aktion === "kal-vor") wechsleKalenderMonat(1);
+  else if (aktion === "kal-tag") {
+    const karte = document.querySelector('#tab-log .log-karte[data-datum="' + knopf.dataset.datum + '"]');
+    if (karte) karte.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 // =====================================================================
@@ -2642,6 +2801,108 @@ function vorlageUebernehmen(index) {
   return split;
 }
 
+// ---------------------------------------------------------------------
+// Splits teilen: der Split (mit den eigenen Übungen, die er braucht) als Code in einem Link
+// ---------------------------------------------------------------------
+
+// Macht aus einem Split einen kurzen Code (JSON, UTF-8, Base64 für Links)
+function splitCode(sp) {
+  const eigene = [];
+  sp.tage.forEach(function (t) {
+    t.uebungen.forEach(function (id) {
+      const x = findeUebung(id);
+      if (x && x.eigen && !eigene.some(function (e) { return e.id === id; })) {
+        eigene.push({ id: x.id, name: x.name, geraet: x.geraet, haupt: x.haupt, hilfs: x.hilfs, koerpergewicht: x.koerpergewicht === true });
+      }
+    });
+  });
+  const paket = { v: 1, name: sp.name, tage: sp.tage.map(function (t) { return { name: t.name, uebungen: t.uebungen.slice() }; }), eigene: eigene };
+  let bin = "";
+  new TextEncoder().encode(JSON.stringify(paket)).forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// Der Link zum Teilen: die Adresse dieser App mit dem Code hinter "#split="
+function splitLink(sp) {
+  return location.href.split("#")[0] + "#split=" + splitCode(sp);
+}
+
+// Liest einen Link oder Code und gibt den geprüften Split zurück, oder null, wenn er nicht passt
+function leseSplitCode(text) {
+  const treffer = String(text).match(/split=([A-Za-z0-9_-]+)/);
+  const code = treffer ? treffer[1] : String(text).trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  let paket;
+  try {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    paket = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, function (z) { return z.charCodeAt(0); })));
+  } catch (e) {
+    return null;
+  }
+  if (!istObjekt(paket) || typeof paket.name !== "string" || paket.name.trim() === "" || !Array.isArray(paket.tage) || paket.tage.length === 0) return null;
+  const tageOk = paket.tage.every(function (t) {
+    return istObjekt(t) && typeof t.name === "string" && Array.isArray(t.uebungen) && t.uebungen.every(function (u) { return typeof u === "string"; });
+  });
+  const eigene = paket.eigene === undefined ? [] : paket.eigene;
+  if (!tageOk || !Array.isArray(eigene) || !eigene.every(eigeneUebungGueltig)) return null;
+  return { name: paket.name, tage: paket.tage, eigene: eigene };
+}
+
+// Übernimmt einen geteilten Split als neuen eigenen Split; fehlende eigene Übungen werden angelegt, gleichnamige wiederverwendet
+function uebernimmGeteiltenSplit(paket) {
+  const zuordnung = {};
+  paket.eigene.forEach(function (e) {
+    const name = e.name.trim().slice(0, 40);
+    const vorhanden = alleUebungen().find(function (a) { return a.name.trim().toLowerCase() === name.toLowerCase(); });
+    if (vorhanden) { zuordnung[e.id] = vorhanden.id; return; }
+    const neu = {
+      id: neueEigeneId(), name: name, geraet: GERAETE.indexOf(e.geraet) >= 0 ? e.geraet : GERAETE[0],
+      haupt: e.haupt.slice(), hilfs: e.hilfs.filter(function (m) { return e.haupt.indexOf(m) < 0; }), koerpergewicht: e.koerpergewicht === true, eigen: true
+    };
+    daten.eigeneUebungen.push(neu);
+    zuordnung[e.id] = neu.id;
+  });
+  const bekannt = alleUebungen().map(function (x) { return x.id; });
+  const split = {
+    id: neueSplitId("s"),
+    name: paket.name.trim(),
+    tage: paket.tage.map(function (t) {
+      const ids = t.uebungen.map(function (u) { return zuordnung[u] || u; }).filter(function (u) { return bekannt.indexOf(u) >= 0; });
+      return { id: neueSplitId("d"), name: t.name, uebungen: ids };
+    })
+  };
+  daten.splits.push(split);
+  if (aktiverSplit() === null) daten.aktiverSplitId = split.id;
+  speichereDaten();
+  return split;
+}
+
+// Teilt einen Split über das Teilen-Menü des Handys; ohne Teilen-Menü wird der Link kopiert
+function teileSplit(id) {
+  const sp = daten.splits.find(function (x) { return x.id === id; });
+  if (!sp) return;
+  const link = splitLink(sp);
+  if (navigator.share) {
+    navigator.share({ title: sp.name, text: "Split „" + sp.name + "“ für GymLog", url: link }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(function () { zeigeMeldung("meldung-splits", "Link kopiert.", "erfolg"); },
+      function () { window.prompt("Link zum Split", link); });
+  } else {
+    window.prompt("Link zum Split", link);
+  }
+}
+
+// Fragt nach und übernimmt einen geteilten Split; gibt true zurück, wenn er übernommen wurde
+function fuegeGeteiltenSplitEin(text) {
+  const paket = leseSplitCode(text);
+  if (paket === null) { zeigeTab("splits"); zeigeMeldung("meldung-splits", "Dieser Link enthält keinen gültigen Split.", "fehler"); return false; }
+  if (!confirm("Split „" + paket.name.trim() + "“ übernehmen?")) return false;
+  const split = uebernimmGeteiltenSplit(paket);
+  zeigeTab("splits");
+  zeigeMeldung("meldung-splits", "Split „" + split.name + "“ übernommen.", "erfolg");
+  return true;
+}
+
 // Prüft einen Split; gibt einen Fehlertext zurück oder null, wenn alles passt
 function pruefeSplit(split) {
   if (split.name.trim() === "") return "Bitte gib dem Split einen Namen.";
@@ -2728,6 +2989,7 @@ function splitKarteHtml(sp) {
     (aktiv ? '' : '<button class="pille" data-aktion="aktiv" data-id="' + id + '">Aktiv setzen</button>') + '</div>' +
     splitTageHtml(sp.tage) +
     '<div class="log-fuss">' +
+    '<button class="btn btn-text" data-aktion="teilen" data-id="' + id + '">Teilen</button>' +
     '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + id + '">Bearbeiten</button>' +
     '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + id + '">Löschen</button></div></div>';
 }
@@ -2741,7 +3003,7 @@ function vorlageKarteHtml(v, index) {
 
 // Zeichnet den Tab: eigene Splits, darunter die Vorlagen
 function zeigeSplits() {
-  let html = titelZeileHtml("Splits", kapselKnopfHtml("split-neu", "plus", "Neuer Split")) + '<div id="meldung-splits"></div>' +
+  let html = titelZeileHtml("Splits", kapselKnopfHtml("split-einfuegen", "export", "Geteilten Split einfügen") + kapselKnopfHtml("split-neu", "plus", "Neuer Split")) + '<div id="meldung-splits"></div>' +
     '<p class="abschnitt erster">Meine Splits</p>';
   html += daten.splits.length === 0 ? '<div class="karte">' + leerHtml("splits", "Noch kein eigener Split. Lege einen an oder starte mit einer Vorlage.") + '</div>'
     : daten.splits.map(splitKarteHtml).join("");
@@ -2813,6 +3075,11 @@ document.getElementById("tab-splits").addEventListener("click", function (e) {
   if (!knopf) return;
   const aktion = knopf.dataset.aktion;
   if (aktion === "split-neu") oeffneSplitEditor(null);
+  else if (aktion === "split-einfuegen") {
+    const text = window.prompt("Link zum Split einfügen");
+    if (text) fuegeGeteiltenSplitEin(text);
+  }
+  else if (aktion === "teilen") teileSplit(knopf.dataset.id);
   else if (aktion === "bearbeiten") oeffneSplitEditor(knopf.dataset.id);
   else if (aktion === "aktiv") { daten.aktiverSplitId = knopf.dataset.id; speichereDaten(); zeigeSplits(); }
   else if (aktion === "loeschen") { loescheSplit(knopf.dataset.id); zeigeSplits(); }
@@ -2916,7 +3183,7 @@ function wochenReihe(anzahlWochen) {
 
 // Serie: Kalenderwochen in Folge mit mindestens dem Wochenziel an Trainings (die aktuelle zählt erst, wenn sie das Ziel erreicht hat)
 function serie() {
-  const ziel = Math.max(1, daten.einstellungen.wochenZiel);
+  const ziel = einstellung("wochenZiel");
   const proWoche = {};
   daten.trainings.forEach(function (t) {
     const w = wochenStart(t.datum);
@@ -2950,7 +3217,7 @@ function cssFarbe(name) {
 // Gemeinsame Chart.js-Einstellungen wie die Diagramme in Health: Zahlen-Achse rechts, feine Linien, Schrift der App, keine Legende
 function chartOptionen(einheit, extra) {
   const gedimmt = cssFarbe("--gedimmt");
-  const gitter = "rgba(60, 60, 67, 0.12)";
+  const gitter = cssFarbe("--trennlinie");
   if (typeof Chart !== "undefined") Chart.defaults.font.family = cssFarbe("--schrift");
   const achse = { grid: { color: gitter }, border: { display: false }, ticks: { color: gedimmt, font: { size: 12 }, precision: 0 } };
   const optionen = {
@@ -3086,7 +3353,7 @@ function zeichneMuskelChart(haeufigkeit) {
   const optionen = chartOptionen("", { indexAxis: "y" });
   optionen.scales.x.beginAtZero = true;
   optionen.scales.x.ticks.stepSize = 1;
-  optionen.scales.x.grid = { color: "rgba(60, 60, 67, 0.12)" };
+  optionen.scales.x.grid = { color: cssFarbe("--trennlinie") };
   optionen.scales.y.grid = { display: false };
   optionen.scales.y.position = "left";
   optionen.scales.y.ticks.autoSkip = false;
@@ -3112,11 +3379,11 @@ const FIGUR_ZUORDNUNG = {
   "hamstrings": "Beine hinten", "gluteus": "Po", "calves": "Waden", "tibialis": "Waden"
 };
 
-// Farben der Figur: untrainiert, neutrale Körperteile, Trennlinie, Akzent (feste Hex-Werte, weil sie als SVG-Attribut eingesetzt werden; der Akzent ist derselbe wie --akzent)
-const FIGUR_GRAU = "#bdbdc4";
-const FIGUR_NEUTRAL = "#dadade";
-const FIGUR_LINIE = "#ffffff";
-const FIGUR_AKZENT = "#fe4902";
+// Farben der Figur aus dem Farbthema (als Hex-Wert, weil sie als SVG-Attribut eingesetzt werden): untrainiert = Chevron-Grau,
+// neutrale Körperteile = Trennlinie, Linien zwischen den Muskeln = Kartenfarbe, trainiert = --orange
+function figurFarben() {
+  return { grau: cssFarbe("--pfeil"), neutral: cssFarbe("--trennlinie"), linie: cssFarbe("--karte"), akzent: cssFarbe("--orange") };
+}
 
 let figurSeite = "vorne";        // welche Seite die kleine Figur auf der Startseite zeigt
 let figurMuskelDaten = [];       // muskelUebersicht des Zeitraums im Tab Muskeln (für den Info-Text beim Antippen)
@@ -3133,15 +3400,16 @@ function figurSvg(seite, staerken, groesse) {
   if (typeof BodyMuscles === "undefined") return "";
   const vorne = seite === "vorne";
   const gross = groesse === "gross";
+  const f = figurFarben();
   const pfade = (vorne ? BodyMuscles.FRONT_MUSCLES : BodyMuscles.BACK_MUSCLES).map(function (m) {
     const muskel = muskelFuerFigurId(m.id);
-    if (!muskel) return '<path d="' + m.path + '" fill="' + FIGUR_NEUTRAL + '"/>';
+    if (!muskel) return '<path d="' + m.path + '" fill="' + f.neutral + '"/>';
     const s = staerken[muskel] || 0;
-    const farbe = s > 0 ? ' fill="' + FIGUR_AKZENT + '" fill-opacity="' + (0.25 + 0.75 * s).toFixed(3) + '"' : ' fill="' + FIGUR_GRAU + '"';
+    const farbe = s > 0 ? ' fill="' + f.akzent + '" fill-opacity="' + (0.25 + 0.75 * s).toFixed(3) + '"' : ' fill="' + f.grau + '"';
     return '<path d="' + m.path + '" data-muskel="' + escapeHtml(muskel) + '"' + (gross ? ' data-aktion="figur-muskel"' : "") + farbe + '/>';
   }).join("");
   return '<svg class="figur figur-' + (gross ? "gross" : "klein") + '" viewBox="' + (vorne ? "0 0 35 93" : "37 0 35 93") + '" role="img" aria-label="Körperfigur ' + seite +
-    '" stroke="' + FIGUR_LINIE + '" stroke-width="' + (gross ? "0.18" : "0.3") + '" stroke-linejoin="round">' + pfade + '</svg>';
+    '" stroke="' + f.linie + '" stroke-width="' + (gross ? "0.18" : "0.3") + '" stroke-linejoin="round">' + pfade + '</svg>';
 }
 
 // Hinweis statt Figur, wenn die Bibliothek fehlt (kein Internet beim Öffnen)
@@ -3270,7 +3538,7 @@ function drehStartFigur() {
 // Baut ein Eingabefeld der Einstellungen mit Beschriftung und (leerem) Fehlerhinweis
 function einstellungsFeldHtml(f, label) {
   return '<div class="einst-zeile"><label class="feld-label" for="' + f.id + '">' + label + '</label>' +
-    '<input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-describedby="' + f.id + '-hinweis" value="' + escapeHtml(String(daten.einstellungen[f.key]).replace(".", ",")) + '"></div>' +
+    '<input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : escapeHtml(String(daten.einstellungen[f.key]).replace(".", ","))) + '"></div>' +
     '<p class="feld-hinweis" id="' + f.id + '-hinweis" hidden></p>';
 }
 
@@ -3287,6 +3555,13 @@ function zeigeEinstellungen() {
     einstellungsFeldHtml(f[2], "Trainings pro Woche") + einstellungsFeldHtml(f[3], "Pause in Sekunden") +
     zeileHtml(' data-aktion="einstellungen-speichern"', null, "Speichern", "", "blau mittig", true) +
     '<div id="meldung-einstellungen"></div></div>' +
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">Design</div><div class="themen" role="radiogroup" aria-label="Farbthema">' +
+    Object.keys(FARBTHEMEN).map(function (id) {
+      const an = daten.einstellungen.thema === id;
+      return '<button class="thema' + (an ? " aktiv" : "") + '" role="radio" aria-checked="' + an + '" data-aktion="thema" data-thema-wahl="' + id + '">' +
+        '<span class="thema-muster" data-thema="' + id + '"><span class="thema-kachel"></span><span class="thema-karte"><span></span><span></span></span></span>' +
+        '<span class="thema-name">' + FARBTHEMEN[id] + '</span></button>';
+    }).join("") + '</div></div>' +
     '<div class="karte einst-karte"><div class="karte-kopf-klein">Datensicherung</div>' +
     zeileHtml(' data-aktion="export"', "export", "Daten exportieren", "", "blau", true) +
     zeileHtml(' data-aktion="import"', "import", "Daten importieren", "", "blau", true) +
@@ -3300,8 +3575,9 @@ function speichereEinstellungen() {
   const neu = {};
   let alleGueltig = true;
   EINSTELLUNGS_FELDER.forEach(function (f) {
-    const zahl = parseZahl(document.getElementById(f.id).value);
-    const gueltig = einstellungGueltig(f, zahl);
+    const text = document.getElementById(f.id).value.trim();
+    const zahl = text === "" ? null : parseZahl(text);
+    const gueltig = zahl === null || einstellungGueltig(f, zahl);
     const feld = document.getElementById(f.id);
     const hinweis = document.getElementById(f.id + "-hinweis");
     feld.classList.toggle("ungueltig", !gueltig);
@@ -3365,6 +3641,12 @@ document.getElementById("tab-einstellungen").addEventListener("click", function 
   if (!knopf) return;
   if (knopf.dataset.aktion === "einstellungen-speichern") speichereEinstellungen();
   else if (knopf.dataset.aktion === "einstellungen-zurueck") zeigeTab(einstellungenVon);
+  else if (knopf.dataset.aktion === "thema") {
+    daten.einstellungen.thema = knopf.dataset.themaWahl;
+    speichereDaten();
+    wendeThemaAn(daten.einstellungen.thema);
+    zeigeEinstellungen();
+  }
   else if (knopf.dataset.aktion === "export") exportiereDaten();
   else if (knopf.dataset.aktion === "import") document.getElementById("import-datei").click();
 });
@@ -3380,6 +3662,7 @@ document.getElementById("tab-einstellungen").addEventListener("change", function
 // =====================================================================
 
 ladeDaten();
+wendeThemaAn(daten.einstellungen.thema);
 
 // Klicks auf die Leiste und das Zahnrad wechseln den Bereich
 document.querySelectorAll("nav.leiste button").forEach(function (b) {
@@ -3491,6 +3774,13 @@ if (daten.laufend && !confirm("Du hast ein laufendes Training. Fortsetzen?")) {
 }
 if (daten.laufend) zeigeTraining();
 else zeigeTab("start");
+
+// Mit einem geteilten Link geöffnet (#split=...): Split übernehmen und den Code aus der Adresse nehmen
+if (location.hash.indexOf("#split=") === 0) {
+  const geteilt = location.hash;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!daten.laufend) fuegeGeteiltenSplitEin(geteilt);
+}
 
 // Die Bibliotheken Chart.js und body-muscles (defer) laufen erst nach diesem Script: danach wird der gerade offene Bereich noch einmal gezeichnet, damit Diagramme und Figur erscheinen
 if (document.readyState === "loading") {
