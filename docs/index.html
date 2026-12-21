@@ -983,7 +983,7 @@ const EN = {
   "Mesozyklus abschließen": "Finish mesocycle", "Vorzeitig beenden": "End early", "Mesozyklus löschen": "Delete mesocycle", "Mesozyklus jetzt beenden? Das Ergebnis bleibt gespeichert.": "End the mesocycle now? The results will be kept.",
   "Mesozyklus löschen? Deine Trainings bleiben erhalten.": "Delete the mesocycle? Your workouts will be kept.",
   "Heute: {saetze}": "Today: {saetze}", "Heute: {saetze} mit {gewicht}": "Today: {saetze} at {gewicht}", "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 10 reps.",
-  "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 5 reps.", "Letztes Mal alles geschafft: 2,5 kg mehr": "You hit every rep last time: 2.5 kg more",
+  "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 5 reps.", "Letztes Mal gut geschafft: 2,5 kg mehr": "Strong work last time: 2.5 kg more",
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Einstellungen
@@ -3520,7 +3520,7 @@ const KG_SCHRITT = 2.5;           // um so viel wird gesteigert oder gesenkt
 const VORSCHLAG_GRUND = {
   neu: "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.",
   neuKraft: "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.",
-  mehr: "Letztes Mal alles geschafft: 2,5 kg mehr",
+  mehr: "Letztes Mal gut geschafft: 2,5 kg mehr",
   gleich: "Gleiches Gewicht, mehr Wiederholungen",
   weniger: "Zweimal zu schwer: 2,5 kg weniger",
   umgerechnet: "Auf den neuen Bereich umgerechnet",
@@ -3659,7 +3659,10 @@ function vorschlag(uebungId, datum) {
     const eigenes = kgEffektiv(uebungId, 0, datum);   // bei Körpergewichtsübungen das Körpergewicht, sonst 0
     return ergebnis(letzte.map(mitNeuemGewicht(function () { return rundeKg(einsRM / (1 + bis / 30) - eigenes, x); })), "umgerechnet");
   }
-  if (wdh.every(function (w) { return w >= bis; })) return ergebnis(letzte.map(mitNeuemGewicht(function (s) { return s.kg + KG_SCHRITT; })), "mehr");
+  // Mehr Gewicht: bei 6–10, wenn der erste Satz 10 schafft und alle anderen mindestens 8 (mit jedem Satz wird man müder, drei Mal 10
+  // dauert sonst fast den ganzen Zyklus); beim schweren Bereich 3–5 müssen es in jedem Satz 5 sein
+  const genug = schwer ? bis : bis - 2;
+  if (wdh[0] >= bis && wdh.every(function (w) { return w >= genug; })) return ergebnis(letzte.map(mitNeuemGewicht(function (s) { return s.kg + KG_SCHRITT; })), "mehr");
   // zu schwer heißt: im Schnitt unter der unteren Grenze, und das zweimal nacheinander
   const zuSchwer = function (e) { return e.saetze.reduce(function (summe, s) { return summe + s.wdh; }, 0) / e.saetze.length < von; };
   if (imZyklus.length >= 2 && imZyklus.slice(-2).every(zuSchwer)) {

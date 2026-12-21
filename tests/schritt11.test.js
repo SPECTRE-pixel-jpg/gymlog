@@ -106,10 +106,27 @@ test("vorschlag-steigern-und-halten", async (page) => {
   await tag(page, "2026-12-16");
   await zyklus(page);
   assert.deepStrictEqual(await vorschlagKurz(page, "bankdruecken", "2026-12-16"), ["neu", "10×0", "10×0", "10×0"]);
-  await training(page, "2026-12-14", "bankdruecken", [[10, 60], [9, 60], [8, 60]]);
-  assert.deepStrictEqual(await vorschlagKurz(page, "bankdruecken", "2026-12-16"), ["gleich", "10×60", "10×60", "9×60"]);
+  await training(page, "2026-12-14", "bankdruecken", [[10, 60], [9, 60], [7, 60]]);
+  assert.deepStrictEqual(await vorschlagKurz(page, "bankdruecken", "2026-12-16"), ["gleich", "10×60", "10×60", "8×60"]);
   await training(page, "2026-12-15", "bankdruecken", [[10, 60], [10, 60], [11, 60]]);
   assert.deepStrictEqual(await vorschlagKurz(page, "bankdruecken", "2026-12-16"), ["mehr", "8×62.5", "8×62.5", "8×62.5"]);
+});
+
+test("steigern-erster-satz-10-rest-8", async (page) => {
+  // seit v0.8: bei 6–10 reicht der erste Satz mit 10 und alle anderen mit mindestens 8; beim Kraft-Fokus braucht jeder Satz 5
+  await tag(page, "2026-12-16");
+  await zyklus(page, { ziel: "kraft", fokus: ["kniebeugen"] });
+  const grund = async (id, wdh) => {
+    await page.evaluate(() => { daten.trainings = []; });
+    await training(page, "2026-12-14", id, wdh.map((w) => [w, 60]));
+    return (await vorschlagKurz(page, id, "2026-12-16"))[0];
+  };
+  assert.strictEqual(await grund("bankdruecken", [10, 8, 8]), "mehr");
+  assert.strictEqual(await grund("bankdruecken", [10, 9, 7]), "gleich");
+  assert.strictEqual(await grund("bankdruecken", [9, 10, 10]), "gleich", "der erste Satz muss 10 schaffen");
+  assert.strictEqual(await grund("bankdruecken", [10]), "mehr");
+  assert.strictEqual(await grund("kniebeugen", [5, 5, 4]), "gleich");
+  assert.strictEqual(await grund("kniebeugen", [5, 5, 5]), "mehr");
 });
 
 test("vorschlag-zweimal-zu-schwer", async (page) => {
