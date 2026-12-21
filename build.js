@@ -60,8 +60,32 @@ async function baue() {
   html = ersetze(html, "</body>", '<script>\n' +
     '// Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)\n' +
     'if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {\n' +
+    '  // Updates (seit v0.4): Beim Öffnen und bei jedem Zurückholen der App fragt sie nach einer neuen Version (iOS lässt die App oft\n' +
+    '  // im Hintergrund weiterlaufen, dann gäbe es sonst keine Prüfung). Hat eine neue Version übernommen, lädt die App sie sofort,\n' +
+    '  // wenn sie gerade geöffnet oder zurückgeholt wurde und nichts offen ist (appIstRuhig); sonst beim nächsten Zurückholen.\n' +
+    '  let hatteVersion = !!navigator.serviceWorker.controller;   // false = erste Installation, dann nichts neu laden\n' +
+    '  let updateWartet = false;\n' +
+    '  let sichtbarSeit = Date.now();\n' +
+    '  const ladeUpdate = function () {\n' +
+    '    if (updateWartet && Date.now() - sichtbarSeit < 15000 && appIstRuhig()) { updateWartet = false; location.reload(); }\n' +
+    '  };\n' +
+    '  navigator.serviceWorker.addEventListener("controllerchange", function () {\n' +
+    '    if (!hatteVersion) { hatteVersion = true; return; }\n' +
+    '    updateWartet = true;\n' +
+    '    ladeUpdate();\n' +
+    '  });\n' +
     '  // klappt es nicht (manche eingebauten Browser erlauben es nicht), läuft die App trotzdem, nur eben nicht offline\n' +
-    '  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });\n' +
+    '  window.addEventListener("load", function () {\n' +
+    '    // updateViaCache "none": sw.js immer frisch vom Server holen (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)\n' +
+    '    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {\n' +
+    '      document.addEventListener("visibilitychange", function () {\n' +
+    '        if (document.visibilityState !== "visible") return;\n' +
+    '        sichtbarSeit = Date.now();\n' +
+    '        ladeUpdate();\n' +
+    '        reg.update().catch(function () {});\n' +
+    '      });\n' +
+    '    }).catch(function () {});\n' +
+    '  });\n' +
     '}\n' +
     '// bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen\n' +
     'if (navigator.storage && navigator.storage.persist) navigator.storage.persist();\n' +

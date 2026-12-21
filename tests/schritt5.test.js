@@ -124,6 +124,8 @@ test("diagramm-unter-2", async (page) => {
 
 test("diagramm-offline", async (page) => {
   await dreiTrainings(page);
+  // eins in dieser Woche, damit es im Tab Muskeln ein Diagramm gibt (seit v0.4 nur mit trainierten Muskeln)
+  await legeTraining(page, "t4", await ab(page, 0), "bankdruecken", [[8, 60]]);
   assert.strictEqual(await page.evaluate(() => typeof Chart), "undefined");
   await openDetail(page, "bankdruecken");
   const text = await page.locator("#tab-fortschritt").innerText();
@@ -176,17 +178,18 @@ test("muskel-balken", async (page) => {
   await page.click('nav.leiste button[data-tab="muskeln"]');
   await page.waitForSelector("#chart-muskeln");
   const r = await page.evaluate(() => { const c = Chart.getChart(document.querySelector("#chart-muskeln")); return { l: c.data.labels, d: Array.from(c.data.datasets[0].data), achse: c.options.indexAxis }; });
-  assert.strictEqual(r.l.length, 15);
+  // nur trainierte Muskeln (seit v0.4): Brust ja, Waden nicht, kein Balken mit 0
+  assert.ok(r.l.length > 0 && r.l.length < 15, String(r.l));
   assert.strictEqual(r.achse, "y");
   assert.strictEqual(r.d[r.l.indexOf("Brust")], 1);
-  assert.strictEqual(r.d[r.l.indexOf("Waden")], 0);
+  assert.strictEqual(r.l.indexOf("Waden"), -1);
+  assert.ok(r.d.every((x) => x > 0), String(r.d));
   assert.ok((await page.locator("#tab-muskeln").innerText()).includes("Trainingstage"));
   assert.strictEqual(await ueberlaeuft(page), false);
-  // folgt dem Zeitraum: in der Vorwoche gab es kein Training
+  // folgt dem Zeitraum: in der Vorwoche gab es kein Training, also keine Karte
   await page.click('[data-aktion="woche-zurueck"]');
-  const d2 = await datenpunkte(page, "#chart-muskeln");
-  assert.strictEqual(d2.length, 15);
-  assert.strictEqual(d2.reduce((a, b) => a + b, 0), 0);
+  assert.strictEqual(await page.locator("#muskeln-chart-karte").count(), 0);
+  assert.strictEqual(await page.locator("#chart-muskeln").count(), 0);
 });
 
 test("muskel-balken-split-filter", async (page) => {
@@ -203,7 +206,7 @@ test("muskel-balken-split-filter", async (page) => {
   await page.click('[data-zeitraum="split"]');
   const r = await page.evaluate(() => { const c = Chart.getChart(document.querySelector("#chart-muskeln")); return { l: c.data.labels, d: Array.from(c.data.datasets[0].data) }; });
   assert.strictEqual(r.d[r.l.indexOf("Brust")], 2);
-  assert.strictEqual(r.d[r.l.indexOf("Beine vorne")], 0);
+  assert.strictEqual(r.l.indexOf("Beine vorne"), -1);
 });
 
 test("kein-leck", async (page) => {

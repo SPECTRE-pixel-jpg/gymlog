@@ -71,13 +71,23 @@
     --feder: cubic-bezier(0.32, 1.28, 0.6, 1);     /* federnde Bewegung (leichtes Überschwingen) */
     --sanft: cubic-bezier(0.22, 1, 0.36, 1);       /* weiches Abbremsen */
     --r-karte: 22px; --r-klein: 12px; --r-pille: 999px;
+    --pt: 1px;                              /* Schrift-Einheit: 17 * var(--pt) = Grundgröße 17 px */
+  }
+  /* Textgröße wie in iOS-Apps: Auf dem iPhone folgt die Schrift der Einstellung „Anzeige & Helligkeit → Textgröße“.
+     Safari liefert die gewählte Grundgröße über -apple-system-body (Standard 17 px). Begrenzt auf 14 bis 23 px,
+     damit das Layout hält; Leiste unten, Profil-Kreis und Segment-Umschalter bleiben fest wie in iOS. Andere Browser: immer 17 px. */
+  @supports (font: -apple-system-body) {
+    @media (hover: none) and (pointer: coarse) {
+      html { font: -apple-system-body; }
+      :root { --pt: clamp(0.82px, calc(1rem / 17), 1.36px); }
+    }
   }
   @media (min-resolution: 2dppx) { :root { --linie: 0.5px; } }
 
   /* ===== B. Grundlagen: Schrift, Knöpfe, Symbole ===== */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 17px; line-height: 1.3; letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-optical-sizing: auto; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: calc(17 * var(--pt)); line-height: 1.3; letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-optical-sizing: auto; }
   /* Pfirsich-Verlauf oben nur auf der Startseite, genau wie in der Health-Übersicht (Werte aus dem Screenshot) */
   body.auf-start { background: linear-gradient(180deg, var(--grad) 0, color-mix(in srgb, var(--grad) 87%, var(--bg)) 85px, color-mix(in srgb, var(--grad) 73%, var(--bg)) 128px, color-mix(in srgb, var(--grad) 50%, var(--bg)) 170px, color-mix(in srgb, var(--grad) 35%, var(--bg)) 191px, color-mix(in srgb, var(--grad) 23%, var(--bg)) 213px, color-mix(in srgb, var(--grad) 9%, var(--bg)) 250px, var(--bg) 320px) no-repeat, var(--bg); }
   /* Wie in Health (Video vom 17.12.2026): Zieht man oben weiter nach unten, wächst das Orange mit und füllt die freie Fläche.
@@ -97,7 +107,7 @@
   .t-gefahr { color: var(--warnung); }
 
   /* Großer Titel wie "Summary" und "Library": 34 px, fett, links */
-  h2 { margin: 0; font-size: 34px; font-weight: 750; line-height: 41px; letter-spacing: -0.018em; overflow-wrap: break-word; hyphens: auto; }
+  h2 { margin: 0; font-size: calc(34 * var(--pt)); font-weight: 750; line-height: calc(41 * var(--pt)); letter-spacing: -0.018em; overflow-wrap: break-word; hyphens: auto; }
   .titel-zeile { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 10px 60px 18px 4px; }
   .titel-zeile h2 { flex: 1; min-width: 0; }
   /* Glas-Kapsel mit Symbol-Knöpfen rechts neben dem Titel (wie die zwei Knöpfe in der Music-Mediathek) */
@@ -105,10 +115,10 @@
   .kapsel button { display: grid; place-items: center; width: 48px; height: 44px; padding: 0; background: none; border: none; color: var(--text); }
   .kapsel .icon { width: 24px; height: 24px; }
   /* Abschnitt wie "Pinned" und "Highlights": 22 px fett, rechts ein blauer Textlink wie "Edit" */
-  .abschnitt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 4px 12px 20px; font-size: 22px; font-weight: 700; line-height: 28px; letter-spacing: -0.015em; }
-  .abschnitt-link { padding: 0; background: none; border: none; font-size: 17px; font-weight: 400; color: var(--akzent); letter-spacing: -0.012em; }
+  .abschnitt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 4px 12px 20px; font-size: calc(22 * var(--pt)); font-weight: 700; line-height: calc(28 * var(--pt)); letter-spacing: -0.015em; }
+  .abschnitt-link { padding: 0; background: none; border: none; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--akzent); letter-spacing: -0.012em; }
   /* kleine graue Überschrift über einer Liste (wie in den iOS-Einstellungen) */
-  .gruppen-titel { margin: 26px 20px 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
+  .gruppen-titel { margin: 26px 20px 8px; font-size: calc(13 * var(--pt)); font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
 
   /* ===== C. Profil-Knopf oben rechts: Kreis mit Initialen wie in Health und Music (öffnet die Einstellungen) ===== */
   header.kopf { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 16px; z-index: 20; }
@@ -126,30 +136,30 @@
   button.karte:active:not(:disabled) { transform: scale(0.985); opacity: 1; background: color-mix(in srgb, var(--text) 3%, var(--karte)); }
   /* Kopf einer Karte wie "Steps": links Symbol und Titel in Orange, rechts Nebentext und Pfeil in Grau */
   .karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 10px; }
-  .karte h3, .karte-titel { display: flex; overflow-wrap: anywhere; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; line-height: 22px; color: var(--orange); overflow-wrap: break-word; hyphens: auto; }
+  .karte h3, .karte-titel { display: flex; overflow-wrap: anywhere; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: calc(17 * var(--pt)); font-weight: 600; line-height: calc(22 * var(--pt)); color: var(--orange); overflow-wrap: break-word; hyphens: auto; }
   .karte-titel .icon, .karte h3 .icon { width: 20px; height: 20px; fill: currentColor; stroke: none; }
-  .karte-meta { display: flex; flex-shrink: 0; align-items: center; gap: 4px; font-size: 15px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .karte-meta { display: flex; flex-shrink: 0; align-items: center; gap: 4px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .karte-meta .icon { width: 16px; height: 16px; stroke-width: 2.6; color: var(--pfeil); }
   .karte > .karte-kopf + h3 { margin-top: 0; }
   .karte > h3 { margin-bottom: 10px; }
   /* Kopf wie "HEALTH CHECKLIST": klein, grau, Großbuchstaben, darunter eine Linie über die ganze Breite */
   .karte-kopf-klein > span { min-width: 0; overflow-wrap: anywhere; }
   .karte-kopf-klein > span:last-child { text-align: right; }
-  .karte-kopf-klein { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px -16px 14px; padding: 0 16px 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gedimmt); border-bottom: var(--linie) solid var(--rand); }
+  .karte-kopf-klein { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px -16px 14px; padding: 0 16px 12px; font-size: calc(13 * var(--pt)); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gedimmt); border-bottom: var(--linie) solid var(--rand); }
   /* Große Zahl mit grauer Einheit wie "9.045 steps" */
-  .wert-gross { font-size: 30px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .einheit { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--gedimmt); }
+  .wert-gross { font-size: calc(30 * var(--pt)); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .einheit { font-size: calc(17 * var(--pt)); font-weight: 600; letter-spacing: -0.01em; color: var(--gedimmt); }
 
   /* Listen wie in der Music-Mediathek: Symbol links, Text, Pfeil rechts; die Linie beginnt beim Text */
   .liste { padding: 0; overflow: hidden; }
-  .zeile { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; border-radius: 0; font-size: 17px; }
+  .zeile { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; border-radius: 0; font-size: calc(17 * var(--pt)); }
   .zeile + .zeile::before, .zeile + .tag-wahl::before, .tag-wahl + .zeile::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: var(--linie) solid var(--rand); }
   .liste.ohne-symbol .zeile + .zeile::before { left: 16px; }
   button.zeile:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .zeile-symbol { display: grid; place-items: center; width: 24px; flex-shrink: 0; color: var(--text); }
   .zeile-symbol .icon { width: 23px; height: 23px; }
   .zeile-text { flex: 1; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-  .zeile-text small { display: block; margin-top: 2px; font-size: 14px; letter-spacing: -0.005em; color: var(--gedimmt); }
+  .zeile-text small { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); letter-spacing: -0.005em; color: var(--gedimmt); }
   .zeile-wert { flex-shrink: 0; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .zeile-pfeil { width: 14px; height: 14px; flex-shrink: 0; margin-right: -2px; color: var(--pfeil); stroke-width: 2.8; }
   .zeile.blau { color: var(--akzent); }
@@ -165,7 +175,7 @@
   .gruppen-titel { display: block; }
 
   /* Knöpfe: Hauptaktion als blaue Kapsel (iOS "gefüllt"), sonst grau gefüllt; Pille wie "Review" */
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; padding: 0 20px; font-size: 17px; font-weight: 600; color: var(--akzent); background: var(--fuellung); border: none; border-radius: var(--r-pille); overflow-wrap: break-word; hyphens: auto; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin: 0 0 12px; padding: 0 20px; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--akzent); background: var(--fuellung); border: none; border-radius: var(--r-pille); overflow-wrap: break-word; hyphens: auto; }
   .btn .icon { width: 20px; height: 20px; }
   .btn:disabled { opacity: 0.4; cursor: default; }
   .btn-akzent { color: var(--auf-akzent); background: var(--akzent); }
@@ -173,13 +183,13 @@
   .btn-text, .btn-link { width: auto; min-height: 44px; margin: 0; padding: 0 4px; font-weight: 400; color: var(--akzent); background: none; }
   .btn-text-stark { font-weight: 600; }
   .btn-text.t-gefahr { color: var(--warnung); }
-  .pille { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; margin: 0; padding: 0 16px; font-size: 17px; font-weight: 400; white-space: nowrap; color: var(--akzent); background: var(--akzent-weich); border: none; border-radius: var(--r-pille); }
+  .pille { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; margin: 0; padding: 0 16px; font-size: calc(17 * var(--pt)); font-weight: 400; white-space: nowrap; color: var(--akzent); background: var(--akzent-weich); border: none; border-radius: var(--r-pille); }
   .held .pille { max-width: 100%; padding-top: 6px; padding-bottom: 6px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
   .pille .icon { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   .pille.grau { color: var(--text); background: var(--fuellung); }
   .pille.rot { color: var(--warnung); background: var(--warnung-weich); }
   /* Zurück wie in der iOS-Navigationsleiste: blauer Pfeil und Text */
-  .zurueck { display: inline-flex; align-items: center; gap: 1px; width: auto; min-height: 44px; margin: 4px 0 0 -8px; padding: 0 8px 0 0; font-size: 17px; font-weight: 400; color: var(--akzent); background: none; border: none; }
+  .zurueck { display: inline-flex; align-items: center; gap: 1px; width: auto; min-height: 44px; margin: 4px 0 0 -8px; padding: 0 8px 0 0; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--akzent); background: none; border: none; }
   .zurueck .icon { width: 28px; height: 28px; stroke-width: 2.2; }
   .zurueck + h2, .zurueck + .titel-zeile { margin-top: 2px; }
   /* Navigationsleiste in Training und Editoren: links Abbrechen, rechts die Aktion */
@@ -187,13 +197,13 @@
   .nav-leiste .btn { width: auto; min-height: 44px; margin: 0; padding: 0 4px; background: none; font-weight: 400; }
   .nav-leiste .btn-akzent { color: var(--akzent); font-weight: 600; }
 
-  .meldung { margin: 0 0 14px; padding: 12px 16px; font-size: 15px; font-weight: 500; border-radius: var(--r-klein); }
+  .meldung { margin: 0 0 14px; padding: 12px 16px; font-size: calc(15 * var(--pt)); font-weight: 500; border-radius: var(--r-klein); }
   .meldung.fehler { color: var(--warnung); background: var(--warnung-weich); }
   .meldung.erfolg { color: #248a3d; background: rgba(52, 199, 89, 0.14); }
 
   /* Leerer Zustand: Symbol, ein Satz, eine Aktion */
   .leer { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 16px; text-align: center; }
-  .leer p { margin: 0; max-width: 290px; font-size: 15px; color: var(--gedimmt); text-wrap: balance; }
+  .leer p { margin: 0; max-width: 290px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); text-wrap: balance; }
   .karte .leer { padding: 18px 8px 10px; }
   .leer .btn { width: auto; margin: 4px 0 0; }
   .leer-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); }
@@ -217,8 +227,8 @@
   .live-symbol { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); border-radius: 8px; }
   .live-symbol .icon { width: 20px; height: 20px; stroke-width: 2.2; }
   .live-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-  .live-text strong { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .live-text span { font-size: 15px; color: var(--gedimmt); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .live-text strong { font-size: calc(17 * var(--pt)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live-text span { font-size: calc(15 * var(--pt)); color: var(--gedimmt); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .live-pfeil { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; }
   .live-pfeil .icon { width: 22px; height: 22px; fill: currentColor; stroke: none; }
   body.mit-live main { padding-bottom: 190px; }
@@ -241,34 +251,34 @@
   .held-symbol { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-top: 2px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben) 0%, var(--kachel-unten) 100%); border-radius: 10px; box-shadow: 0 -3px 0 -1px color-mix(in srgb, var(--kachel-oben) 51%, var(--karte)), 0 -6px 0 -2px color-mix(in srgb, var(--kachel-oben) 26%, var(--karte)); }
   .held-symbol .icon { width: 24px; height: 24px; stroke-width: 2.2; }
   .held-text-block { flex: 1; min-width: 0; }
-  .karte.held h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; line-height: 27px; letter-spacing: -0.015em; }
-  .held-text { margin: 0 0 14px; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
-  .held-text.leise { font-weight: 400; color: var(--gedimmt); font-size: 15px; }
+  .karte.held h2 { margin: 0 0 4px; font-size: calc(22 * var(--pt)); font-weight: 700; line-height: calc(27 * var(--pt)); letter-spacing: -0.015em; }
+  .held-text { margin: 0 0 14px; font-size: calc(17 * var(--pt)); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+  .held-text.leise { font-weight: 400; color: var(--gedimmt); font-size: calc(15 * var(--pt)); }
   .tag-wahl { position: relative; padding-left: 38px; }
   .tag-wahl .zeile { padding-left: 16px; }
   /* Wochen-Karte: große Zahl links unten, Mini-Balken rechts */
   .woche-karte .karte-kopf { margin-bottom: 18px; }
   .woche-inhalt { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .woche-inhalt > div:first-child { min-width: 0; }
-  .woche-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--gedimmt); }
+  .woche-zusatz { display: block; margin-top: 4px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .mini-balken { display: flex; align-items: flex-end; gap: 4px; height: 52px; flex-shrink: 0; }
   .mini-balken span { display: block; width: 8px; min-height: 3px; background: var(--balken-grau); border-radius: 2px 2px 1px 1px; }
   .mini-balken span:last-child { background: var(--orange); }
   .streak-punkte { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 120px; padding-bottom: 8px; }
   .streak-punkte .punkt { width: 12px; height: 12px; }
   /* Highlights: ein Satz in groß, darunter Linie und Details (wie "Active Energy") */
-  .highlight-satz { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; overflow-wrap: break-word; hyphens: auto; }
+  .highlight-satz { margin: 0; font-size: calc(20 * var(--pt)); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; overflow-wrap: break-word; hyphens: auto; }
   .highlight-satz em { font-style: normal; color: var(--orange); }
   .highlight-linie { margin: 14px 0 4px; border-top: var(--linie) solid var(--rand); }
   .dash-rekord { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: var(--linie) solid var(--rand); }
   .highlight-linie + .dash-rekord { border-top: none; }
-  .dash-rekord-text { min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
-  .dash-rekord-datum { flex-shrink: 0; font-size: 15px; color: var(--gedimmt); }
+  .dash-rekord-text { min-width: 0; font-size: calc(15 * var(--pt)); font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
+  .dash-rekord-datum { flex-shrink: 0; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .figur-zeile { display: flex; align-items: center; gap: 12px; }
   .figur-zeile .highlight-satz { flex: 1; min-width: 0; }
   .figur-klein { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: auto; padding: 0; background: none; border: none; }
   .figur-klein svg.figur { height: 160px; width: auto; }
-  .figur-seite { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; color: var(--gedimmt); }
+  .figur-seite { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .figur-seite .icon { width: 13px; height: 13px; stroke-width: 2.2; }
 
   /* ===== G. Übungsauswahl (Blatt über allem, auch über der Leiste) ===== */
@@ -277,27 +287,27 @@
   .auswahl-kopf { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
   .suchfeld { position: relative; flex: 1; min-width: 0; }
   .suchfeld .icon { position: absolute; left: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--gedimmt); stroke-width: 2.2; pointer-events: none; }
-  #auswahl-suche { width: 100%; height: 38px; padding: 0 12px 0 34px; font-size: 17px; color: var(--text); background: var(--fuellung); border: none; border-radius: 10px; outline-offset: 0; }
+  #auswahl-suche { width: 100%; height: 38px; padding: 0 12px 0 34px; font-size: calc(17 * var(--pt)); color: var(--text); background: var(--fuellung); border: none; border-radius: 10px; outline-offset: 0; }
   #auswahl-suche::placeholder { color: var(--gedimmt); }
   #auswahl-suche::-webkit-search-cancel-button { display: none; }
-  #auswahl-zu { flex-shrink: 0; min-height: 44px; padding: 0 2px; font-size: 17px; color: var(--akzent); background: none; border: none; }
+  #auswahl-zu { flex-shrink: 0; min-height: 44px; padding: 0 2px; font-size: calc(17 * var(--pt)); color: var(--akzent); background: none; border: none; }
   .chips { display: flex; gap: 8px; padding: 2px 16px 12px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   /* Filter-Chips: graue Kapsel, ausgewählt blau */
-  .muskel-chip { flex-shrink: 0; min-height: 34px; padding: 0 14px; font-size: 15px; white-space: nowrap; color: var(--text); background: var(--karte); border: none; border-radius: var(--r-pille); }
+  .muskel-chip { flex-shrink: 0; min-height: 34px; padding: 0 14px; font-size: calc(15 * var(--pt)); white-space: nowrap; color: var(--text); background: var(--karte); border: none; border-radius: var(--r-pille); }
   .muskel-chip.aktiv { color: var(--auf-akzent); background: var(--akzent); font-weight: 600; }
   #auswahl-liste { flex: 1; overflow-y: auto; padding: 0 16px 24px; }
-  #auswahl-liste h3 { margin: 18px 16px 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
+  #auswahl-liste h3 { margin: 18px 16px 8px; font-size: calc(13 * var(--pt)); font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
   #auswahl-liste .gruppe { overflow: hidden; background: var(--karte); border-radius: var(--r-karte); }
   .auswahl-zeile { position: relative; display: flex; align-items: center; }
   .auswahl-zeile + .auswahl-zeile::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
   .auswahl-eintrag { flex: 1; min-width: 0; min-height: 58px; padding: 9px 16px; text-align: left; color: inherit; background: none; border: none; }
   button.auswahl-eintrag:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
-  .auswahl-name { display: block; font-size: 17px; }
-  .auswahl-muskeln { display: block; margin-top: 2px; font-size: 14px; color: var(--gedimmt); }
+  .auswahl-name { display: block; font-size: calc(17 * var(--pt)); }
+  .auswahl-muskeln { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
   .auswahl-loeschen { display: grid; place-items: center; width: 52px; min-height: 52px; flex-shrink: 0; color: var(--warnung); background: none; border: none; }
   .auswahl-loeschen .icon { width: 21px; height: 21px; }
-  .etikett { margin-left: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; color: var(--akzent); background: var(--akzent-weich); border-radius: var(--r-pille); vertical-align: 2px; }
+  .etikett { margin-left: 6px; padding: 1px 8px; font-size: calc(12 * var(--pt)); font-weight: 600; color: var(--akzent); background: var(--akzent-weich); border-radius: var(--r-pille); vertical-align: 2px; }
   .auswahl-leer { margin: 18px 16px; color: var(--gedimmt); }
   #auswahl-liste > .zeile-knopf { margin-top: 16px; }
   #auswahl-meldung { padding: 0 16px; }
@@ -306,48 +316,48 @@
   #auswahl.formular-offen #auswahl-formular { display: block; }
   #auswahl.formular-offen .auswahl-kopf, #auswahl.formular-offen #auswahl-chips, #auswahl.formular-offen #auswahl-liste, #auswahl.formular-offen #auswahl-meldung { display: none; }
   #auswahl-formular h2 { margin: 6px 4px 14px; }
-  .feld-label { display: block; margin: 22px 16px 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
+  .feld-label { display: block; margin: 22px 16px 8px; font-size: calc(13 * var(--pt)); font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
   /* Eingabefelder wie in iOS-Formularen: weiße Fläche, keine Umrandung */
-  .feld, #editor-datum { width: 100%; min-height: 50px; padding: 0 16px; font-size: 17px; color: var(--text); background: var(--karte); border: none; border-radius: var(--r-klein); color-scheme: light; }
+  .feld, #editor-datum { width: 100%; min-height: 50px; padding: 0 16px; font-size: calc(17 * var(--pt)); color: var(--text); background: var(--karte); border: none; border-radius: var(--r-klein); color-scheme: light; }
   select.feld { appearance: none; -webkit-appearance: none; background: var(--karte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c4c4c7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; }
   #auswahl-formular .muskel-chips { gap: 8px; }
-  .schalter { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 22px 0; padding: 10px 16px; font-size: 17px; background: var(--karte); border-radius: var(--r-klein); }
+  .schalter { display: flex; align-items: center; gap: 12px; min-height: 52px; margin: 22px 0; padding: 10px 16px; font-size: calc(17 * var(--pt)); background: var(--karte); border-radius: var(--r-klein); }
   .schalter input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--akzent); }
   .t-aktionen { display: flex; gap: 12px; margin-top: 8px; }
   .t-aktionen .btn { flex: 1; margin: 0; }
 
   /* ===== H. Live-Training: Navigationsleiste, Titel, Kacheln, Sätze ===== */
   .t-kopf { margin: 6px 0 0; }
-  .t-kopf .btn { width: auto; min-height: 44px; margin: 0; padding: 0 4px; font-size: 17px; background: none; }
+  .t-kopf .btn { width: auto; min-height: 44px; margin: 0; padding: 0 4px; font-size: calc(17 * var(--pt)); background: none; }
   .t-kopf .nav-leiste { margin: 0 -4px; }
   .t-titel { margin: 4px 4px 18px; }
-  .t-label { display: block; font-size: 34px; font-weight: 750; line-height: 41px; letter-spacing: -0.018em; overflow-wrap: break-word; hyphens: auto; }
-  .t-zeit { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; font-size: 17px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .t-label { display: block; font-size: calc(34 * var(--pt)); font-weight: 750; line-height: calc(41 * var(--pt)); letter-spacing: -0.018em; overflow-wrap: break-word; hyphens: auto; }
+  .t-zeit { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; font-size: calc(17 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   #training-dauer { font-weight: 600; color: var(--orange); }
   .t-zeit > span + span::before { content: "· "; }
   /* in einer Übung: Tagesname und Zeit klein über dem Übungsnamen */
   .t-titel.klein { display: flex; align-items: baseline; gap: 8px; margin: 2px 4px 2px; }
-  .t-label-klein { font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -0.01em; color: var(--gedimmt); }
-  .t-titel.klein .t-zeit { margin: 0; font-size: 15px; }
+  .t-label-klein { font-size: calc(15 * var(--pt)); font-weight: 600; line-height: calc(20 * var(--pt)); letter-spacing: -0.01em; color: var(--gedimmt); }
+  .t-titel.klein .t-zeit { margin: 0; font-size: calc(15 * var(--pt)); }
     .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
   .kachel { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 124px; padding: 14px 14px 14px 16px; text-align: left; background: var(--karte); border: none; border-radius: var(--r-karte); }
-  .kachel-name { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.22; overflow-wrap: break-word; hyphens: auto; }
-  .kachel-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: 15px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .kachel-name { flex: 1; font-size: calc(15 * var(--pt)); font-weight: 600; line-height: 1.22; overflow-wrap: break-word; hyphens: auto; }
+  .kachel-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .kachel-kreise { display: inline-flex; gap: 4px; }
   .punkt { width: 9px; height: 9px; background: var(--balken-grau); border-radius: var(--r-pille); }
   .punkt.fertig { background: var(--orange); }
   .kachel.fertig .kachel-fuss { color: var(--orange); font-weight: 600; }
-  .kachel-plus { flex-direction: row; align-items: center; justify-content: center; gap: 6px; font-size: 17px; font-weight: 400; color: var(--akzent); }
+  .kachel-plus { flex-direction: row; align-items: center; justify-content: center; gap: 6px; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--akzent); }
   .kachel-plus .icon { width: 22px; height: 22px; }
   /* Fortschrittsbalken: graue Spur, orange Füllung (Kacheln und Muskeln) */
   .balken { display: block; height: 4px; background: var(--balken-grau); border-radius: var(--r-pille); overflow: hidden; }
   .balken-fuell { display: block; height: 100%; border-radius: var(--r-pille); background: var(--orange); transition: width 0.6s var(--sanft); }
-  #training-letzte { margin: 0 4px 18px; font-size: 15px; color: var(--gedimmt); }
+  #training-letzte { margin: 0 4px 18px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .satz { margin-bottom: 12px; padding: 14px 16px 16px; background: var(--karte); border-radius: var(--r-karte); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.3s var(--sanft); }
   .satz.aktiv { box-shadow: inset 0 0 0 2px var(--akzent); }
   .satz.fertig .satz-werte, .satz.fertig .satz-kopf strong { opacity: 0.38; }
   .satz-kopf { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 8px; }
-  .satz-kopf strong { font-size: 17px; font-weight: 600; }
+  .satz-kopf strong { font-size: calc(17 * var(--pt)); font-weight: 600; }
   .satz.aktiv .satz-kopf strong { color: var(--akzent); }
   /* runder Haken wie in Erinnerungen: leerer Kreis, erledigt orange gefüllt */
   .satz-haken { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -10px -6px 0; padding: 0; color: var(--auf-akzent); background: none; border: none; }
@@ -355,16 +365,16 @@
   .satz-haken .icon { grid-area: 1 / 1; width: 16px; height: 16px; stroke-width: 3; }
   .satz.fertig .satz-haken::before { background: var(--orange); border-color: var(--orange); }
   .satz-gross .icon { stroke-width: 2.6; }
-  .rekord-marke { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--orange); vertical-align: 1px; }
+  .rekord-marke { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: calc(13 * var(--pt)); font-weight: 600; color: var(--orange); vertical-align: 1px; }
   .rekord-marke .icon { width: 14px; height: 14px; }
   .satz-werte { display: flex; gap: 14px; }
   .wert { flex: 1; min-width: 0; }
-  .wert-label { display: block; margin: 0 0 6px 2px; font-size: 13px; color: var(--gedimmt); }
+  .wert-label { display: block; margin: 0 0 6px 2px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   /* Stepper wie in iOS: graue Kapsel mit − und +, Wert in der Mitte */
   .stepper { display: flex; align-items: center; height: 46px; padding: 3px; background: var(--fuellung); border-radius: var(--r-pille); }
-  .stepper button { width: 40px; height: 40px; flex-shrink: 0; padding: 0; font-size: 24px; font-weight: 300; line-height: 1; color: var(--text); background: none; border: none; border-radius: var(--r-pille); }
+  .stepper button { width: 40px; height: 40px; flex-shrink: 0; padding: 0; font-size: calc(24 * var(--pt)); font-weight: 300; line-height: 1; color: var(--text); background: none; border: none; border-radius: var(--r-pille); }
   .stepper button:active:not(:disabled) { background: color-mix(in srgb, var(--karte) 90%, transparent); transform: none; opacity: 1; }
-  .stepper input { flex: 1; min-width: 0; height: 40px; padding: 0; text-align: center; font-size: 20px; font-weight: 600; color: var(--text); background: none; border: none; border-radius: var(--r-klein); font-variant-numeric: tabular-nums; }
+  .stepper input { flex: 1; min-width: 0; height: 40px; padding: 0; text-align: center; font-size: calc(20 * var(--pt)); font-weight: 600; color: var(--text); background: none; border: none; border-radius: var(--r-klein); font-variant-numeric: tabular-nums; }
   .stepper input.ungueltig { color: var(--warnung); box-shadow: inset 0 0 0 2px var(--warnung); }
   .satz-gross { min-height: 50px; margin: 16px 0 0; }
   .karte.aktionen { margin-top: 6px; }
@@ -373,26 +383,26 @@
   .zusammenfassung-titel { margin: 18px 4px 18px; }
   .kennzahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
   .kennzahl-kachel { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px; background: var(--karte); border-radius: var(--r-karte); }
-  .kennzahl-label { order: -1; margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--orange); }
-  .kennzahl-wert { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
-  .kennzahl-wert small { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--gedimmt); }
-  .rekord-zeile { margin: 0; padding: 10px 0; font-size: 15px; border-top: var(--linie) solid var(--rand); }
+  .kennzahl-label { order: -1; margin-bottom: 8px; font-size: calc(15 * var(--pt)); font-weight: 600; color: var(--orange); }
+  .kennzahl-wert { font-size: calc(28 * var(--pt)); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+  .kennzahl-wert small { font-size: calc(17 * var(--pt)); font-weight: 600; letter-spacing: -0.01em; color: var(--gedimmt); }
+  .rekord-zeile { margin: 0; padding: 10px 0; font-size: calc(15 * var(--pt)); border-top: var(--linie) solid var(--rand); }
   .karte > h2 + .rekord-zeile, .karte > h3 + .rekord-zeile { border-top: none; padding-top: 0; }
   #training-rekorde > p.gedimmt { margin: 0; }
-  #training-rekorde h2 { margin: 0 0 10px; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.012em; color: var(--orange); }
+  #training-rekorde h2 { margin: 0 0 10px; font-size: calc(17 * var(--pt)); font-weight: 600; line-height: calc(22 * var(--pt)); letter-spacing: -0.012em; color: var(--orange); }
 
   /* Pausen-Zeitgeber: Glas-Kapsel unten wie der Mini-Player */
   #timer-leiste { position: fixed; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 6px; width: min(calc(100% - 40px), 440px); min-height: 60px; padding: 6px; transform: translateX(-50%); background: var(--glas); border: 1px solid var(--glas-rand); border-radius: var(--r-pille); box-shadow: var(--glas-schatten); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); }
   #timer-leiste:empty { display: none; }
-  #timer-leiste button { min-height: 46px; padding: 0 14px; font-size: 15px; font-weight: 600; background: var(--fuellung); border: none; border-radius: var(--r-pille); font-variant-numeric: tabular-nums; }
-  #timer-leiste .timer-start { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 16px 0 6px; font-size: 17px; background: none; }
+  #timer-leiste button { min-height: 46px; padding: 0 14px; font-size: calc(15 * var(--pt)); font-weight: 600; background: var(--fuellung); border: none; border-radius: var(--r-pille); font-variant-numeric: tabular-nums; }
+  #timer-leiste .timer-start { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 16px 0 6px; font-size: calc(17 * var(--pt)); background: none; }
   .timer-symbol { display: grid; place-items: center; width: 34px; height: 34px; color: #ffffff; background: linear-gradient(180deg, var(--kachel-oben), var(--kachel-unten)); border-radius: 8px; }
   .timer-symbol .icon { width: 20px; height: 20px; stroke-width: 2.2; }
   .timer-start #timer-zeit { margin-left: auto; color: var(--gedimmt); font-weight: 400; }
-  #timer-leiste.laeuft #timer-zeit { flex: 1; padding-left: 14px; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--orange); font-variant-numeric: tabular-nums; }
+  #timer-leiste.laeuft #timer-zeit { flex: 1; padding-left: 14px; font-size: calc(26 * var(--pt)); font-weight: 700; letter-spacing: -0.01em; color: var(--orange); font-variant-numeric: tabular-nums; }
   #timer-leiste.vorbei { background: rgba(255, 59, 48, 0.92); border-color: transparent; color: #ffffff; }
   #timer-leiste.vorbei button { color: #ffffff; background: rgba(255, 255, 255, 0.22); }
-  #timer-leiste .timer-text { flex: 1; padding-left: 14px; font-size: 17px; font-weight: 600; }
+  #timer-leiste .timer-text { flex: 1; padding-left: 14px; font-size: calc(17 * var(--pt)); font-weight: 600; }
 
   /* ===== I. Log und Editor ===== */
   .kal-kopf { display: flex; align-items: center; gap: 4px; margin: -6px -8px 8px 0; }
@@ -402,66 +412,69 @@
   .kal-pfeil .icon { width: 20px; height: 20px; stroke-width: 2.4; }
   .kal-pfeil:disabled { color: var(--pfeil); opacity: 0.5; }
   .kal-raster { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; text-align: center; font-variant-numeric: tabular-nums; }
-  .kal-wochentag { padding-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--gedimmt); }
-  .kal-tag { display: grid; place-items: center; justify-self: center; width: 36px; height: 36px; padding: 0; font-size: 17px; color: var(--text); background: none; border: none; border-radius: 50%; }
+  .kal-wochentag { padding-bottom: 4px; font-size: calc(13 * var(--pt)); font-weight: 600; color: var(--gedimmt); }
+  .kal-tag { display: grid; place-items: center; justify-self: center; width: 36px; height: 36px; padding: 0; font-size: calc(17 * var(--pt)); color: var(--text); background: none; border: none; border-radius: 50%; }
   .kal-tag.heute { font-weight: 700; color: var(--orange); }
   .kal-tag.trainiert { font-weight: 600; color: var(--auf-akzent); background: var(--orange); }
   .log-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 4px; }
-  .log-datum { margin: 0; font-size: 17px; font-weight: 600; color: var(--orange); font-variant-numeric: tabular-nums; }
+  .log-datum { margin: 0; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--orange); font-variant-numeric: tabular-nums; }
   .log-datum .gedimmt { font-weight: 600; color: var(--orange); }
-  .log-volumen { margin: 0; flex-shrink: 0; font-size: 15px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .log-volumen { margin: 0; flex-shrink: 0; font-size: calc(15 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .log-uebung { padding: 10px 0; }
   .log-uebung + .log-uebung { border-top: var(--linie) solid var(--rand); }
-  .log-name { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 600; }
+  .log-name { display: block; margin-bottom: 2px; font-size: calc(17 * var(--pt)); font-weight: 600; }
   /* die Sätze als ruhige graue Zeile "8 × 80 kg · 8 × 80 kg" */
-  .log-chip { display: inline; font-size: 15px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .log-chip { display: inline; font-size: calc(15 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .log-chip + .log-chip::before { content: " · "; }
-  .log-fuss { display: flex; align-items: center; justify-content: flex-end; gap: 20px; margin: 4px 0 -8px; border-top: var(--linie) solid var(--rand); }
-  .log-fuss .btn-text { font-size: 17px; }
+  .log-fuss { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 4px 0 -8px; border-top: var(--linie) solid var(--rand); }
+  /* Volumen links, Knöpfe rechts nebeneinander; wird es zu eng (großes Volumen, große Schrift), bricht nur der Volumen-Text um statt aus der Karte zu ragen */
+  .log-fuss .log-volumen { flex: 1 1 auto; min-width: 0; margin-right: auto; }
+  .log-fuss .btn-text { flex-shrink: 0; }
+  .log-fuss .btn-text { font-size: calc(17 * var(--pt)); }
   .editor-uebung { margin-bottom: 12px; padding: 14px 16px 6px; background: var(--karte); border-radius: var(--r-karte); }
   .editor-uebung-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .editor-uebung-kopf strong { font-size: 17px; font-weight: 600; }
+  .editor-uebung-kopf strong { font-size: calc(17 * var(--pt)); font-weight: 600; }
   .editor-satz { padding: 10px 0 12px; border-top: var(--linie) solid var(--rand); }
   .editor-satz .satz-kopf { min-height: 28px; margin-bottom: 6px; }
-  .editor-satz .satz-kopf strong { font-size: 15px; color: var(--gedimmt); }
+  .editor-satz .satz-kopf strong { font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .editor-satz .satz-haken { width: 36px; height: 36px; margin: -4px -8px -4px 0; color: var(--gedimmt); }
   .editor-satz .satz-haken::before { display: none; }
   .editor-satz .satz-haken .icon { width: 18px; height: 18px; stroke-width: 2.2; }
-  .btn-klein { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 4px; font-size: 17px; font-weight: 400; color: var(--akzent); background: none; border: none; }
+  .btn-klein { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 4px; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--akzent); background: none; border: none; }
   .editor-uebung > .btn-klein { justify-content: flex-start; width: 100%; border-top: var(--linie) solid var(--rand); border-radius: 0; }
-  .editor-uebung-kopf .btn-klein { min-height: 36px; color: var(--warnung); font-size: 15px; }
+  .editor-uebung-kopf .btn-klein { min-height: 36px; color: var(--warnung); font-size: calc(15 * var(--pt)); }
   .btn-klein .icon { width: 20px; height: 20px; }
-  .zeile-knopf { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0 0 16px; padding: 0 16px; font-size: 17px; text-align: left; color: var(--akzent); background: var(--karte); border: none; border-radius: var(--r-karte); }
+  .zeile-knopf { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; margin: 0 0 16px; padding: 0 16px; font-size: calc(17 * var(--pt)); text-align: left; color: var(--akzent); background: var(--karte); border: none; border-radius: var(--r-karte); }
   .zeile-knopf .icon { width: 24px; height: 24px; }
   .formular-karte { padding: 0; overflow: hidden; }
-  .formular-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; font-size: 17px; }
+  .formular-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; font-size: calc(17 * var(--pt)); }
   .formular-zeile + .formular-zeile { border-top: var(--linie) solid var(--rand); }
-  .formular-zeile input { flex: 1; min-width: 0; min-height: 44px; padding: 0; text-align: right; font-size: 17px; color: var(--gedimmt); background: none; border: none; color-scheme: light; }
+  .formular-zeile input { flex: 1; min-width: 0; min-height: 44px; padding: 0; text-align: right; font-size: calc(17 * var(--pt)); color: var(--gedimmt); background: none; border: none; color-scheme: light; }
   .formular-karte .feld, .formular-karte #editor-datum { border-radius: 0; }
   #editor-datum { width: auto; min-height: 44px; padding: 0; text-align: right; color: var(--akzent); }
 
   /* ===== J. Fortschritt ===== */
   /* Suchfeld wie in iOS (graue Fläche, Lupe, Platzhalter) */
-  .btn-suche { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 38px; margin: -6px 0 18px; padding: 0 10px; font-size: 17px; font-weight: 400; color: var(--gedimmt); background: var(--fuellung); border: none; border-radius: 10px; }
+  .btn-suche { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 38px; margin: -6px 0 18px; padding: 0 10px; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--gedimmt); background: var(--fuellung); border: none; border-radius: 10px; }
   .btn-suche .icon { width: 18px; height: 18px; stroke-width: 2.2; }
   .fortschritt-karte { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; }
   .fortschritt-karte + .fortschritt-karte::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
   button.fortschritt-karte:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .fortschritt-text { flex: 1; min-width: 0; }
-  .fortschritt-name { display: block; font-size: 17px; overflow-wrap: break-word; hyphens: auto; }
-  .fortschritt-info { display: block; margin-top: 2px; font-size: 14px; color: var(--gedimmt); }
-  .fortschritt-gewicht { flex-shrink: 0; font-size: 17px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .fortschritt-name { display: block; font-size: calc(17 * var(--pt)); overflow-wrap: break-word; hyphens: auto; }
+  .fortschritt-info { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
+  .fortschritt-gewicht { flex-shrink: 0; font-size: calc(17 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .fortschritt-karte .icon { width: 14px; height: 14px; color: var(--pfeil); stroke-width: 2.8; }
-  .fortschritt-muskeln { margin: -14px 4px 20px; font-size: 15px; color: var(--gedimmt); }
+  .fortschritt-muskeln { margin: -14px 4px 20px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .best-gross { margin: 0 0 12px; }
-  .best-zeile { margin: 0; padding: 10px 0; font-size: 15px; border-top: var(--linie) solid var(--rand); font-variant-numeric: tabular-nums; }
+  .best-zeile { margin: 0; padding: 10px 0; font-size: calc(15 * var(--pt)); border-top: var(--linie) solid var(--rand); font-variant-numeric: tabular-nums; }
   .best-zeile.gedimmt { padding-bottom: 6px; }
   .best-chips { padding-bottom: 2px; }
   .best-chips .log-chip { display: block; padding: 3px 0; color: var(--text); }
   .best-chips .log-chip + .log-chip::before { content: none; }
   .verlauf-eintrag { padding: 10px 0; border-top: var(--linie) solid var(--rand); }
   .karte > h3 + .verlauf-eintrag { border-top: none; padding-top: 0; }
-  .verlauf-datum { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+  .verlauf-datum { margin: 0 0 2px; font-size: calc(15 * var(--pt)); font-weight: 600; }
 
   /* ===== K. Muskeln: Umschalter, Woche, Figur, Liste ===== */
   /* Segment-Umschalter wie in iOS: graue Spur, Auswahl als weiße Kapsel */
@@ -474,34 +487,34 @@
   .woche-nav button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--akzent); background: none; border: none; }
   .woche-nav button .icon { width: 24px; height: 24px; stroke-width: 2.2; }
   .woche-nav button:disabled { color: var(--pfeil); cursor: default; }
-  #muskeln-titel { flex: 1; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .muskel-datum { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; color: var(--gedimmt); }
+  #muskeln-titel { flex: 1; text-align: center; font-size: calc(17 * var(--pt)); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .muskel-datum { display: block; margin-top: 1px; font-size: calc(13 * var(--pt)); font-weight: 400; color: var(--gedimmt); }
   .karte-warnung h3, .karte-warnung .karte-titel { color: var(--gedimmt); }
   .karte-kopf + .muskel-zeile, .karte-kopf + .rekord-zeile, .karte-kopf + .verlauf-eintrag { border-top: none; padding-top: 2px; }
   #muskeln-liste .karte-kopf { margin-bottom: 6px; }
   .muskel-chips { display: flex; flex-wrap: wrap; gap: 4px 16px; }
   /* Muskel-Angaben als ruhiger Text "Brust 7   Trizeps 4,5" (Name, daneben die Zahl in Orange) */
-  .muskel-tag { font-size: 15px; color: var(--text); white-space: nowrap; }
+  .muskel-tag { font-size: calc(15 * var(--pt)); color: var(--text); white-space: nowrap; }
   .muskel-tag b { font-weight: 600; color: var(--orange); font-variant-numeric: tabular-nums; }
   .log-karte .muskel-chips { margin: 4px 0 10px; }
-  .log-karte .muskel-tag { font-size: 13px; color: var(--gedimmt); }
+  .log-karte .muskel-tag { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .log-karte .muskel-tag b { font-weight: 600; color: var(--gedimmt); }
   .muskel-zeile { padding: 10px 0 12px; border-top: var(--linie) solid var(--rand); border-radius: 0; transition: background-color 0.4s, box-shadow 0.4s; }
   .muskel-zeile:first-child { border-top: none; padding-top: 2px; }
   .muskel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
-  .muskel-name { font-size: 17px; font-weight: 600; }
-  .muskel-wert { font-size: 14px; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .muskel-name { font-size: calc(17 * var(--pt)); font-weight: 600; }
+  .muskel-wert { font-size: calc(14 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .muskel-balken { height: 6px; }
   .muskel-zeile.hervor { background: var(--orange-weich); box-shadow: 0 0 0 8px var(--orange-weich); border-radius: 4px; }
 
   /* ===== L. Splits und Split-Editor ===== */
-  .split-karte h3 { display: block; overflow-wrap: anywhere; color: var(--text); font-size: 20px; line-height: 25px; letter-spacing: -0.015em; }
+  .split-karte h3 { display: block; overflow-wrap: anywhere; color: var(--text); font-size: calc(20 * var(--pt)); line-height: calc(25 * var(--pt)); letter-spacing: -0.015em; }
   .split-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .split-zeile > div { flex: 1; min-width: 0; }
   .split-zeile h3 { margin: 0 0 2px; }
-  .split-meta { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; color: var(--gedimmt); }
-  .badge-aktiv { padding: 1px 8px; font-size: 13px; font-weight: 600; color: var(--auf-akzent); background: var(--orange); border-radius: var(--r-pille); }
-  .tage-reihe { display: flex; flex-wrap: wrap; margin: 10px 0 2px; font-size: 15px; line-height: 1.45; color: var(--text); }
+  .split-meta { display: flex; align-items: center; gap: 6px; margin: 0; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
+  .badge-aktiv { padding: 1px 8px; font-size: calc(13 * var(--pt)); font-weight: 600; color: var(--auf-akzent); background: var(--orange); border-radius: var(--r-pille); }
+  .tage-reihe { display: flex; flex-wrap: wrap; margin: 10px 0 2px; font-size: calc(15 * var(--pt)); line-height: 1.45; color: var(--text); }
   .tag-schritt { min-width: 0; overflow-wrap: anywhere; }
   .tag-schritt + .tag-schritt::before { content: "→"; padding: 0 7px; color: var(--pfeil); }
   .tag-nr { display: none; }
@@ -509,59 +522,59 @@
   .vorlagen-gruppe { padding: 0; overflow: hidden; }
   .vorlage-karte { position: relative; padding: 12px 16px; }
   .vorlage-karte + .vorlage-karte::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
-  .vorlage-karte h3 { font-size: 17px; line-height: 22px; }
+  .vorlage-karte h3 { font-size: calc(17 * var(--pt)); line-height: calc(22 * var(--pt)); }
   .vorlage-karte .tage-reihe { margin: 2px 0 0; color: var(--gedimmt); }
   .vorlage-karte .split-meta { display: none; }
-  .vorlage-karte .pille, .split-karte .pille { min-height: 30px; padding: 0 14px; font-size: 15px; font-weight: 600; }
+  .vorlage-karte .pille, .split-karte .pille { min-height: 30px; padding: 0 14px; font-size: calc(15 * var(--pt)); font-weight: 600; }
   .split-tag { margin-bottom: 12px; padding: 0; overflow: hidden; background: var(--karte); border-radius: var(--r-karte); }
   .split-tag .feld { min-height: 52px; font-weight: 600; border-bottom: var(--linie) solid var(--rand); border-radius: 0; }
   .split-uebung { position: relative; display: flex; align-items: center; gap: 0; min-height: 48px; padding: 0 4px 0 16px; }
   .split-uebung + .split-uebung::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
-  .split-uebung-name { flex: 1; min-width: 0; font-size: 17px; overflow-wrap: break-word; hyphens: auto; }
+  .split-uebung-name { flex: 1; min-width: 0; font-size: calc(17 * var(--pt)); overflow-wrap: break-word; hyphens: auto; }
   .split-uebung button { display: grid; place-items: center; width: 40px; height: 44px; flex-shrink: 0; padding: 0; color: var(--akzent); background: none; border: none; }
   .split-uebung button .icon { width: 20px; height: 20px; stroke-width: 2.2; }
   .split-uebung button:disabled { color: var(--pfeil); cursor: default; }
   .split-uebung button.t-gefahr { color: var(--warnung); }
   .split-tag-aktionen { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px; border-top: var(--linie) solid var(--rand); }
   .split-tag-aktionen .btn-klein.t-gefahr { color: var(--warnung); }
-  #splitedit-liste > .gedimmt { margin: 0 20px 16px; font-size: 15px; }
+  #splitedit-liste > .gedimmt { margin: 0 20px 16px; font-size: calc(15 * var(--pt)); }
 
   /* ===== M. Körperfigur ===== */
   .figur-karte { padding: 16px 12px 14px; }
   .figur-gross { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .figur-gross figure { margin: 0; text-align: center; }
-  .figur-gross figcaption { margin-top: 6px; font-size: 13px; color: var(--gedimmt); }
+  .figur-gross figcaption { margin-top: 6px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   svg.figur { display: block; width: 100%; height: auto; margin: 0 auto; }
   svg.figur path[data-muskel] { cursor: pointer; transition: fill-opacity 0.4s var(--sanft); }
   svg.figur path.gewaehlt { stroke: var(--text); stroke-width: 0.35; }
-  .figur-info { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 12px 4px 10px; padding: 8px 14px; font-size: 15px; font-weight: 600; text-align: center; background: var(--fuellung); border-radius: var(--r-pille); }
+  .figur-info { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 12px 4px 10px; padding: 8px 14px; font-size: calc(15 * var(--pt)); font-weight: 600; text-align: center; background: var(--fuellung); border-radius: var(--r-pille); }
   .figur-info.leise { font-weight: 400; color: var(--gedimmt); }
-  .figur-legende { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--gedimmt); }
+  .figur-legende { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .figur-verlauf { flex: 0 1 140px; height: 6px; border-radius: var(--r-pille); background: linear-gradient(90deg, var(--pfeil), color-mix(in srgb, var(--orange) 30%, transparent) 12%, var(--orange)); }
 
   /* ===== N. Diagramme (Chart.js): fester Rahmen, damit die Größe stabil bleibt ===== */
   .chart-box { position: relative; height: 220px; }
   .chart-box canvas { max-width: 100%; }
-  .chart-titel { margin: 16px 0 8px; padding-top: 14px; font-size: 15px; font-weight: 600; border-top: var(--linie) solid var(--rand); }
-  .chart-hinweis { margin: 0; padding: 16px 12px; text-align: center; font-size: 15px; color: var(--gedimmt); background: var(--bg); border-radius: var(--r-klein); }
-  .stat-ziel { display: block; margin-top: 4px; font-size: 13px; color: var(--gedimmt); text-wrap: balance; }
+  .chart-titel { margin: 16px 0 8px; padding-top: 14px; font-size: calc(15 * var(--pt)); font-weight: 600; border-top: var(--linie) solid var(--rand); }
+  .chart-hinweis { margin: 0; padding: 16px 12px; text-align: center; font-size: calc(15 * var(--pt)); color: var(--gedimmt); background: var(--bg); border-radius: var(--r-klein); }
+  .stat-ziel { display: block; margin-top: 4px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); text-wrap: balance; }
   .stat-plus { color: #248a3d; font-weight: 600; }
   .stat-minus { color: var(--gedimmt); font-weight: 600; }
   .karte .kennzahlen { margin: 0; gap: 16px; }
   .karte .kennzahl-kachel { padding: 0; background: none; border-radius: 0; }
-  .karte .kennzahl-label { order: 0; margin: 2px 0 0; font-size: 13px; font-weight: 400; color: var(--gedimmt); }
-  .karte .kennzahl-wert { font-size: 28px; }
+  .karte .kennzahl-label { order: 0; margin: 2px 0 0; font-size: calc(13 * var(--pt)); font-weight: 400; color: var(--gedimmt); }
+  .karte .kennzahl-wert { font-size: calc(28 * var(--pt)); }
 
   /* ===== O. Einstellungen und Datensicherung ===== */
   .feld.ungueltig { color: var(--warnung) !important; box-shadow: inset 0 0 0 2px var(--warnung); }
-  .feld-hinweis { margin: 0; padding: 0 16px 10px; font-size: 13px; color: var(--warnung); }
+  .feld-hinweis { margin: 0; padding: 0 16px 10px; font-size: calc(13 * var(--pt)); color: var(--warnung); }
   /* Felder als Zeilen wie in den iOS-Einstellungen: Beschriftung links, Wert rechts in Grau */
   .einst-karte { padding: 0; overflow: hidden; }
   .einst-karte .karte-kopf-klein { margin: 0 0 0; padding: 14px 16px 12px; }
   .einst-zeile { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; }
   .einst-zeile + .einst-zeile::before, .feld-hinweis + .einst-zeile::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
-  .einst-zeile .feld-label { margin: 0; font-size: 17px; font-weight: 400; letter-spacing: inherit; text-transform: none; color: var(--text); }
-  .einst-zeile .feld { flex: 0 0 84px; width: 84px; min-height: 36px; padding: 0 10px; text-align: right; font-size: 17px; color: var(--gedimmt); background: var(--fuellung); border-radius: 8px; }
+  .einst-zeile .feld-label { margin: 0; font-size: calc(17 * var(--pt)); font-weight: 400; letter-spacing: inherit; text-transform: none; color: var(--text); }
+  .einst-zeile .feld { flex: 0 0 84px; width: 84px; min-height: 36px; padding: 0 10px; text-align: right; font-size: calc(17 * var(--pt)); color: var(--gedimmt); background: var(--fuellung); border-radius: 8px; }
   .einst-zeile .feld:focus { color: var(--text); }
   .einst-karte #meldung-einstellungen, .einst-karte #meldung-sicherung { padding: 0 16px; }
   .einst-karte .meldung { margin: 8px 0; }
@@ -575,14 +588,14 @@
   .thema-karte span { display: block; height: 4px; border-radius: var(--r-pille); }
   .thema-karte span:first-child { width: 55%; background: var(--orange); }
   .thema-karte span:last-child { width: 80%; background: var(--akzent-weich); }
-  .thema-name { font-size: 13px; color: var(--gedimmt); }
+  .thema-name { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .thema.aktiv .thema-name { font-weight: 600; color: var(--text); }
   .einst-karte .einst-zeile + .zeile::before, .einst-karte .feld-hinweis + .zeile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: var(--linie) solid var(--rand); }
   .zeile.mittig { justify-content: center; font-weight: 600; }
   .zeile.mittig .zeile-text { flex: 0 1 auto; }
-  .ueber-text { margin: 0; padding: 12px 16px 14px; font-size: 15px; color: var(--gedimmt); }
-  .ueber-text strong { display: block; margin-bottom: 2px; font-size: 17px; font-weight: 600; color: var(--text); }
-  .ueber-liste { margin: 0; padding: 0 16px 14px 32px; font-size: 13px; color: var(--gedimmt); }
+  .ueber-text { margin: 0; padding: 12px 16px 14px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
+  .ueber-text strong { display: block; margin-bottom: 2px; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--text); }
+  .ueber-liste { margin: 0; padding: 0 16px 14px 32px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
 </style>
 <!-- Diagramm-Bibliothek mit fester Version; fehlt sie (kein Internet), zeigt die App einen Hinweis statt des Diagramms -->
 <script defer src="lib/chart.umd.js"></script>
@@ -1010,8 +1023,17 @@ function parseZahl(text) {
   return Number.isFinite(zahl) ? zahl : NaN;
 }
 
-// Prüft ein Training; gibt einen Fehlertext zurück oder null, wenn alles passt (eigene: eigene Übungen für den Namen in der Meldung)
-function pruefeTraining(t, eigene) {
+// Prüft einen neu eingegebenen Satz auf die Regel "0 kg nur bei Körpergewichtsübungen"; gibt einen Fehlertext oder null zurück
+// (gilt nur für Eingaben im Training und im Editor, nicht für gespeicherte oder importierte Daten, damit alte Trainings gültig bleiben)
+function satzFehler(s, x) {
+  if (!wertGueltig("wdh", s.wdh)) return "Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.";
+  if (s.kg === 0 && x && !x.koerpergewicht) return "Bitte ein Gewicht eintragen. 0 kg geht nur bei Körpergewichtsübungen.";
+  return null;
+}
+
+// Prüft ein Training; gibt einen Fehlertext zurück oder null, wenn alles passt (eigene: eigene Übungen für den Namen in der Meldung;
+// neu = true bei neuen Eingaben: dann gilt zusätzlich "0 kg nur bei Körpergewichtsübungen")
+function pruefeTraining(t, eigene, neu) {
   if (!t.datum) return "Bitte ein Datum angeben.";
   if (!t.uebungen || t.uebungen.length === 0) return "Bitte mindestens eine Übung hinzufügen.";
   for (const ue of t.uebungen) {
@@ -1027,6 +1049,7 @@ function pruefeTraining(t, eigene) {
       if (typeof s.kg !== "number" || Number.isNaN(s.kg)) return wo + "Das Gewicht ist keine Zahl.";
       if (s.kg < 0) return wo + "Das Gewicht darf nicht negativ sein.";
       if (s.kg > 1000) return wo + "Das Gewicht darf höchstens 1000 kg sein.";
+      if (neu && satzFehler(s, uebung)) return wo + satzFehler(s, uebung);
     }
   }
   return null;
@@ -1866,9 +1889,10 @@ function begrenzeWert(feld, wert) {
   return Math.min(max, Math.max(min, Math.round(wert * 100) / 100));
 }
 
-// Sagt, ob ein Wert erlaubt ist (Wdh: ganze Zahl 1–200, kg: 0–1000)
-function wertGueltig(feld, zahl) {
+// Sagt, ob ein Wert erlaubt ist (Wdh: ganze Zahl 1–200, kg: 0–1000; 0 kg nur bei Körpergewichtsübungen, x = die Übung)
+function wertGueltig(feld, zahl, x) {
   if (feld === "wdh") return Number.isInteger(zahl) && zahl >= 1 && zahl <= 200;
+  if (zahl === 0 && x && !x.koerpergewicht) return false;
   return zahl >= 0 && zahl <= 1000;
 }
 
@@ -1886,12 +1910,19 @@ function setzeWert(ueb, satz, feld, text) {
   if (Number.isNaN(zahl)) return false;   // Text bleibt im Feld, gespeichert wird nichts
   daten.laufend.uebungen[ueb].saetze[satz][feld] = zahl;
   speichereDaten();
-  return wertGueltig(feld, zahl);
+  return wertGueltig(feld, zahl, findeUebung(daten.laufend.uebungen[ueb].uebungId));
 }
 
-// Hakt einen Satz ab; ein zweiter Klick nimmt den Haken wieder weg
+// Hakt einen Satz ab; ein zweiter Klick nimmt den Haken wieder weg. Ein ungültiger Satz (z. B. 0 kg bei Gewichten) wird nicht abgehakt.
 function satzFertig(ueb, satz) {
-  const s = daten.laufend.uebungen[ueb].saetze[satz];
+  const ue = daten.laufend.uebungen[ueb];
+  const s = ue.saetze[satz];
+  const fehler = s.fertig ? null : satzFehler(s, findeUebung(ue.uebungId));
+  if (fehler) {
+    zeigeMeldung("meldung-training", fehler, "fehler");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   s.fertig = !s.fertig;
   speichereDaten();
   zeigeTraining();
@@ -1956,7 +1987,7 @@ function beendeTraining() {
   if (l.splitId !== undefined) { training.splitId = l.splitId; training.tagId = l.tagId; }
   const fehler = uebungen.length === 0
     ? "Bitte erledige mindestens einen Satz, bevor du das Training beendest."
-    : pruefeTraining(training);
+    : pruefeTraining(training, undefined, true);
   if (fehler) {
     zeigeMeldung("meldung-training", fehler, "fehler");
     window.scrollTo(0, 0);
@@ -2069,13 +2100,13 @@ function kgText(kg) {
   return String(kg).replace(".", ",");
 }
 
-// Gewicht als Text ("62,5 kg", Körpergewicht: "+10 kg" oder ohne Zusatz "KG"); mit festem Leerzeichen vor "kg"
+// Gewicht als Text ("62,5 kg", Körpergewicht: "+10 kg" oder ohne Zusatz "Körpergewicht"); mit festem Leerzeichen vor "kg"
 function gewichtText(x, kg) {
-  if (x && x.koerpergewicht) return kg === 0 ? "KG" : "+" + kgText(kg) + "\u00a0kg";
+  if (x && x.koerpergewicht) return kg === 0 ? "Körpergewicht" : "+" + kgText(kg) + "\u00a0kg";
   return kgText(kg) + "\u00a0kg";
 }
 
-// Baut den Text für einen Satz "8 × 62,5 kg" (Körpergewicht: "10 × +10 kg", ohne Zusatz "10 × KG")
+// Baut den Text für einen Satz "8 × 62,5 kg" (Körpergewicht: "10 × +10 kg", ohne Zusatz "10 × Körpergewicht")
 function satzChipText(x, s) {
   return s.wdh + " × " + gewichtText(x, s.kg);
 }
@@ -2133,10 +2164,10 @@ function uebersichtHtml() {
   return html;
 }
 
-// Ein Wert-Block mit –, Eingabefeld und +
-function stepperHtml(ueb, satz, feld, label, wert, delta) {
+// Ein Wert-Block mit –, Eingabefeld und + (x = die Übung, für die Regel "0 kg nur bei Körpergewicht")
+function stepperHtml(ueb, satz, feld, label, wert, delta, x) {
   const text = feld === "kg" ? kgText(wert) : String(wert);
-  const rot = wertGueltig(feld, wert) ? "" : ' class="ungueltig"';
+  const rot = wertGueltig(feld, wert, x) ? "" : ' class="ungueltig"';
   return '<div class="wert"><span class="wert-label">' + label + '</span><div class="stepper">' +
     '<button data-aktion="aendern" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '" data-delta="-' + delta + '" aria-label="weniger">−</button>' +
     '<input type="text"' + rot + ' inputmode="' + (feld === "kg" ? "decimal" : "numeric") + '" value="' + text + '" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '">' +
@@ -2157,7 +2188,7 @@ function detailHtml(i) {
       '<div class="satz-kopf"><strong>Satz ' + (n + 1) + '</strong>' +
       // der aktive Satz wird nur über "Satz fertig" abgehakt; die anderen haben den runden Knopf (abhaken oder rückgängig)
       (n === aktiv ? '' : '<button class="satz-haken" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '" aria-label="' + (s.fertig ? 'Satz wieder öffnen' : 'Satz erledigt') + '">' + (s.fertig ? icon("haken") : '') + '</button>') + '</div>' +
-      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5) + '</div>';
+      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div>';
     if (n === aktiv) html += '<button class="btn btn-akzent satz-gross" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '">' + icon("haken") + 'Satz fertig</button>';
     html += '</div>';
   });
@@ -2310,6 +2341,12 @@ function aktiverTab() {
   return document.querySelector(".tab.sichtbar").id.replace("tab-", "");
 }
 
+// Darf die App jetzt für ein Update neu laden? Nur wenn nichts offen ist, das dabei verloren ginge oder stört:
+// kein laufendes Training, kein Editor, keine Einstellungen, keine Übungsauswahl (die Offline-App fragt das, siehe build.js)
+function appIstRuhig() {
+  return !daten.laufend && auswahlCallback === null && ["start", "log", "fortschritt", "muskeln", "splits"].indexOf(aktiverTab()) >= 0;
+}
+
 // Baut den Text "Mi., 16.12.2026" aus "2026-12-16"
 function logDatumText(datum) {
   return new Date(datum + "T00:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }).replace(", ", ",\u00a0");
@@ -2328,7 +2365,7 @@ function logKarteHtml(t) {
     html += '<div class="log-uebung"><span class="log-name">' + escapeHtml(x ? x.name : ue.uebungId) + '</span>' +
       ue.saetze.map(function (s) { return '<span class="log-chip">' + escapeHtml(satzChipText(x, s)) + '</span>'; }).join("") + '</div>';
   });
-  html += muskelChipsHtml(t) + '<div class="log-fuss"><p class="log-volumen">Volumen ' + Math.round(berechneVolumen(t)).toLocaleString("de-DE") + ' kg</p>' +
+  html += muskelChipsHtml(t) + '<div class="log-fuss"><p class="log-volumen">Volumen ' + Math.round(berechneVolumen(t)).toLocaleString("de-DE") + '\u00a0kg</p>' +
     '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + escapeHtml(t.id) + '">Bearbeiten</button>' +
     '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + escapeHtml(t.id) + '">Löschen</button></div></div>';
   return html;
@@ -2419,7 +2456,7 @@ function editorUebungHtml(ue, i) {
   ue.saetze.forEach(function (s, n) {
     html += '<div class="editor-satz"><div class="satz-kopf"><strong>Satz ' + (n + 1) + '</strong>' +
       '<button class="satz-haken" data-aktion="satz-entfernen" data-ueb="' + i + '" data-satz="' + n + '" aria-label="Satz entfernen">' + icon("zu") + '</button></div>' +
-      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5) + '</div></div>';
+      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div></div>';
   });
   return html + '<button class="btn-klein" data-aktion="satz-plus" data-ueb="' + i + '">' + icon("plus") + 'Satz hinzufügen</button></div>';
 }
@@ -2459,7 +2496,7 @@ function editorUebungHinzufuegen(id) {
 function speichereEditor() {
   const t = editorTraining;
   if (t.datum > datumText(new Date())) return "Das Datum darf nicht in der Zukunft liegen.";
-  const fehler = pruefeTraining(t);
+  const fehler = pruefeTraining(t, undefined, true);
   if (fehler) return fehler;
   const fertig = JSON.parse(JSON.stringify(t));
   if (fertig.id === null) {
@@ -2530,7 +2567,8 @@ document.getElementById("tab-editor").addEventListener("input", function (e) {
   if (feld.tagName !== "INPUT") return;
   const zahl = parseZahl(feld.value);
   if (!Number.isNaN(zahl)) editorTraining.uebungen[Number(feld.dataset.ueb)].saetze[Number(feld.dataset.satz)][feld.dataset.feld] = zahl;
-  feld.classList.toggle("ungueltig", Number.isNaN(zahl) || !wertGueltig(feld.dataset.feld, zahl));
+  const x = findeUebung(editorTraining.uebungen[Number(feld.dataset.ueb)].uebungId);
+  feld.classList.toggle("ungueltig", Number.isNaN(zahl) || !wertGueltig(feld.dataset.feld, zahl, x));
 });
 
 // Klicks im Log: Bearbeiten, Löschen (mit Rückfrage) und Nachtragen
@@ -2720,6 +2758,7 @@ function zeigeMuskeln() {
       ? escapeHtml(z.titel) + '<small class="muskel-datum">' + zusatz + '</small>' : escapeHtml(z.titel + " · " + zusatz)) + '</span></div>';
   }
   figurMuskelDaten = alle;
+  const haeufigkeit = muskelHaeufigkeit(z.von, z.bis, z.splitId);
   html += muskelFigurKarteHtml(alle);
   if (nicht.length > 0) {
     html += '<div id="muskeln-nicht" class="karte karte-warnung">' + karteKopfHtml(null, "Nicht trainiert") + '<div class="muskel-chips">' +
@@ -2727,9 +2766,9 @@ function zeigeMuskeln() {
   }
   html += '<div id="muskeln-liste" class="karte">' + karteKopfHtml("muskeln-voll", "Effektive Sätze") +
     (trainiert.length > 0 ? trainiert.map(muskelZeileHtml).join("") : leerHtml("muskeln", "Noch kein Muskel trainiert in diesem Zeitraum.")) + '</div>' +
-    muskelChartKarteHtml();
+    muskelChartKarteHtml(haeufigkeit.filter(function (m) { return m.tage > 0; }).length);
   document.getElementById("tab-muskeln").innerHTML = html;
-  zeichneMuskelChart(muskelHaeufigkeit(z.von, z.bis, z.splitId));
+  zeichneMuskelChart(haeufigkeit);
 }
 
 // Klicks im Tab: Zeitraum umschalten, eine Woche vor/zurück blättern oder einen Muskel der Figur antippen
@@ -3342,14 +3381,17 @@ function zeichneWochenChart() {
   });
 }
 
-// Baut die Karte "Wie oft trainiert (Tage)" mit dem Rahmen für die 15 Balken
-function muskelChartKarteHtml() {
-  return '<div class="karte" id="muskeln-chart-karte">' + karteKopfHtml("kalender-voll", "Trainingstage") + chartBoxHtml("chart-muskeln", 15 * 26 + 36) + '</div>';
+// Baut die Karte "Trainingstage" mit dem Rahmen für einen Balken je trainiertem Muskel; ohne trainierten Muskel keine Karte
+function muskelChartKarteHtml(anzahl) {
+  if (anzahl === 0) return "";
+  return '<div class="karte" id="muskeln-chart-karte">' + karteKopfHtml("kalender-voll", "Trainingstage") + chartBoxHtml("chart-muskeln", anzahl * 26 + 36) + '</div>';
 }
 
-// Zeichnet das waagerechte Balkendiagramm der Trainingstage je Muskel (nicht trainierte mit 0, die häufigsten oben)
+// Zeichnet das waagerechte Balkendiagramm der Trainingstage je Muskel (nur trainierte Muskeln, die häufigsten oben;
+// die nicht trainierten stehen schon in der Karte "Nicht trainiert")
 function zeichneMuskelChart(haeufigkeit) {
-  const sortiert = haeufigkeit.slice().sort(function (a, b) { return b.tage - a.tage; });
+  const sortiert = haeufigkeit.filter(function (m) { return m.tage > 0; }).sort(function (a, b) { return b.tage - a.tage; });
+  if (sortiert.length === 0) return;
   const optionen = chartOptionen("", { indexAxis: "y" });
   optionen.scales.x.beginAtZero = true;
   optionen.scales.x.ticks.stepSize = 1;
@@ -3479,7 +3521,7 @@ function letzteRekorde(anzahl) {
       const name = uebungsName(id);
       let text = name + " " + r.neu;
       if (r.art === "1rm") text = name + " 1RM " + r.neu;
-      if (r.art === "wdh") text = name + " " + r.neu.replace(" bei KG", "");
+      if (r.art === "wdh") text = name + " " + r.neu.replace(" bei Körpergewicht", "");
       proTraining.push({ uebungId: id, text: text, datum: t.datum });
     });
     gefunden.push(proTraining);
@@ -3795,8 +3837,32 @@ if (document.readyState === "loading") {
 <script>
 // Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  // Updates (seit v0.4): Beim Öffnen und bei jedem Zurückholen der App fragt sie nach einer neuen Version (iOS lässt die App oft
+  // im Hintergrund weiterlaufen, dann gäbe es sonst keine Prüfung). Hat eine neue Version übernommen, lädt die App sie sofort,
+  // wenn sie gerade geöffnet oder zurückgeholt wurde und nichts offen ist (appIstRuhig); sonst beim nächsten Zurückholen.
+  let hatteVersion = !!navigator.serviceWorker.controller;   // false = erste Installation, dann nichts neu laden
+  let updateWartet = false;
+  let sichtbarSeit = Date.now();
+  const ladeUpdate = function () {
+    if (updateWartet && Date.now() - sichtbarSeit < 15000 && appIstRuhig()) { updateWartet = false; location.reload(); }
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hatteVersion) { hatteVersion = true; return; }
+    updateWartet = true;
+    ladeUpdate();
+  });
   // klappt es nicht (manche eingebauten Browser erlauben es nicht), läuft die App trotzdem, nur eben nicht offline
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  window.addEventListener("load", function () {
+    // updateViaCache "none": sw.js immer frisch vom Server holen (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        sichtbarSeit = Date.now();
+        ladeUpdate();
+        reg.update().catch(function () {});
+      });
+    }).catch(function () {});
+  });
 }
 // bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

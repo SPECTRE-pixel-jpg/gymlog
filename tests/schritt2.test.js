@@ -142,7 +142,7 @@ test("rekord-koerpergewicht", async (page) => {
   await lege(page, [["a", "2026-12-01", [["klimmzuege", [[8, 0]]]]], ["b", "2026-12-08", [["klimmzuege", [[8, 5]]]]]]);
   const g = (await page.evaluate(() => neueRekorde("b"))).find(x => x.art === "gewicht");
   assert.strictEqual(g.neu, "+5\u00a0kg");
-  assert.strictEqual(g.vorher, "KG");
+  assert.strictEqual(g.vorher, "Körpergewicht");
 });
 
 test("rekord-geloescht", async (page) => {

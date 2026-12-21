@@ -258,7 +258,7 @@ test("rekorde-linear-gleiche-ausgabe", async (page) => {
           const name = uebungsName(id);
           let text = name + " " + y.neu;
           if (y.art === "1rm") text = name + " 1RM " + y.neu;
-          if (y.art === "wdh") text = name + " " + y.neu.replace(" bei KG", "");
+          if (y.art === "wdh") text = name + " " + y.neu.replace(" bei Körpergewicht", "");
           liste.push({ uebungId: id, text: text, datum: training[i].datum });
         });
       }

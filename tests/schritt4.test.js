@@ -154,6 +154,7 @@ test("split-unveraendert-nach-training", async (page) => {
   await page.evaluate(([sid, tid]) => starteSplitTag(sid, tid), [s.id, s.tage[0].id]);
   await page.evaluate(() => {
     uebungEntfernen(1);                    // seitheben raus
+    daten.laufend.uebungen[0].saetze[0].kg = 60;   // 0 kg gilt bei Bankdrücken nicht (seit v0.4)
     daten.laufend.uebungen[0].saetze[0].fertig = true;
     beendeTraining();
   });

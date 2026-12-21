@@ -64,34 +64,80 @@ test("pwa-offline-voll-nutzbar", async (page, url, context) => {
   assert.deepStrictEqual(fremd, [], "keine Anfragen an fremde Server");
 });
 
-test("pwa-update-kommt-an", async (page, url) => {
-  // Kopie von docs/ ausliefern, damit das Update dort eingespielt werden kann
+// Legt eine Kopie von docs/ an, die der Server ausliefert; gibt eine Funktion zurück, die dort eine neue Version veröffentlicht
+function kopieMitUpdate() {
   const kopie = fs.mkdtempSync(path.join(os.tmpdir(), "gymlog-update-"));
   fs.cpSync(DOCS, kopie, { recursive: true });
   quelle = kopie;
+  return {
+    kopie,
+    veroeffentliche() {
+      const idx = path.join(kopie, "index.html");
+      fs.writeFileSync(idx, fs.readFileSync(idx, "utf8").replace("<title>GymLog</title>", "<title>GymLog</title><meta name=\"test-version\" content=\"2\">"));
+      const sw = path.join(kopie, "sw.js");
+      fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace(/const VERSION = "([^"]+)"/, 'const VERSION = "$1-neu"'));
+    },
+    aufraeumen() { quelle = DOCS; fs.rmSync(kopie, { recursive: true, force: true }); }
+  };
+}
+
+// Wartet, bis die Seite die neue Version zeigt (die App lädt sich dafür selbst neu); gibt true/false zurück
+async function zeigtNeueVersion(page, ms) {
+  for (let i = 0; i < ms / 100; i++) {
+    const v = await page.evaluate(() => { const m = document.querySelector('meta[name="test-version"]'); return m ? m.content : null; }).catch(() => null);
+    if (v === "2") return true;
+    await page.waitForTimeout(100);
+  }
+  return false;
+}
+
+// Installiert die App und speichert ein Training
+async function installiere(page, url) {
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.evaluate(() => { daten.trainings.push({ id: "u1", datum: datumText(new Date()), start: null, ende: null, uebungen: [{ uebungId: "bankdruecken", saetze: [{ wdh: 8, kg: 60 }] }] }); speichereDaten(); });
+}
+
+test("pwa-update-beim-ersten-oeffnen", async (page, url) => {
+  // vor v0.4 kam ein Update erst beim zweiten Öffnen; jetzt reicht einmal Öffnen
+  const u = kopieMitUpdate();
   try {
-    await page.goto(url);
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.reload();
-    await page.evaluate(() => { daten.trainings.push({ id: "u1", datum: datumText(new Date()), start: null, ende: null, uebungen: [{ uebungId: "bankdruecken", saetze: [{ wdh: 8, kg: 60 }] }] }); speichereDaten(); });
-    // neue Version veröffentlichen: geänderte index.html und neue Versionsnummer im Service Worker
-    const idx = path.join(kopie, "index.html");
-    fs.writeFileSync(idx, fs.readFileSync(idx, "utf8").replace("<title>GymLog</title>", "<title>GymLog</title><meta name=\"test-version\" content=\"2\">"));
-    const sw = path.join(kopie, "sw.js");
-    fs.writeFileSync(sw, fs.readFileSync(sw, "utf8").replace(/const VERSION = "([^"]+)"/, 'const VERSION = "$1-neu"'));
-    // App öffnen (zeigt noch die alte Version und holt dabei das Update), bis die neue Version gespeichert ist
-    await page.reload();
+    await installiere(page, url);
+    u.veroeffentliche();
+    await page.reload();   // App öffnen: zeigt kurz die alte Version, holt das Update und lädt sich neu
+    assert.ok(await zeigtNeueVersion(page, 8000), "neue Version nach einmal Öffnen");
+    assert.strictEqual(await page.evaluate(() => daten.trainings.length), 1, "Trainings bleiben beim Update erhalten");
+  } finally { u.aufraeumen(); }
+});
+
+test("pwa-update-beim-zurueckholen", async (page, url) => {
+  // iOS lässt die App oft im Hintergrund laufen; beim Zurückholen fragt sie jetzt nach einem Update
+  const u = kopieMitUpdate();
+  try {
+    await installiere(page, url);
+    u.veroeffentliche();
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    assert.ok(await zeigtNeueVersion(page, 8000), "neue Version nach dem Zurückholen");
+  } finally { u.aufraeumen(); }
+});
+
+test("pwa-update-nicht-im-training", async (page, url) => {
+  // während eines Trainings lädt die App nicht neu, sondern erst beim nächsten Zurückholen danach
+  const u = kopieMitUpdate();
+  try {
+    await installiere(page, url);
+    await page.evaluate(() => starteTraining(["klimmzuege"]));
+    u.veroeffentliche();
+    await page.evaluate(() => { window.__alteSeite = true; document.dispatchEvent(new Event("visibilitychange")); });
     let neu = false;
     for (let i = 0; i < 50 && !neu; i++) { neu = await page.evaluate(async () => (await caches.keys()).some((k) => k.endsWith("-neu"))); if (!neu) await page.waitForTimeout(100); }
-    assert.ok(neu, "neue Version installiert");
-    await page.waitForTimeout(300);
-    await page.reload();   // nächster Start: neue Version
-    assert.strictEqual(await page.evaluate(() => { const m = document.querySelector('meta[name="test-version"]'); return m ? m.content : null; }), "2", "neue Version wird angezeigt");
-    assert.strictEqual(await page.evaluate(() => daten.trainings.length), 1, "Trainings bleiben beim Update erhalten");
-  } finally {
-    quelle = DOCS;
-    fs.rmSync(kopie, { recursive: true, force: true });
-  }
+    assert.ok(neu, "Update im Hintergrund geladen");
+    await page.waitForTimeout(800);
+    assert.strictEqual(await page.evaluate(() => window.__alteSeite === true && daten.laufend !== null), true, "kein Neuladen im Training");
+    await page.evaluate(() => { brecheTrainingAb(); document.dispatchEvent(new Event("visibilitychange")); });
+    assert.ok(await zeigtNeueVersion(page, 8000), "neue Version nach dem Training");
+  } finally { u.aufraeumen(); }
 });
 
 (async () => {

@@ -183,7 +183,7 @@ test("log-muskel-chips", async (page) => {
 });
 
 test("zusammenfassung-muskeln", async (page) => {
-  await page.evaluate(() => { starteTraining(["bankdruecken"]); satzFertig(0, 0); satzFertig(0, 1); satzFertig(0, 2); });
+  await page.evaluate(() => { starteTraining(["bankdruecken"]); for (let i = 0; i < 3; i++) { aendereWert(0, i, "kg", 60); satzFertig(0, i); } });
   await page.click('#tab-training [data-aktion="beenden"]');
   const t = await page.textContent("#training-zusammenfassung-muskeln");
   assert.ok(t.includes("Trainierte Muskeln") && t.includes("Brust 3"), t);

@@ -327,7 +327,7 @@ test("live-grenzen", async (page) => {
 });
 
 test("live-satz-fertig-und-zurueck", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   assert.strictEqual(await page.locator(".satz-gross").count(), 1);
   await page.click(".satz-gross");
   assert.ok(await page.evaluate(() => daten.laufend.uebungen[0].saetze[0].fertig === true));
@@ -379,7 +379,7 @@ test("live-beenden-ok", async (page) => {
 });
 
 test("live-beenden-ungueltig", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   await page.evaluate(() => { satzFertig(0, 0); daten.laufend.uebungen[0].saetze[0].wdh = 500; });
   const r = await page.evaluate(() => beendeTraining());
   assert.ok(r && r.includes("1 bis 200"), String(r));
@@ -388,7 +388,7 @@ test("live-beenden-ungueltig", async (page) => {
 });
 
 test("live-reload", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   await page.click(".satz-gross");
   await page.reload();
   assert.ok(await page.isVisible("#tab-training"));
@@ -424,7 +424,7 @@ test("live-uebung-entfernen", async (page) => {
 });
 
 test("live-kacheln", async (page) => {
-  await page.evaluate(() => { starteTraining(["bankdruecken", "kniebeugen"]); satzFertig(0, 0); satzFertig(0, 1); satzFertig(0, 2); satzFertig(1, 0); });
+  await page.evaluate(() => { starteTraining(["klimmzuege", "dips"]); satzFertig(0, 0); satzFertig(0, 1); satzFertig(0, 2); satzFertig(1, 0); });
   assert.strictEqual(await page.locator("#tab-training .kachel:not(.kachel-plus)").count(), 2);
   assert.ok((await page.textContent("#tab-training .kachel:nth-child(1)")).includes("3/3"));
   assert.ok((await page.textContent("#tab-training .kachel:nth-child(2)")).includes("1/3"));
@@ -497,7 +497,7 @@ test("live-zahnrad-versteckt", async (page) => {
 });
 
 test("live-start-ueberschreibt-nicht", async (page) => {
-  await page.evaluate(() => { starteTraining(["kniebeugen"]); satzFertig(0, 0); zeigeTab("start"); });
+  await page.evaluate(() => { starteTraining(["klimmzuege"]); satzFertig(0, 0); zeigeTab("start"); });
   assert.ok((await page.textContent("#btn-start-training")).includes("fortsetzen"));
   const vorher = await page.evaluate(() => JSON.stringify(daten.laufend));
   await page.click("#btn-start-training");
@@ -529,6 +529,7 @@ test("pflicht-reload", async (page) => {
   const zeile = "#tab-editor .editor-satz >> nth=0 >> ";
   await page.fill(zeile + 'input[data-feld="wdh"]', "10");
   await page.fill(zeile + 'input[data-feld="kg"]', "60");
+  for (const n of [1, 2]) await page.fill("#tab-editor .editor-satz >> nth=" + n + ' >> input[data-feld="kg"]', "60");
   await page.click('#tab-editor [data-aktion="editor-speichern"]');
   assert.ok((await page.textContent("#tab-log")).includes("Training gespeichert"));
   await page.reload();
@@ -552,7 +553,7 @@ test("editor-fehler", async (page) => {
 });
 
 test("editor-zukunft", async (page) => {
-  await editorMitUebung(page, "bankdruecken");
+  await editorMitUebung(page, "dips");
   await page.fill("#editor-datum", "2999-01-01");
   await page.click('#tab-editor [data-aktion="editor-speichern"]');
   assert.ok((await page.textContent("#meldung-editor")).includes("nicht in der Zukunft"));
@@ -625,14 +626,14 @@ test("log-kopf-dauer-volumen", async (page) => {
   const text = await page.textContent("#tab-log");
   assert.ok(text.includes("Mi.,\u00a016.12.2026 · 52 min"), text);
   assert.ok(text.includes("8 × 62,5\u00a0kg"), text);
-  assert.ok(text.includes("Volumen 980 kg"), text);
+  assert.ok(text.includes("Volumen 980\u00a0kg"), text);
 });
 
 test("editor-koerpergewicht-chip", async (page) => {
   await logMit(page, [{ id: "t1", datum: "2026-12-16", uebungen: [{ uebungId: "dips", saetze: [{ wdh: 10, kg: 10 }, { wdh: 10, kg: 0 }] }] }]);
   const text = await page.textContent("#tab-log");
   assert.ok(text.includes("10 × +10\u00a0kg"), text);
-  assert.ok(text.includes("10 × KG"), text);
+  assert.ok(text.includes("10 × Körpergewicht"), text);
   assert.ok(!text.includes(" ·  "), text);
 });
 
@@ -693,7 +694,7 @@ test("editor-leere-und-falsche-felder", async (page) => {
 });
 
 test("live-beenden-warnung", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   await page.click(".satz-gross");
   const texte = [];
   page.removeAllListeners("dialog");
@@ -708,7 +709,7 @@ test("live-beenden-warnung", async (page) => {
 });
 
 test("live-beenden-warnung-ein-satz", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   await page.evaluate(() => { satzEntfernen(0); satzEntfernen(0); satzFertig(0, 0); satzHinzufuegen(0); });
   const texte = [];
   page.removeAllListeners("dialog");
@@ -718,7 +719,7 @@ test("live-beenden-warnung-ein-satz", async (page) => {
 });
 
 test("live-beenden-ohne-warnung", async (page) => {
-  await startLive(page, ["kniebeugen"]);
+  await startLive(page, ["klimmzuege"]);
   await page.evaluate(() => { for (let i = 0; i < 3; i++) satzFertig(0, i); });
   let dialoge = 0;
   page.removeAllListeners("dialog");
@@ -745,7 +746,7 @@ test("editor-komma-anzeige", async (page) => {
 });
 
 test("kachel-haken", async (page) => {
-  await page.evaluate(() => { starteTraining(["kniebeugen"]); satzFertig(0, 0); });
+  await page.evaluate(() => { starteTraining(["klimmzuege"]); satzFertig(0, 0); });
   // ein gefüllter und zwei leere Punkte
   assert.strictEqual(await page.locator("#tab-training .kachel-kreise .punkt").count(), 3);
   assert.strictEqual(await page.locator("#tab-training .kachel-kreise .punkt.fertig").count(), 1);
@@ -756,12 +757,12 @@ test("satztext-koerpergewicht-gleich", async (page) => {
   const log = await page.textContent("#tab-log");
   await startLive(page, ["dips"]);
   const letzte = await page.textContent("#training-letzte");
-  assert.ok(log.includes("10 × KG") && log.includes("8 × +10\u00a0kg"), log);
-  assert.ok(letzte.includes("10 × KG · 8 × +10\u00a0kg"), letzte);
+  assert.ok(log.includes("10 × Körpergewicht") && log.includes("8 × +10\u00a0kg"), log);
+  assert.ok(letzte.includes("10 × Körpergewicht · 8 × +10\u00a0kg"), letzte);
 });
 
 test("editor-datum-ohne-input-ereignis", async (page) => {
-  await editorMitUebung(page, "bankdruecken");
+  await editorMitUebung(page, "dips");
   await page.evaluate(() => { document.getElementById("editor-datum").value = "2026-12-01"; });
   await page.fill('#tab-editor .editor-satz >> nth=0 >> input[data-feld="kg"]', "50");
   await page.click('#tab-editor [data-aktion="editor-speichern"]');
