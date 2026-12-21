@@ -147,7 +147,7 @@ test("pwa-update-nicht-im-training", async (page, url) => {
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || "chrome" });
   let fehler = 0;
   for (const t of tests) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE" });
     const page = await context.newPage();
     const seitenFehler = [];
     page.on("pageerror", (e) => seitenFehler.push(e.message));

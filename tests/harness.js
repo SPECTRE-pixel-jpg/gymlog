@@ -37,7 +37,7 @@ return (async () => {
   let fehler = 0;
   for (const t of tests) {
     if (filter && !t.name.includes(filter)) continue;
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: t.opts.locale || "de-DE" });   // Handysprache, entscheidet über die Sprache neuer Nutzer
     await richteCdnEin(context, t.opts.offline === true);
     const page = await context.newPage();
     const seitenFehler = [];

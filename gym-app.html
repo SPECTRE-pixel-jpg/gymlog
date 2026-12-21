@@ -571,6 +571,8 @@
   .einst-zeile .feld:focus { color: var(--text); }
   .einst-karte #meldung-einstellungen, .einst-karte #meldung-sicherung { padding: 0 16px; }
   .einst-karte .meldung { margin: 8px 0; }
+  .einst-karte .sprachen { margin: 0 16px 16px; }
+  .einst-karte .sprachen button { min-height: 36px; font-size: 15px; }
   /* Farbthemen: kleine Vorschau je Thema (Verlauf, Symbolkachel, Karte), das gewählte mit Ring in der Akzentfarbe */
   .themen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; padding: 8px 16px 18px; }
   .thema { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; background: none; border: none; }
@@ -637,7 +639,7 @@
 <!-- Profil-Knopf oben rechts (Initialen wie in Apple Health und Music); öffnet die Einstellungen -->
 <header class="kopf">
   <h1>GymLog</h1>
-  <button id="btn-einstellungen" aria-label="Einstellungen">GL</button>
+  <button id="btn-einstellungen" data-t-label="Einstellungen" aria-label="Einstellungen">GL</button>
 </header>
 
 <main>
@@ -649,45 +651,45 @@
   <section id="tab-log" class="tab"></section>
   <section id="tab-editor" class="tab">
     <div class="nav-leiste">
-      <button class="btn" data-aktion="editor-abbrechen">Abbrechen</button>
-      <button class="btn btn-akzent" data-aktion="editor-speichern">Speichern</button>
+      <button class="btn" data-aktion="editor-abbrechen" data-t="Abbrechen">Abbrechen</button>
+      <button class="btn btn-akzent" data-aktion="editor-speichern" data-t="Speichern">Speichern</button>
     </div>
     <h2 id="editor-titel" class="editor-titel"></h2>
     <div id="meldung-editor"></div>
-    <div class="karte formular-karte"><label class="formular-zeile"><span>Datum</span><input type="date" id="editor-datum" aria-label="Datum"></label></div>
+    <div class="karte formular-karte"><label class="formular-zeile"><span data-t="Datum">Datum</span><input type="date" id="editor-datum" data-t-label="Datum" aria-label="Datum"></label></div>
     <div id="editor-liste"></div>
-    <button class="zeile-knopf btn-uebung-neu" data-aktion="uebung-neu"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Übung hinzufügen</button>
+    <button class="zeile-knopf btn-uebung-neu" data-aktion="uebung-neu"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span data-t="Übung hinzufügen">Übung hinzufügen</span></button>
   </section>
   <section id="tab-fortschritt" class="tab"></section>
   <section id="tab-muskeln" class="tab"></section>
   <section id="tab-splits" class="tab"></section>
   <section id="tab-splitedit" class="tab">
     <div class="nav-leiste">
-      <button class="btn" data-aktion="splitedit-abbrechen">Abbrechen</button>
-      <button class="btn btn-akzent" data-aktion="splitedit-speichern">Speichern</button>
+      <button class="btn" data-aktion="splitedit-abbrechen" data-t="Abbrechen">Abbrechen</button>
+      <button class="btn btn-akzent" data-aktion="splitedit-speichern" data-t="Speichern">Speichern</button>
     </div>
     <h2 id="splitedit-titel" class="editor-titel"></h2>
     <div id="meldung-splitedit"></div>
-    <label class="feld-label" for="splitedit-name">Name des Splits</label>
-    <input type="text" id="splitedit-name" class="feld" maxlength="40" placeholder="z. B. Mein Push/Pull">
-    <p class="feld-label">Tage</p>
+    <label class="feld-label" for="splitedit-name" data-t="Name des Splits">Name des Splits</label>
+    <input type="text" id="splitedit-name" class="feld" maxlength="40" data-t-platzhalter="z. B. Mein Push/Pull" placeholder="z. B. Mein Push/Pull">
+    <p class="feld-label" data-t="Tage">Tage</p>
     <div id="splitedit-liste"></div>
-    <button class="zeile-knopf btn-uebung-neu" data-aktion="tag-neu"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Tag hinzufügen</button>
+    <button class="zeile-knopf btn-uebung-neu" data-aktion="tag-neu"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span data-t="Tag hinzufügen">Tag hinzufügen</span></button>
   </section>
   <section id="tab-einstellungen" class="tab"></section>
 </main>
 
 <nav class="leiste">
   <span class="leiste-linse" aria-hidden="true"></span>
-  <button data-tab="start"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-start-voll"></use></svg></span><span class="nav-text">Start</span></button>
-  <button data-tab="log"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-log-voll"></use></svg></span><span class="nav-text">Log</span></button>
-  <button data-tab="fortschritt"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-fortschritt-voll"></use></svg></span><span class="nav-text">Fortschritt</span></button>
-  <button data-tab="muskeln"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-muskeln-voll"></use></svg></span><span class="nav-text">Muskeln</span></button>
-  <button data-tab="splits"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-splits-voll"></use></svg></span><span class="nav-text">Splits</span></button>
+  <button data-tab="start"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-start-voll"></use></svg></span><span class="nav-text" data-t="Start">Start</span></button>
+  <button data-tab="log"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-log-voll"></use></svg></span><span class="nav-text" data-t="Log">Log</span></button>
+  <button data-tab="fortschritt"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-fortschritt-voll"></use></svg></span><span class="nav-text" data-t="Fortschritt">Fortschritt</span></button>
+  <button data-tab="muskeln"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-muskeln-voll"></use></svg></span><span class="nav-text" data-t="Muskeln">Muskeln</span></button>
+  <button data-tab="splits"><span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-splits-voll"></use></svg></span><span class="nav-text" data-t="Splits">Splits</span></button>
 </nav>
 
 <!-- Live-Leiste: erscheint über der Leiste, solange ein Training läuft; Antippen öffnet das Training -->
-<button id="live-leiste" hidden aria-label="Laufendes Training öffnen">
+<button id="live-leiste" hidden data-t-label="Laufendes Training öffnen" aria-label="Laufendes Training öffnen">
   <span class="live-symbol"><svg class="icon" aria-hidden="true"><use href="#i-hantel"></use></svg></span>
   <span class="live-text"><strong id="live-titel"></strong><span id="live-dauer"></span></span>
   <span class="live-pfeil"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span>
@@ -697,8 +699,8 @@
 <div id="auswahl">
   <div class="auswahl-kopf">
     <label class="suchfeld"><svg class="icon" aria-hidden="true"><use href="#i-suche"></use></svg>
-      <input id="auswahl-suche" type="search" placeholder="Übung suchen …" autocomplete="off" aria-label="Übung suchen"></label>
-    <button id="auswahl-zu" aria-label="Schließen">Abbrechen</button>
+      <input id="auswahl-suche" type="search" data-t-platzhalter="Übung suchen …" placeholder="Übung suchen …" autocomplete="off" data-t-label="Übung suchen" aria-label="Übung suchen"></label>
+    <button id="auswahl-zu" data-t-label="Schließen" aria-label="Schließen" data-t="Abbrechen">Abbrechen</button>
   </div>
   <div class="chips" id="auswahl-chips"></div>
   <div id="auswahl-meldung"></div>
@@ -809,6 +811,216 @@ const UEBUNGEN = [
 ];
 
 // =====================================================================
+// 1b. SPRACHE: Deutsch und Englisch
+// =====================================================================
+
+// So funktioniert es: Im Code steht überall der deutsche Text, z. B. T("Satz fertig"). Ist Englisch gewählt, sucht T den Text
+// in der Liste EN und gibt die Übersetzung zurück. {name} im Text sind Platzhalter, die T durch Werte ersetzt.
+// Der Test schritt10 meldet jeden Text, der in EN fehlt.
+const EN = {
+  // Muskeln
+  "Brust": "Chest", "Rücken (Lat)": "Back (Lats)", "Nacken/Trapez": "Traps", "Unterer Rücken": "Lower Back",
+  "Schulter vorne": "Front Delts", "Schulter seitlich": "Side Delts", "Schulter hinten": "Rear Delts",
+  "Bizeps": "Biceps", "Trizeps": "Triceps", "Unterarme": "Forearms", "Bauch": "Abs",
+  "Beine vorne": "Quads", "Beine hinten": "Hamstrings", "Po": "Glutes", "Waden": "Calves",
+  // Geräte
+  "Langhantel": "Barbell", "Kurzhantel": "Dumbbell", "Kabel": "Cable", "Maschine": "Machine", "Körpergewicht": "Bodyweight",
+  // Übungen: Brust
+  "Bankdrücken": "Bench Press", "Schrägbankdrücken (KH)": "Incline Dumbbell Press", "Schrägbankdrücken (LH)": "Incline Barbell Press",
+  "Kurzhantel-Bankdrücken": "Dumbbell Bench Press", "Butterfly (Maschine)": "Pec Deck (Machine)", "Fliegende (KH)": "Dumbbell Flyes",
+  "Kabelzug Brust (Crossover)": "Cable Crossover", "Brustpresse (Maschine)": "Chest Press (Machine)", "Dips": "Dips", "Liegestütze": "Push-Ups",
+  // Übungen: Rücken
+  "Klimmzüge": "Pull-Ups", "Latzug": "Lat Pulldown", "Latzug enger Griff": "Close-Grip Lat Pulldown", "Langhantelrudern": "Barbell Row",
+  "Einarmiges Kurzhantelrudern": "One-Arm Dumbbell Row", "Rudern am Kabel": "Seated Cable Row", "Rudern an der Maschine": "Machine Row",
+  "T-Bar-Rudern": "T-Bar Row", "Kabel-Pullover": "Cable Pullover", "Kreuzheben": "Deadlift", "Rumänisches Kreuzheben": "Romanian Deadlift",
+  "Hyperextensions": "Back Extensions", "Good Mornings": "Good Mornings", "Shrugs (Schulterzucken)": "Dumbbell Shrugs", "Shrugs mit Langhantel": "Barbell Shrugs",
+  // Übungen: Schultern
+  "Schulterdrücken": "Overhead Press", "Schulterdrücken (KH)": "Dumbbell Shoulder Press", "Arnold Press": "Arnold Press",
+  "Schulterpresse (Maschine)": "Shoulder Press (Machine)", "Seitheben": "Lateral Raises", "Seitheben am Kabel": "Cable Lateral Raises",
+  "Frontheben": "Front Raises", "Reverse Flys (KH)": "Dumbbell Reverse Flyes", "Reverse Butterfly (Maschine)": "Reverse Pec Deck (Machine)",
+  "Face Pulls": "Face Pulls", "Aufrechtes Rudern": "Upright Row",
+  // Übungen: Arme
+  "Bizeps-Curls": "Biceps Curls", "Langhantel-Curls": "Barbell Curls", "Hammer-Curls": "Hammer Curls", "Scott-Curls": "Preacher Curls",
+  "Kabel-Curls": "Cable Curls", "Konzentrations-Curls": "Concentration Curls", "Trizepsdrücken am Kabel": "Triceps Pushdown (Cable)",
+  "French Press (Stirndrücken)": "Skull Crushers", "Trizepsstrecken über Kopf": "Overhead Triceps Extension", "Enges Bankdrücken": "Close-Grip Bench Press",
+  "Trizeps-Kickbacks": "Triceps Kickbacks", "Bankdips": "Bench Dips", "Wrist Curls": "Wrist Curls", "Reverse Curls": "Reverse Curls",
+  // Übungen: Beine und Po
+  "Kniebeugen": "Squats", "Frontkniebeugen": "Front Squats", "Beinpresse": "Leg Press", "Hackenschmidt-Kniebeuge": "Hack Squat",
+  "Ausfallschritte": "Lunges", "Bulgarian Split Squat": "Bulgarian Split Squat", "Beinstrecker": "Leg Extension", "Beinbeuger": "Leg Curl",
+  "Beinbeuger liegend": "Lying Leg Curl", "Hip Thrust": "Hip Thrust", "Abduktoren (Maschine)": "Hip Abduction (Machine)", "Kabel-Kickbacks (Po)": "Cable Glute Kickbacks",
+  "Wadenheben stehend": "Standing Calf Raises", "Wadenheben sitzend": "Seated Calf Raises", "Wadenheben an der Beinpresse": "Leg Press Calf Raises",
+  // Übungen: Bauch
+  "Crunches": "Crunches", "Beinheben hängend": "Hanging Leg Raises", "Plank (Unterarmstütz)": "Plank", "Kabel-Crunches": "Cable Crunches",
+  "Russian Twists": "Russian Twists", "Ab Wheel": "Ab Wheel Rollouts",
+  // Split-Vorlagen: Namen und Tage
+  "PPL": "PPL", "Anterior/Posterior": "Anterior/Posterior", "Torso/Limbs": "Torso/Limbs", "Arnold-Split": "Arnold Split", "Bro-Split": "Bro Split", "Upper/Lower": "Upper/Lower",
+  "Push": "Push", "Pull": "Pull", "Beine": "Legs", "Anterior": "Anterior", "Posterior": "Posterior", "Torso": "Torso", "Limbs": "Limbs",
+  "Brust & Rücken": "Chest & Back", "Schultern & Arme": "Shoulders & Arms", "Rücken": "Back", "Schultern": "Shoulders", "Arme": "Arms",
+  "Oberkörper": "Upper Body", "Unterkörper": "Lower Body",
+  // Farbthemen
+  "Original": "Original", "Koralle": "Coral", "Salbei": "Sage", "Ozean": "Ocean", "Lavendel": "Lavender", "Nacht": "Night",
+  // Bereiche
+  "Start": "Home", "Log": "Log", "Fortschritt": "Progress", "Muskeln": "Muscles", "Splits": "Splits", "Einstellungen": "Settings",
+  // Wörter, die an vielen Stellen vorkommen
+  "und": "and", "Trainings": "Workouts", "Übung": "Exercise", "Übungen": "Exercises", "Satz": "Set", "Sätze": "Sets",
+  "Woche": "week", "Wochen": "weeks", "Volumen": "Volume", "Gewicht": "Weight", "Wdh": "Reps", "1RM": "1RM",
+  "{n} Training": "{n} workout", "{n} Trainings": "{n} workouts", "{n} Übung": "{n} exercise", "{n} Übungen": "{n} exercises",
+  "{n} Tag": "{n} day", "{n} Tage": "{n} days", "{n} Wdh": "{n} reps", "KW {n}": "Week {n}",
+  "Abbrechen": "Cancel", "Speichern": "Save", "Bearbeiten": "Edit", "Löschen": "Delete", "Entfernen": "Remove", "Schließen": "Close", "Teilen": "Share",
+  "Datum": "Date", "Name": "Name",
+  // Startseite
+  "Training läuft": "Workout in progress", "Deine Sätze sind gespeichert.": "Your sets are saved.", "Training fortsetzen": "Resume workout",
+  "Der aktive Split „{name}“ hat keine Tage mehr.": "The active split “{name}” has no days left.", "Wähle einen Split und sieh jeden Tag, was ansteht.": "Pick a split and see what’s up next each day.",
+  "Heute": "Today", "Noch kein Split aktiv": "No active split yet", "Split auswählen": "Choose split", "Dieser Tag hat keine Übungen mehr.": "This day has no exercises left.",
+  "Heute dran": "Up next", "{name} starten": "Start {name}", "Anderer Tag": "Different day", "Freies Training starten": "Start free workout", "Training nachtragen": "Log a past workout",
+  "Streak": "Streak", "{n} von {ziel}": "{n} of {ziel}", "{n} von {ziel} Trainings diese Woche": "{n} of {ziel} workouts this week",
+  "Diese Woche": "This Week", "Ziele": "Goals", "Highlights": "Highlights",
+  "heute": "today", "gestern": "yesterday", "vor {n} Tagen": "{n} days ago", "vor {n} Wochen": "{n} weeks ago", "vor {n} Monaten": "{n} months ago",
+  "Rekorde": "Records", "Noch keine Rekorde – leg los!": "No records yet – go get one!", "In den letzten 30 Tagen gab es keinen neuen Rekord.": "No new records in the last 30 days.",
+  "In den letzten 30 Tagen hast du <em>1 Rekord</em> aufgestellt.": "You set <em>1 record</em> in the last 30 days.",
+  "In den letzten 30 Tagen hast du <em>{n} Rekorde</em> aufgestellt.": "You set <em>{n} records</em> in the last 30 days.",
+  "Diese Woche hast du noch keinen Muskel trainiert.": "You haven’t trained any muscles this week.",
+  "Diese Woche vor allem <em>{muskeln}</em>.": "This week mostly <em>{muskeln}</em>.", "Diese Woche vor allem <em>{muskeln}</em> und {n} weitere.": "This week mostly <em>{muskeln}</em> and {n} more.",
+  "vorne": "front", "hinten": "back", "Vorne": "Front", "Hinten": "Back", "Körperfigur {seite}": "Body figure, {seite}", "Figur drehen, zeigt {seite}": "Turn figure, showing {seite}",
+  // Übungsauswahl und eigene Übungen
+  "Übung suchen …": "Search exercises …", "Übung suchen": "Search exercises", "eigene": "custom", "Eigene Übung löschen": "Delete custom exercise", "Zuletzt benutzt": "Recently used",
+  "Alle Übungen": "All exercises", "Keine Übung gefunden.": "No exercises found.", "Eigene Übung anlegen": "Create custom exercise", "Alle": "All",
+  "Bitte gib einen Namen ein.": "Please enter a name.", "Diese Übung gibt es schon.": "This exercise already exists.", "Bitte wähle mindestens einen Hauptmuskel.": "Please choose at least one primary muscle.",
+  "Ein Muskel kann nicht Haupt- und Hilfsmuskel zugleich sein.": "A muscle can’t be both primary and secondary.", "Der Name darf höchstens 40 Zeichen lang sein.": "The name can be at most 40 characters long.",
+  "Diese Übung gibt es nicht.": "This exercise doesn’t exist.", "Diese Übung wird in Trainings oder Splits verwendet und kann nicht gelöscht werden.": "This exercise is used in workouts or splits and can’t be deleted.",
+  "Eigene Übung „{name}“ löschen?": "Delete custom exercise “{name}”?", "Eigene Übung": "Custom Exercise", "Gerät": "Equipment", "Hauptmuskeln": "Primary muscles", "Hilfsmuskeln": "Secondary muscles",
+  "Körpergewichtsübung (nur Zusatzgewicht eintragen)": "Bodyweight exercise (enter added weight only)",
+  // Training
+  "Bitte erledige mindestens einen Satz, bevor du das Training beendest.": "Please complete at least one set before finishing the workout.",
+  "Pause starten": "Start rest", "Stopp": "Stop", "Pause vorbei": "Rest is over", "Neue Pause": "New rest", "OK": "OK",
+  "Noch nie gemacht": "Never done before", "Letztes Mal: {saetze}": "Last time: {saetze}", "Freies Training": "Free workout", "Übersicht": "Overview", "Beenden": "Finish",
+  "{n} von {alle} Satz": "{n} of {alle} set", "{n} von {alle} Sätzen": "{n} of {alle} sets", "weniger": "less", "mehr": "more", "Satz {n}": "Set {n}",
+  "Satz wieder öffnen": "Reopen set", "Satz erledigt": "Mark set as done", "Satz fertig": "Set done", "Satz hinzufügen": "Add set", "Letzten Satz entfernen": "Remove last set",
+  "Übung tauschen": "Swap exercise", "Übung entfernen": "Remove exercise", "Training abbrechen": "Discard workout", "Satz entfernen": "Remove set", "Übung hinzufügen": "Add exercise",
+  "Neue Rekorde": "New Records", "Keine neuen Rekorde – weiter so!": "No new records – keep it up!", "{name}: {neu} (vorher {vorher})": "{name}: {neu} (previously {vorher})",
+  "Gewicht {kg}": "Weight {kg}", "1RM {kg}": "1RM {kg}", "{n} Wdh bei {gewicht}": "{n} reps at {gewicht}", "Trainierte Muskeln": "Muscles Trained", "Training beendet": "Workout Complete",
+  "Dauer": "Duration", "Fertig": "Done", "Läuft · {dauer}": "Active · {dauer}", "Laufendes Training öffnen": "Open current workout",
+  "1 Satz ist nicht abgehakt und wird nicht gespeichert. Trotzdem beenden?": "1 set isn’t checked off and won’t be saved. Finish anyway?",
+  "{n} Sätze sind nicht abgehakt und werden nicht gespeichert. Trotzdem beenden?": "{n} sets aren’t checked off and won’t be saved. Finish anyway?",
+  "Diese Übung aus dem Training entfernen?": "Remove this exercise from the workout?", "Training abbrechen? Alle Eingaben gehen verloren.": "Discard workout? Everything you entered will be lost.",
+  "Du hast ein laufendes Training. Fortsetzen?": "You have a workout in progress. Resume?",
+  // Prüfung der Eingaben
+  "Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.": "Reps must be a whole number from 1 to 200.", "Bitte ein Gewicht eintragen. 0 kg geht nur bei Körpergewichtsübungen.": "Please enter a weight. 0 kg only works for bodyweight exercises.",
+  "Bitte ein Datum angeben.": "Please enter a date.", "Bitte mindestens eine Übung hinzufügen.": "Please add at least one exercise.", "{name}: Bitte mindestens einen Satz eintragen.": "{name}: Please enter at least one set.",
+  "{name}, Satz {n}: {fehler}": "{name}, set {n}: {fehler}", "Das Gewicht ist keine Zahl.": "The weight isn’t a number.", "Das Gewicht darf nicht negativ sein.": "The weight can’t be negative.", "Das Gewicht darf höchstens 1000 kg sein.": "The weight can be at most 1000 kg.",
+  "Körpergewicht: bitte eine Zahl zwischen 30 und 250.": "Body weight: please enter a number between 30 and 250.", "Satz-Ziel: bitte eine ganze Zahl zwischen 1 und 40.": "Set goal: please enter a whole number between 1 and 40.",
+  "Wochenziel: bitte eine ganze Zahl zwischen 1 und 7.": "Weekly goal: please enter a whole number between 1 and 7.", "Pausenzeit: bitte eine ganze Zahl zwischen 30 und 600 Sekunden.": "Rest time: please enter a whole number between 30 and 600 seconds.",
+  "Bitte die rot markierten Felder korrigieren.": "Please correct the fields marked in red.",
+  // Log und Editor
+  "Volumen {kg}": "Volume {kg}", "{datum}, Training": "{datum}, workout", "Vorheriger Monat": "Previous month", "Nächster Monat": "Next month", "Noch keine Trainings gespeichert.": "No workouts saved yet.",
+  "Training bearbeiten": "Edit Workout", "Das Datum darf nicht in der Zukunft liegen.": "The date can’t be in the future.", "Training gespeichert.": "Workout saved.", "Eingaben verwerfen?": "Discard changes?",
+  "Diese Übung entfernen?": "Remove this exercise?", "Dieses Training wirklich löschen?": "Really delete this workout?",
+  // Fortschritt
+  "Noch keine Trainings. Trage dein erstes Training ein!": "No workouts yet. Log your first one!", "Deine Übungen": "Your Exercises", "{n}× trainiert · zuletzt {datum}": "Done {n}× · last {datum}",
+  "Noch keine Einträge für diese Übung.": "No entries for this exercise yet.", "Bestleistungen": "Personal Bests", "Höchstes Gewicht: ": "Highest weight: ", "Bestes 1RM: ": "Best 1RM: ", "Wiederholungen je Gewicht": "Reps per weight",
+  "Verlauf": "History", "Rekord": "Record", "Entwicklung": "Trend", "Ab 2 Trainings siehst du hier eine Kurve.": "After 2 workouts you’ll see a curve here.", "kg Volumen": "kg volume",
+  "Diagramm braucht Internet beim Öffnen der App.": "The chart needs internet when opening the app.", "Statistik": "Stats", "{n} Wochen": "{n} weeks", "Serie": "Week streak", "Volumen diese Woche": "Volume this week",
+  "{prozent} zur Vorwoche": "{prozent} vs. last week", "Trainings pro Woche": "Workouts per week",
+  // Muskeln
+  "{n} eff. Satz": "{n} eff. set", "{n} eff. Sätze": "{n} eff. sets", "{n}× trainiert": "trained {n}×", "nicht trainiert": "not trained", "Kalenderwoche": "Week", "Letzte 7 Tage": "Last 7 Days", "Split-Durchlauf": "Split Cycle",
+  "Letzter Durchlauf · {name}": "Last cycle · {name}", "Vorherige Woche": "Previous week", "Nächste Woche": "Next week", "Nicht trainiert": "Not Trained", "Effektive Sätze": "Effective Sets",
+  "Noch kein Muskel trainiert in diesem Zeitraum.": "No muscles trained in this period.", "Trainingstage": "Training Days", "Körperfigur braucht Internet beim Öffnen der App.": "The body figure needs internet when opening the app.",
+  "Tippe auf einen Muskel.": "Tap a muscle.", "wenig": "low", "viel": "high",
+  // Splits
+  "Split „{name}“ für GymLog": "Split “{name}” for GymLog", "Link kopiert.": "Link copied.", "Link zum Split": "Link to the split", "Dieser Link enthält keinen gültigen Split.": "This link doesn’t contain a valid split.",
+  "Split „{name}“ übernehmen?": "Add split “{name}”?", "Split „{name}“ übernommen.": "Split “{name}” added.", "Bitte gib dem Split einen Namen.": "Please name the split.", "Ein Split braucht mindestens einen Tag.": "A split needs at least one day.",
+  "Bitte gib jedem Tag einen Namen.": "Please name every day.", "Der Tag „{name}“ hat noch keine Übungen.": "The day “{name}” has no exercises yet.", "Split „{name}“ löschen?": "Delete split “{name}”?",
+  "aktiv": "active", "Aktiv setzen": "Set active", "Übernehmen": "Add", "Geteilten Split einfügen": "Paste shared split", "Neuer Split": "New Split", "Meine Splits": "My Splits", "Vorlagen": "Templates",
+  "Noch kein eigener Split. Lege einen an oder starte mit einer Vorlage.": "No splits yet. Create one or start from a template.", "Split bearbeiten": "Edit Split", "Nach oben": "Move up", "Nach unten": "Move down",
+  "Name des Tages (z. B. Push)": "Name of the day (e.g. Push)", "Name des Tages": "Name of the day", "Tag löschen": "Delete day", "Noch kein Tag. Tippe unten auf „Tag hinzufügen“.": "No days yet. Tap “Add day” below.",
+  "Link zum Split einfügen": "Paste the link to the split", "Split gespeichert.": "Split saved.", "ohne Namen": "unnamed", "Tag „{name}“ mit {uebungen} löschen?": "Delete day “{name}” with {uebungen}?",
+  "Name des Splits": "Split name", "z. B. Mein Push/Pull": "e.g. My Push/Pull", "Tage": "Days", "Tag hinzufügen": "Add day",
+  // Einstellungen
+  "Körper &amp; Ziele": "Body &amp; Goals", "Körpergewicht in kg": "Body weight in kg", "Satz-Ziel je Muskel und Woche": "Set goal per muscle and week", "Pause in Sekunden": "Rest in seconds", "Sprache": "Language",
+  "Design": "Design", "Farbthema": "Color theme", "Datensicherung": "Backup", "Daten exportieren": "Export data", "Daten importieren": "Import data", "Über": "About", "Daten bleiben nur in diesem Browser.": "Your data stays in this browser only.",
+  "Diagramme: Chart.js (MIT-Lizenz)": "Charts: Chart.js (MIT License)", "Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)": "Body figure: body-muscles by Ivan Vulović (Apache 2.0 License)", "Schrift: Inter von Rasmus Andersson (OFL-Lizenz)": "Font: Inter by Rasmus Andersson (OFL License)",
+  "Einstellungen gespeichert.": "Settings saved.", "Sicherung exportiert.": "Backup exported.", "Diese Datei ist keine gültige GymLog-Sicherung.": "This file isn’t a valid GymLog backup.",
+  "Ein Training läuft gerade. Es wird beim Import verworfen.": "A workout is in progress. It will be discarded by the import.", "Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})": "Replace all current data with the backup? ({anzahl})",
+  "Daten importiert.": "Data imported.", "Die Datei konnte nicht gelesen werden.": "The file couldn’t be read."
+};
+
+// Die Sprachen zur Auswahl in den Einstellungen (jede in ihrer eigenen Sprache geschrieben, damit man sie immer findet)
+const SPRACHEN = { de: "Deutsch", en: "English" };
+
+// Sprache des Handys für neue Nutzer: Deutsch, wenn es auf Deutsch steht, sonst Englisch
+function handySprache() {
+  return /^de/i.test(navigator.language || "") ? "de" : "en";
+}
+
+// Die gewählte Sprache ("de" oder "en")
+function sprache() {
+  return daten && daten.einstellungen.sprache === "en" ? "en" : "de";
+}
+
+// Gibt den Text in der gewählten Sprache zurück und setzt Werte für {platzhalter} ein, z. B. T("Satz {n}", { n: 2 })
+function T(text, werte) {
+  const satz = sprache() === "en" && EN[text] !== undefined ? EN[text] : text;
+  if (!werte) return satz;
+  return satz.replace(/\{(\w+)\}/g, function (ganz, name) { return werte[name] === undefined ? ganz : werte[name]; });
+}
+
+// Wählt Einzahl oder Mehrzahl und setzt die Zahl für {n} ein, z. B. mehrzahl(2, "{n} Tag", "{n} Tage")
+function mehrzahl(anzahl, eins, viele) {
+  return T(anzahl === 1 ? eins : viele, { n: anzahl });
+}
+
+// Name einer Übung in der gewählten Sprache; eigene Übungen heißen immer so, wie man sie genannt hat
+function nameVon(uebung) {
+  return uebung.eigen ? uebung.name : T(uebung.name);
+}
+
+// Alle Namen, unter denen man eine Übung finden kann (deutsch und englisch, klein geschrieben)
+function suchNamen(uebung) {
+  const namen = uebung.eigen || !EN[uebung.name] ? [uebung.name] : [uebung.name, EN[uebung.name]];
+  return namen.map(function (n) { return n.trim().toLowerCase(); });
+}
+
+// Name eines Splits oder Tages: Namen aus den Vorlagen werden übersetzt, selbst ausgedachte bleiben, wie sie sind
+function splitName(name) {
+  return vorlagenNamen().indexOf(name) >= 0 ? T(name) : name;
+}
+
+// Umgekehrt beim Speichern: Steht im Feld der übersetzte Name aus einer Vorlage ("Legs"), wird der deutsche gemerkt ("Beine")
+function splitNameZumSpeichern(name) {
+  return vorlagenNamen().find(function (v) { return T(v) === name.trim(); }) || name.trim();
+}
+
+// Alle Namen von Splits und Tagen, die in den Vorlagen vorkommen
+function vorlagenNamen() {
+  return SPLIT_VORLAGEN.reduce(function (liste, v) { return liste.concat([v.name], v.tage.map(function (t) { return t.name; })); }, []);
+}
+
+// Zahl mit Komma (Deutsch) oder Punkt (Englisch): 62.5 wird "62,5" oder "62.5"
+function dezimal(zahl) {
+  return sprache() === "en" ? String(zahl) : String(zahl).replace(".", ",");
+}
+
+// Kennung der Sprache für Datum und große Zahlen ("1.200" oder "1,200")
+function gebiet() {
+  return sprache() === "en" ? "en-GB" : "de-DE";
+}
+
+// Ganze Zahl mit Tausendertrennzeichen
+function zahlText(zahl) {
+  return Math.round(zahl).toLocaleString(gebiet());
+}
+
+// Stellt die ganze App auf die gewählte Sprache um: die festen Texte im HTML (Attribute data-t…) und die offenen Leisten;
+// alles andere wird beim nächsten Zeichnen übersetzt
+function wendeSpracheAn() {
+  document.documentElement.lang = sprache();
+  document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T(e.dataset.t); });
+  document.querySelectorAll("[data-t-label]").forEach(function (e) { e.setAttribute("aria-label", T(e.dataset.tLabel)); });
+  document.querySelectorAll("[data-t-platzhalter]").forEach(function (e) { e.placeholder = T(e.dataset.tPlatzhalter); });
+  document.getElementById("timer-leiste").dataset.zustand = "";   // die Timer-Leiste baut sich nur bei neuem Zustand neu auf
+}
+
+// =====================================================================
 // 2. SPEICHERN, LADEN, MIGRATION
 // =====================================================================
 
@@ -838,7 +1050,7 @@ function standardDaten() {
     eigeneUebungen: [],
     splits: [],
     aktiverSplitId: null,
-    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original" },
+    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", sprache: handySprache() },
     laufend: null
   };
 }
@@ -900,6 +1112,7 @@ function istObjekt(x) {
 // Gibt die geprüften Einstellungen zurück (fehlende = leer) oder null, wenn ein Wert nicht passt; ein unbekanntes Farbthema wird zum Original
 function pruefeEinstellungen(roh, version) {
   const e = standardDaten().einstellungen;
+  e.sprache = "de";   // Daten von vor v0.5 haben keine Sprache: damals gab es die App nur auf Deutsch
   if (roh === undefined) return e;
   if (!istObjekt(roh)) return null;
   for (const f of EINSTELLUNGS_FELDER) {
@@ -908,6 +1121,7 @@ function pruefeEinstellungen(roh, version) {
     e[f.key] = roh[f.key];
   }
   if (FARBTHEMEN[roh.thema]) e.thema = roh.thema;
+  if (SPRACHEN[roh.sprache]) e.sprache = roh.sprache;
   // Daten von vor Version 2 hatten die Standardwerte fest eingetragen: wer nie etwas geändert hat, bekommt leere Felder
   const unveraendert = EINSTELLUNGS_FELDER.every(function (f) { return e[f.key] === null || e[f.key] === STANDARD_EINSTELLUNGEN[f.key]; });
   if (!(version >= 2) && unveraendert) EINSTELLUNGS_FELDER.forEach(function (f) { e[f.key] = null; });
@@ -1019,30 +1233,30 @@ function parseZahl(text) {
 // Prüft einen neu eingegebenen Satz auf die Regel "0 kg nur bei Körpergewichtsübungen"; gibt einen Fehlertext oder null zurück
 // (gilt nur für Eingaben im Training und im Editor, nicht für gespeicherte oder importierte Daten, damit alte Trainings gültig bleiben)
 function satzFehler(s, x) {
-  if (!wertGueltig("wdh", s.wdh)) return "Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.";
-  if (s.kg === 0 && x && !x.koerpergewicht) return "Bitte ein Gewicht eintragen. 0 kg geht nur bei Körpergewichtsübungen.";
+  if (!wertGueltig("wdh", s.wdh)) return T("Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.");
+  if (s.kg === 0 && x && !x.koerpergewicht) return T("Bitte ein Gewicht eintragen. 0 kg geht nur bei Körpergewichtsübungen.");
   return null;
 }
 
 // Prüft ein Training; gibt einen Fehlertext zurück oder null, wenn alles passt (eigene: eigene Übungen für den Namen in der Meldung;
 // neu = true bei neuen Eingaben: dann gilt zusätzlich "0 kg nur bei Körpergewichtsübungen")
 function pruefeTraining(t, eigene, neu) {
-  if (!t.datum) return "Bitte ein Datum angeben.";
-  if (!t.uebungen || t.uebungen.length === 0) return "Bitte mindestens eine Übung hinzufügen.";
+  if (!t.datum) return T("Bitte ein Datum angeben.");
+  if (!t.uebungen || t.uebungen.length === 0) return T("Bitte mindestens eine Übung hinzufügen.");
   for (const ue of t.uebungen) {
     const uebung = findeUebung(ue.uebungId, eigene);
-    const name = uebung ? uebung.name : ue.uebungId;
-    if (!ue.saetze || ue.saetze.length === 0) return name + ": Bitte mindestens einen Satz eintragen.";
+    const name = uebung ? nameVon(uebung) : ue.uebungId;
+    if (!ue.saetze || ue.saetze.length === 0) return T("{name}: Bitte mindestens einen Satz eintragen.", { name: name });
     for (let i = 0; i < ue.saetze.length; i++) {
       const s = ue.saetze[i];
-      const wo = name + ", Satz " + (i + 1) + ": ";
+      const melde = function (fehler) { return T("{name}, Satz {n}: {fehler}", { name: name, n: i + 1, fehler: fehler }); };
       if (!Number.isInteger(s.wdh) || s.wdh < 1 || s.wdh > 200) {
-        return wo + "Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.";
+        return melde(T("Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein."));
       }
-      if (typeof s.kg !== "number" || Number.isNaN(s.kg)) return wo + "Das Gewicht ist keine Zahl.";
-      if (s.kg < 0) return wo + "Das Gewicht darf nicht negativ sein.";
-      if (s.kg > 1000) return wo + "Das Gewicht darf höchstens 1000 kg sein.";
-      if (neu && satzFehler(s, uebung)) return wo + satzFehler(s, uebung);
+      if (typeof s.kg !== "number" || Number.isNaN(s.kg)) return melde(T("Das Gewicht ist keine Zahl."));
+      if (s.kg < 0) return melde(T("Das Gewicht darf nicht negativ sein."));
+      if (s.kg > 1000) return melde(T("Das Gewicht darf höchstens 1000 kg sein."));
+      if (neu && satzFehler(s, uebung)) return melde(satzFehler(s, uebung));
     }
   }
   return null;
@@ -1061,14 +1275,14 @@ function letzteSaetze(uebungId, ausserTrainingId) {
   return ue.saetze.map(function (s) { return { wdh: s.wdh, kg: s.kg }; });
 }
 
-// Filtert Übungen nach Suchtext (im Namen) und Muskel (haupt oder hilfs), alphabetisch sortiert
+// Filtert Übungen nach Suchtext (im deutschen oder englischen Namen) und Muskel (haupt oder hilfs), alphabetisch sortiert
 function filtereUebungen(suchtext, muskel) {
   const text = suchtext.trim().toLowerCase();
   return alleUebungen().filter(function (x) {
-    if (!x.name.toLowerCase().includes(text)) return false;
+    if (!suchNamen(x).some(function (n) { return n.includes(text); })) return false;
     if (muskel && !x.haupt.includes(muskel) && !x.hilfs.includes(muskel)) return false;
     return true;
-  }).sort(function (a, b) { return a.name.localeCompare(b.name, "de"); });
+  }).sort(function (a, b) { return nameVon(a).localeCompare(nameVon(b), sprache()); });
 }
 
 // Übungs-IDs der zuletzt trainierten Übungen, neueste zuerst, ohne Doppelte
@@ -1233,7 +1447,9 @@ function rekordeGegenStand(stand, training) {
       }
     });
     if (wdhRekord !== null) {
-      rekorde.push({ uebungId: id, art: "wdh", neu: wdhRekord.wdh + " Wdh bei " + gewichtText(x, wdhRekord.kg), vorher: wdhRekord.vorher + " Wdh" });
+      rekorde.push({ uebungId: id, art: "wdh", neu: T("{n} Wdh bei {gewicht}", { n: wdhRekord.wdh, gewicht: gewichtText(x, wdhRekord.kg) }), vorher: T("{n} Wdh", { n: wdhRekord.vorher }),
+        // kurze Fassung für die Startseite: ohne Zusatzgewicht reicht "12 Wdh"
+        kurz: x && x.koerpergewicht && wdhRekord.kg === 0 ? T("{n} Wdh", { n: wdhRekord.wdh }) : null });
     }
   });
   return rekorde;
@@ -1355,9 +1571,20 @@ function kalenderwoche(datum) {
   return Math.floor(tagImJahr / 7) + 1;
 }
 
-// Datum "2026-12-14" als "14.12.2026"
+// Datum "2026-12-14" als "14.12.2026", auf Englisch "14 Dec 2026" (mit Monatsnamen, weil 12/10 je nach Land etwas anderes heißt)
 function datumKurz(datum) {
-  return datum.slice(8, 10) + "." + datum.slice(5, 7) + "." + datum.slice(0, 4);
+  return datumOhneJahr(datum) + (sprache() === "en" ? " " : "") + datum.slice(0, 4);
+}
+
+// Datum ohne Jahr: "14.12." oder "14 Dec"
+function datumOhneJahr(datum) {
+  if (sprache() === "en") return Number(datum.slice(8, 10)) + " " + datumAlsDate(datum).toLocaleDateString("en-US", { month: "short" });
+  return datum.slice(8, 10) + "." + datum.slice(5, 7) + ".";
+}
+
+// Kalenderwoche als Text: "KW 51" oder "Week 51"
+function kwText(datum) {
+  return T("KW {n}", { n: kalenderwoche(datum) });
 }
 
 // Zeitraum der Kalenderwoche (Montag bis Sonntag) mit Titel "KW 51 · 14.–20.12.2026"
@@ -1365,13 +1592,13 @@ function zeitraumKalenderwoche(datum) {
   const von = wochenStart(datum);
   const bis = datumPlusTage(von, 6);
   const gleicherMonat = von.slice(0, 7) === bis.slice(0, 7);
-  const datumsText = gleicherMonat ? von.slice(8, 10) + ".–" + datumKurz(bis) : datumKurz(von) + "–" + datumKurz(bis);
-  return { von: von, bis: bis, titel: "KW " + kalenderwoche(datum) + " · " + datumsText };
+  const datumsText = gleicherMonat ? (sprache() === "en" ? Number(von.slice(8, 10)) + "–" : von.slice(8, 10) + ".–") + datumKurz(bis) : datumKurz(von) + "–" + datumKurz(bis);
+  return { von: von, bis: bis, titel: kwText(datum) + " · " + datumsText };
 }
 
 // Zeitraum der letzten 7 Tage: heute und die 6 Tage davor
 function zeitraumLetzte7Tage(heute) {
-  return { von: datumPlusTage(heute, -6), bis: heute, titel: "Letzte 7 Tage" };
+  return { von: datumPlusTage(heute, -6), bis: heute, titel: T("Letzte 7 Tage") };
 }
 
 // Alle 15 Muskeln für einen Zeitraum: Reiz, Trainingstage und Farbstärke (0 bis 1); mit splitId zählen nur Trainings dieses Splits
@@ -1400,7 +1627,7 @@ function muskelUebersicht(von, bis, splitId) {
 // Reiz als Text, auf 0,5 gerundet (mindestens 0,5, wenn es Reiz gab): 9.4 wird "9,5"
 function reizText(reiz) {
   const gerundet = Math.max(reiz > 0 ? 0.5 : 0, Math.round(reiz * 2) / 2);
-  return String(gerundet).replace(".", ",");
+  return dezimal(gerundet);
 }
 
 // =====================================================================
@@ -1521,10 +1748,10 @@ function miniBalkenHtml(werte) {
   }).join("") + '</span>';
 }
 
-// Zählt Namen deutsch auf: "Brust", "Brust und Bizeps", "Brust, Rücken und Bizeps"
+// Zählt Namen auf: "Brust", "Brust und Bizeps", "Brust, Rücken und Bizeps"
 function aufzaehlung(namen) {
   if (namen.length <= 1) return namen.join("");
-  return namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
+  return namen.slice(0, -1).join(", ") + " " + T("und") + " " + namen[namen.length - 1];
 }
 
 // Alle Trainings der aktuellen Woche (Montag bis Sonntag)
@@ -1577,20 +1804,20 @@ function heldInhaltHtml() {
     return '<div class="held-inhalt"><span class="held-symbol">' + icon("hantel") + '</span><div class="held-text-block"><h2>' + titel + '</h2>' + text + knopf + '</div></div>';
   };
   if (daten.laufend) {
-    return kopf("Training läuft") + inhalt(escapeHtml(laufenderTagName()), '<p class="held-text leise">Deine Sätze sind gespeichert.</p>',
-      '<button id="btn-start-training" class="pille">Training fortsetzen</button>');
+    return kopf(T("Training läuft")) + inhalt(escapeHtml(laufenderTagName()), '<p class="held-text leise">' + T("Deine Sätze sind gespeichert.") + '</p>',
+      '<button id="btn-start-training" class="pille">' + T("Training fortsetzen") + '</button>');
   }
   const split = aktiverSplit();
   const tag = naechsterTag();
   if (!split || !tag) {
-    const text = split ? "Der aktive Split „" + escapeHtml(split.name) + "“ hat keine Tage mehr." : "Wähle einen Split und sieh jeden Tag, was ansteht.";
-    return kopf("Heute") + inhalt("Noch kein Split aktiv", '<p class="held-text leise">' + text + '</p>',
-      '<button class="pille" data-aktion="split-waehlen">Split auswählen</button>');
+    const text = split ? T("Der aktive Split „{name}“ hat keine Tage mehr.", { name: escapeHtml(splitName(split.name)) }) : T("Wähle einen Split und sieh jeden Tag, was ansteht.");
+    return kopf(T("Heute")) + inhalt(T("Noch kein Split aktiv"), '<p class="held-text leise">' + text + '</p>',
+      '<button class="pille" data-aktion="split-waehlen">' + T("Split auswählen") + '</button>');
   }
   const namen = tag.uebungen.filter(function (id) { return findeUebung(id); }).map(uebungsName);
-  const text = namen.length > 0 ? escapeHtml(namen.join(", ")) : "Dieser Tag hat keine Übungen mehr.";
-  return kopf("Heute dran", escapeHtml(split.name)) + inhalt(escapeHtml(tag.name), '<p class="held-text leise">' + text + '</p>',
-    '<button id="btn-tag-starten" class="pille" data-aktion="tag-starten" data-tag="' + escapeHtml(tag.id) + '">' + escapeHtml(tag.name) + ' starten</button>');
+  const text = namen.length > 0 ? escapeHtml(namen.join(", ")) : T("Dieser Tag hat keine Übungen mehr.");
+  return kopf(T("Heute dran"), escapeHtml(splitName(split.name))) + inhalt(escapeHtml(splitName(tag.name)), '<p class="held-text leise">' + text + '</p>',
+    '<button id="btn-tag-starten" class="pille" data-aktion="tag-starten" data-tag="' + escapeHtml(tag.id) + '">' + T("{name} starten", { name: escapeHtml(splitName(tag.name)) }) + '</button>');
 }
 
 // Liste unter der Heute-Karte (wie "Show All Health Data"): anderer Tag, freies Training, nachtragen
@@ -1598,16 +1825,16 @@ function startListeHtml() {
   const split = aktiverSplit();
   let html = '<div class="karte liste">';
   if (!daten.laufend && split && naechsterTag()) {
-    html += zeileHtml(' data-aktion="anderer-tag" aria-expanded="' + startAndereOffen + '"', "wechsel", "Anderer Tag");
+    html += zeileHtml(' data-aktion="anderer-tag" aria-expanded="' + startAndereOffen + '"', "wechsel", T("Anderer Tag"));
     if (startAndereOffen) {
       html += '<div class="tag-wahl">' + split.tage.map(function (t) {
-        const anzahl = t.uebungen.length === 1 ? "1 Übung" : t.uebungen.length + " Übungen";
-        return zeileHtml(' data-aktion="tag-starten" data-tag="' + escapeHtml(t.id) + '"', null, escapeHtml(t.name), anzahl, "blau", true);
+        const anzahl = mehrzahl(t.uebungen.length, "{n} Übung", "{n} Übungen");
+        return zeileHtml(' data-aktion="tag-starten" data-tag="' + escapeHtml(t.id) + '"', null, escapeHtml(splitName(t.name)), anzahl, "blau", true);
       }).join("") + '</div>';
     }
   }
-  if (!daten.laufend) html += zeileHtml(' id="btn-start-training"', "play-kreis", "Freies Training starten");
-  return html + zeileHtml(' id="btn-nachtragen"', "kalender-plus", "Training nachtragen") + '</div>';
+  if (!daten.laufend) html += zeileHtml(' id="btn-start-training"', "play-kreis", T("Freies Training starten"));
+  return html + zeileHtml(' id="btn-nachtragen"', "kalender-plus", T("Training nachtragen")) + '</div>';
 }
 
 // Die zwei Wochen-Karten (wie "Steps"): große Zahl links, rechts die letzten 7 Wochen als Mini-Balken
@@ -1617,26 +1844,27 @@ function wochenKartenHtml() {
   const anzahl = trainingsDieseWoche();
   const ziel = einstellung("wochenZiel");
   const folge = streak();
+  const einheit = function (n) { return T(n === 1 ? "{n} Training" : "{n} Trainings", { n: "" }).trim(); };   // nur das Wort neben der großen Zahl
   let punkte = "";
   for (let i = 0; i < ziel; i++) punkte += '<span class="punkt' + (i < anzahl ? " fertig" : "") + '"></span>';
-  return '<button class="karte woche-karte" id="start-streak-karte" data-aktion="zum-log">' + karteKopfHtml("flamme", "Streak", Math.min(anzahl, ziel) + " von " + ziel, true, "span") +
-    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-streak">' + folge + '</span> <span class="einheit">' + (folge === 1 ? "Training" : "Trainings") + '</span></span>' +
-    '<span class="streak-punkte" aria-label="' + Math.min(anzahl, ziel) + ' von ' + ziel + ' Trainings diese Woche">' + punkte + '</span></span></button>' +
-    '<button class="karte woche-karte" data-aktion="zum-log">' + karteKopfHtml("log-voll", "Trainings", kw, true, "span") +
-    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-trainings">' + anzahl + '</span> <span class="einheit">' + (anzahl === 1 ? "Training" : "Trainings") + '</span></span>' +
+  return '<button class="karte woche-karte" id="start-streak-karte" data-aktion="zum-log">' + karteKopfHtml("flamme", T("Streak"), T("{n} von {ziel}", { n: Math.min(anzahl, ziel), ziel: ziel }), true, "span") +
+    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-streak">' + folge + '</span> <span class="einheit">' + einheit(folge) + '</span></span>' +
+    '<span class="streak-punkte" aria-label="' + T("{n} von {ziel} Trainings diese Woche", { n: Math.min(anzahl, ziel), ziel: ziel }) + '">' + punkte + '</span></span></button>' +
+    '<button class="karte woche-karte" data-aktion="zum-log">' + karteKopfHtml("log-voll", T("Trainings"), kw, true, "span") +
+    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-trainings">' + anzahl + '</span> <span class="einheit">' + einheit(anzahl) + '</span></span>' +
     miniBalkenHtml(reihe.map(function (w) { return w.trainings; })) + '</span></button>' +
-    '<button class="karte woche-karte" data-aktion="zum-fortschritt">' + karteKopfHtml("fortschritt-voll", "Volumen", kw, true, "span") +
-    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-volumen">' + Math.round(volumenDieseWoche()).toLocaleString("de-DE") + '</span> <span class="einheit">kg</span></span>' +
+    '<button class="karte woche-karte" data-aktion="zum-fortschritt">' + karteKopfHtml("fortschritt-voll", T("Volumen"), kw, true, "span") +
+    '<span class="woche-inhalt"><span><span class="wert-gross" id="start-volumen">' + zahlText(volumenDieseWoche()) + '</span> <span class="einheit">kg</span></span>' +
     miniBalkenHtml(reihe.map(function (w) { return w.volumen; })) + '</span></button>';
 }
 
 // Zeichnet die Startseite wie die Health-Übersicht: Heute-Karte, Liste, "Diese Woche" und "Highlights"
 function zeigeStart() {
   document.getElementById("tab-start").innerHTML =
-    titelZeileHtml("Start") + '<div id="meldung-start"></div>' +
+    titelZeileHtml(T("Start")) + '<div id="meldung-start"></div>' +
     '<div class="karte held">' + heldInhaltHtml() + '</div>' + startListeHtml() +
-    '<p class="abschnitt"><span>Diese Woche</span><button class="abschnitt-link" data-aktion="ziele">Ziele</button></p>' + wochenKartenHtml() +
-    '<p class="abschnitt"><span>Highlights</span></p>' + startHighlightsHtml();
+    '<p class="abschnitt"><span>' + T("Diese Woche") + '</span><button class="abschnitt-link" data-aktion="ziele">' + T("Ziele") + '</button></p>' + wochenKartenHtml() +
+    '<p class="abschnitt"><span>' + T("Highlights") + '</span></p>' + startHighlightsHtml();
 }
 
 // =====================================================================
@@ -1651,13 +1879,18 @@ function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+// Alle Muskeln einer Übung als Text, Hauptmuskeln zuerst
+function muskelListe(x) {
+  return x.haupt.concat(x.hilfs).map(function (m) { return T(m); }).join(", ");
+}
+
 // Baut eine Zeile der Liste: Name und darunter klein die Muskeln (Hauptmuskeln zuerst); eigene Übungen mit Etikett und Löschen-Knopf
 function auswahlEintragHtml(x) {
-  const etikett = x.eigen ? ' <span class="etikett">eigene</span>' : "";
-  const loeschen = x.eigen ? '<button class="auswahl-loeschen" data-aktion="eigene-loeschen" data-id="' + escapeHtml(x.id) + '" aria-label="Eigene Übung löschen">' + icon("loeschen") + '</button>' : "";
+  const etikett = x.eigen ? ' <span class="etikett">' + T("eigene") + '</span>' : "";
+  const loeschen = x.eigen ? '<button class="auswahl-loeschen" data-aktion="eigene-loeschen" data-id="' + escapeHtml(x.id) + '" aria-label="' + T("Eigene Übung löschen") + '">' + icon("loeschen") + '</button>' : "";
   return '<div class="auswahl-zeile"><button class="auswahl-eintrag" data-id="' + escapeHtml(x.id) + '">' +
-    '<span class="auswahl-name">' + escapeHtml(x.name) + etikett + '</span>' +
-    '<span class="auswahl-muskeln">' + escapeHtml(x.haupt.concat(x.hilfs).join(", ")) + '</span></button>' + loeschen + '</div>';
+    '<span class="auswahl-name">' + escapeHtml(nameVon(x)) + etikett + '</span>' +
+    '<span class="auswahl-muskeln">' + escapeHtml(muskelListe(x)) + '</span></button>' + loeschen + '</div>';
 }
 
 // Zeichnet die Liste neu (je nach Suchtext und Filter)
@@ -1668,13 +1901,13 @@ function zeigeAuswahlListe() {
   if (suchtext.trim() === "" && auswahlMuskel === null) {
     const ids = zuletztBenutzt(5).filter(function (id) { return findeUebung(id); });
     if (ids.length > 0) {
-      html += '<div id="auswahl-zuletzt"><h3>Zuletzt benutzt</h3><div class="gruppe">' +
-        ids.map(function (id) { return auswahlEintragHtml(findeUebung(id)); }).join("") + '</div></div><h3>Alle Übungen</h3>';
+      html += '<div id="auswahl-zuletzt"><h3>' + T("Zuletzt benutzt") + '</h3><div class="gruppe">' +
+        ids.map(function (id) { return auswahlEintragHtml(findeUebung(id)); }).join("") + '</div></div><h3>' + T("Alle Übungen") + '</h3>';
     }
   }
   const treffer = filtereUebungen(suchtext, auswahlMuskel);
-  html += treffer.length === 0 ? '<p class="auswahl-leer">Keine Übung gefunden.</p>' : '<div class="gruppe">' + treffer.map(auswahlEintragHtml).join("") + '</div>';
-  html += '<button class="zeile-knopf btn-uebung-neu" data-aktion="eigene-neu">' + icon("plus") + 'Eigene Übung anlegen</button>';
+  html += treffer.length === 0 ? '<p class="auswahl-leer">' + T("Keine Übung gefunden.") + '</p>' : '<div class="gruppe">' + treffer.map(auswahlEintragHtml).join("") + '</div>';
+  html += '<button class="zeile-knopf btn-uebung-neu" data-aktion="eigene-neu">' + icon("plus") + T("Eigene Übung anlegen") + '</button>';
   document.getElementById("auswahl-liste").innerHTML = html;
 }
 
@@ -1699,8 +1932,8 @@ function oeffneUebungsauswahl(callback) {
   document.getElementById("auswahl-suche").value = "";
   document.getElementById("auswahl").classList.remove("formular-offen");
   document.getElementById("auswahl-chips").innerHTML =
-    '<button class="muskel-chip">Alle</button>' +
-    MUSKELN.map(function (m) { return '<button class="muskel-chip" data-muskel="' + escapeHtml(m) + '">' + escapeHtml(m) + '</button>'; }).join("");
+    '<button class="muskel-chip">' + T("Alle") + '</button>' +
+    MUSKELN.map(function (m) { return '<button class="muskel-chip" data-muskel="' + escapeHtml(m) + '">' + escapeHtml(T(m)) + '</button>'; }).join("");
   document.getElementById("auswahl").classList.add("offen");
   waehleAuswahlMuskel(null);
   document.getElementById("auswahl-suche").focus();
@@ -1736,12 +1969,12 @@ document.getElementById("auswahl-liste").addEventListener("click", function (e) 
 // Prüft eine eigene Übung; gibt einen Fehlertext zurück oder null, wenn alles passt
 function pruefeEigeneUebung(x) {
   const name = x.name.trim();
-  if (name === "") return "Bitte gib einen Namen ein.";
-  const gleich = alleUebungen().some(function (a) { return a.name.trim().toLowerCase() === name.toLowerCase(); });
-  if (gleich) return "Diese Übung gibt es schon.";
-  if (x.haupt.length === 0) return "Bitte wähle mindestens einen Hauptmuskel.";
-  if (x.haupt.some(function (m) { return x.hilfs.includes(m); })) return "Ein Muskel kann nicht Haupt- und Hilfsmuskel zugleich sein.";
-  if (name.length > 40) return "Der Name darf höchstens 40 Zeichen lang sein.";
+  if (name === "") return T("Bitte gib einen Namen ein.");
+  const gleich = alleUebungen().some(function (a) { return suchNamen(a).indexOf(name.toLowerCase()) >= 0; });
+  if (gleich) return T("Diese Übung gibt es schon.");
+  if (x.haupt.length === 0) return T("Bitte wähle mindestens einen Hauptmuskel.");
+  if (x.haupt.some(function (m) { return x.hilfs.includes(m); })) return T("Ein Muskel kann nicht Haupt- und Hilfsmuskel zugleich sein.");
+  if (name.length > 40) return T("Der Name darf höchstens 40 Zeichen lang sein.");
   return null;
 }
 
@@ -1765,9 +1998,9 @@ function uebungWirdVerwendet(id) {
 // Löscht eine eigene Übung (nach Rückfrage); gibt einen Fehlertext oder null zurück
 function loescheEigeneUebung(id) {
   const x = daten.eigeneUebungen.find(function (a) { return a.id === id; });
-  if (!x) return "Diese Übung gibt es nicht.";
-  if (uebungWirdVerwendet(id)) return "Diese Übung wird in Trainings oder Splits verwendet und kann nicht gelöscht werden.";
-  if (!confirm("Eigene Übung „" + x.name + "“ löschen?")) return null;
+  if (!x) return T("Diese Übung gibt es nicht.");
+  if (uebungWirdVerwendet(id)) return T("Diese Übung wird in Trainings oder Splits verwendet und kann nicht gelöscht werden.");
+  if (!confirm(T("Eigene Übung „{name}“ löschen?", { name: x.name }))) return null;
   daten.eigeneUebungen = daten.eigeneUebungen.filter(function (a) { return a.id !== id; });
   speichereDaten();
   return null;
@@ -1776,7 +2009,7 @@ function loescheEigeneUebung(id) {
 // Baut eine Reihe Muskel-Chips zum Antippen (mehrere wählbar)
 function muskelAuswahlHtml(id) {
   return '<div class="muskel-chips" id="' + id + '">' + MUSKELN.map(function (m) {
-    return '<button type="button" class="muskel-chip" data-muskel="' + escapeHtml(m) + '">' + escapeHtml(m) + '</button>';
+    return '<button type="button" class="muskel-chip" data-muskel="' + escapeHtml(m) + '">' + escapeHtml(T(m)) + '</button>';
   }).join("") + '</div>';
 }
 
@@ -1784,16 +2017,16 @@ function muskelAuswahlHtml(id) {
 function zeigeEigenesFormular() {
   const name = document.getElementById("auswahl-suche").value;
   document.getElementById("auswahl-formular").innerHTML =
-    '<div class="nav-leiste"><button class="btn" data-aktion="eigene-abbrechen">Abbrechen</button>' +
-    '<button class="btn btn-akzent" data-aktion="eigene-speichern">Speichern</button></div>' +
-    '<h2>Eigene Übung</h2><div id="eigen-meldung"></div>' +
-    '<label class="feld-label" for="eigen-name">Name</label>' +
+    '<div class="nav-leiste"><button class="btn" data-aktion="eigene-abbrechen">' + T("Abbrechen") + '</button>' +
+    '<button class="btn btn-akzent" data-aktion="eigene-speichern">' + T("Speichern") + '</button></div>' +
+    '<h2>' + T("Eigene Übung") + '</h2><div id="eigen-meldung"></div>' +
+    '<label class="feld-label" for="eigen-name">' + T("Name") + '</label>' +
     '<input id="eigen-name" class="feld" type="text" maxlength="60" value="' + escapeHtml(name) + '">' +
-    '<label class="feld-label" for="eigen-geraet">Gerät</label>' +
-    '<select id="eigen-geraet" class="feld">' + GERAETE.map(function (g) { return '<option>' + g + '</option>'; }).join("") + '</select>' +
-    '<p class="feld-label">Hauptmuskeln</p>' + muskelAuswahlHtml("eigen-haupt") +
-    '<p class="feld-label">Hilfsmuskeln</p>' + muskelAuswahlHtml("eigen-hilfs") +
-    '<label class="schalter"><input id="eigen-kg" type="checkbox"> Körpergewichtsübung (nur Zusatzgewicht eintragen)</label>';
+    '<label class="feld-label" for="eigen-geraet">' + T("Gerät") + '</label>' +
+    '<select id="eigen-geraet" class="feld">' + GERAETE.map(function (g) { return '<option value="' + g + '">' + T(g) + '</option>'; }).join("") + '</select>' +
+    '<p class="feld-label">' + T("Hauptmuskeln") + '</p>' + muskelAuswahlHtml("eigen-haupt") +
+    '<p class="feld-label">' + T("Hilfsmuskeln") + '</p>' + muskelAuswahlHtml("eigen-hilfs") +
+    '<label class="schalter"><input id="eigen-kg" type="checkbox"> ' + T("Körpergewichtsübung (nur Zusatzgewicht eintragen)") + '</label>';
   document.getElementById("auswahl").classList.add("formular-offen");
   document.getElementById("auswahl-formular").scrollTop = 0;
 }
@@ -1979,7 +2212,7 @@ function beendeTraining() {
   const training = { id: l.id, datum: l.datum, start: l.start, ende: Date.now(), uebungen: uebungen };
   if (l.splitId !== undefined) { training.splitId = l.splitId; training.tagId = l.tagId; }
   const fehler = uebungen.length === 0
-    ? "Bitte erledige mindestens einen Satz, bevor du das Training beendest."
+    ? T("Bitte erledige mindestens einen Satz, bevor du das Training beendest.")
     : pruefeTraining(training, undefined, true);
   if (fehler) {
     zeigeMeldung("meldung-training", fehler, "fehler");
@@ -2070,14 +2303,14 @@ function zeigeTimer() {
     leiste.dataset.zustand = zustand;
     leiste.className = zustand === "bereit" ? "" : zustand;
     if (zustand === "bereit") {
-      leiste.innerHTML = '<button class="timer-start" data-aktion="timer-start"><span class="timer-symbol">' + icon("timer") + '</span>Pause starten <span id="timer-zeit"></span></button>';
+      leiste.innerHTML = '<button class="timer-start" data-aktion="timer-start"><span class="timer-symbol">' + icon("timer") + '</span>' + T("Pause starten") + ' <span id="timer-zeit"></span></button>';
     } else if (zustand === "laeuft") {
       leiste.innerHTML = '<span id="timer-zeit"></span>' +
         '<button data-aktion="timer-minus">−15 s</button><button data-aktion="timer-plus">+15 s</button>' +
-        '<button data-aktion="timer-stopp">Stopp</button>';
+        '<button data-aktion="timer-stopp">' + T("Stopp") + '</button>';
     } else {
-      leiste.innerHTML = '<span class="timer-text">Pause vorbei</span>' +
-        '<button data-aktion="timer-start">Neue Pause</button><button data-aktion="timer-stopp">OK</button>';
+      leiste.innerHTML = '<span class="timer-text">' + T("Pause vorbei") + '</span>' +
+        '<button data-aktion="timer-start">' + T("Neue Pause") + '</button><button data-aktion="timer-stopp">' + T("OK") + '</button>';
     }
   }
   const zeit = document.getElementById("timer-zeit");
@@ -2088,14 +2321,14 @@ function zeigeTimer() {
 // 10. LIVE-TRAINING: Anzeige
 // =====================================================================
 
-// Wandelt eine Zahl in Text mit deutschem Komma um (62.5 wird "62,5")
+// Wandelt ein Gewicht in Text um (62.5 wird "62,5", auf Englisch "62.5")
 function kgText(kg) {
-  return String(kg).replace(".", ",");
+  return dezimal(kg);
 }
 
 // Gewicht als Text ("62,5 kg", Körpergewicht: "+10 kg" oder ohne Zusatz "Körpergewicht"); mit festem Leerzeichen vor "kg"
 function gewichtText(x, kg) {
-  if (x && x.koerpergewicht) return kg === 0 ? "Körpergewicht" : "+" + kgText(kg) + "\u00a0kg";
+  if (x && x.koerpergewicht) return kg === 0 ? T("Körpergewicht") : "+" + kgText(kg) + "\u00a0kg";
   return kgText(kg) + "\u00a0kg";
 }
 
@@ -2107,16 +2340,16 @@ function satzChipText(x, s) {
 // Baut den Text "Letztes Mal: 8 × 60 kg · 8 × 60 kg" für die Sätze vom letzten Mal
 function letztesMalText(uebungId) {
   const saetze = letzteSaetze(uebungId, daten.laufend.id);
-  if (saetze.length === 0) return "Noch nie gemacht";
+  if (saetze.length === 0) return T("Noch nie gemacht");
   const x = findeUebung(uebungId);
-  return "Letztes Mal: " + saetze.map(function (s) { return satzChipText(x, s); }).join(" · ");
+  return T("Letztes Mal: {saetze}", { saetze: saetze.map(function (s) { return satzChipText(x, s); }).join(" · ") });
 }
 
 // Name des Trainingstags im laufenden Training oder "Freies Training"
 function laufenderTagName() {
   const split = daten.splits.find(function (sp) { return sp.id === daten.laufend.splitId; });
   const tag = split ? split.tage.find(function (t) { return t.id === daten.laufend.tagId; }) : null;
-  return tag ? tag.name : "Freies Training";
+  return tag ? splitName(tag.name) : T("Freies Training");
 }
 
 // Zählt die abgehakten und alle Sätze des laufenden Trainings
@@ -2130,13 +2363,13 @@ function satzStand() {
 // Kopf des Trainings wie eine iOS-Navigationsleiste: in der Übersicht links "Abbrechen", in einer Übung links "‹ Übersicht"; rechts immer "Beenden"
 // Darunter (nur in der Übersicht) der große Titel mit Tagesname, Dauer und Satz-Stand
 function trainingKopfHtml(inUebung) {
-  const links = inUebung ? '<button class="zurueck" data-aktion="uebersicht">' + icon("zurueck") + 'Übersicht</button>'
-    : '<button class="btn btn-text t-gefahr" data-aktion="abbrechen">Abbrechen</button>';
+  const links = inUebung ? '<button class="zurueck" data-aktion="uebersicht">' + icon("zurueck") + T("Übersicht") + '</button>'
+    : '<button class="btn btn-text t-gefahr" data-aktion="abbrechen">' + T("Abbrechen") + '</button>';
   const stand = satzStand();
   const titel = inUebung ? '<span class="t-label t-label-klein">' + escapeHtml(laufenderTagName()) + '</span>'
     : '<span class="t-label">' + escapeHtml(laufenderTagName()) + '</span>';
-  return '<div class="t-kopf"><div class="nav-leiste">' + links + '<button class="btn btn-text btn-text-stark" data-aktion="beenden">Beenden</button></div>' +
-    '<div class="t-titel' + (inUebung ? ' klein' : '') + '">' + titel + '<span class="t-zeit"><span id="training-dauer"></span><span>' + stand.fertig + ' von ' + stand.alle + (stand.alle === 1 ? ' Satz' : ' Sätzen') + '</span></span></div></div>' +
+  return '<div class="t-kopf"><div class="nav-leiste">' + links + '<button class="btn btn-text btn-text-stark" data-aktion="beenden">' + T("Beenden") + '</button></div>' +
+    '<div class="t-titel' + (inUebung ? ' klein' : '') + '">' + titel + '<span class="t-zeit"><span id="training-dauer"></span><span>' + T(stand.alle === 1 ? "{n} von {alle} Satz" : "{n} von {alle} Sätzen", { n: stand.fertig, alle: stand.alle }) + '</span></span></div></div>' +
     '<div id="meldung-training"></div>';
 }
 
@@ -2144,16 +2377,15 @@ function trainingKopfHtml(inUebung) {
 function uebersichtHtml() {
   let html = '<div class="kacheln">';
   daten.laufend.uebungen.forEach(function (ue, i) {
-    const x = findeUebung(ue.uebungId);
     const fertige = ue.saetze.filter(function (s) { return s.fertig; }).length;
     const kreise = ue.saetze.map(function (s) { return '<span class="punkt' + (s.fertig ? ' fertig' : '') + '"></span>'; }).join("");
     const prozent = ue.saetze.length > 0 ? Math.round(fertige / ue.saetze.length * 100) : 0;
     html += '<button class="kachel' + (fertige === ue.saetze.length && fertige > 0 ? ' fertig' : '') + '" data-aktion="oeffnen" data-ueb="' + i + '">' +
-      '<span class="kachel-name">' + escapeHtml(x ? x.name : ue.uebungId) + '</span>' +
+      '<span class="kachel-name">' + escapeHtml(uebungsName(ue.uebungId)) + '</span>' +
       '<span class="kachel-fuss"><span class="kachel-kreise" aria-hidden="true">' + kreise + '</span> ' + fertige + '/' + ue.saetze.length + '</span>' +
       '<span class="balken"><span class="balken-fuell" style="width:' + prozent + '%"></span></span></button>';
   });
-  html += '<button class="kachel kachel-plus" data-aktion="uebung-neu">' + icon("plus") + 'Übung</button></div>';
+  html += '<button class="kachel kachel-plus" data-aktion="uebung-neu">' + icon("plus") + T("Übung") + '</button></div>';
   return html;
 }
 
@@ -2162,9 +2394,9 @@ function stepperHtml(ueb, satz, feld, label, wert, delta, x) {
   const text = feld === "kg" ? kgText(wert) : String(wert);
   const rot = wertGueltig(feld, wert, x) ? "" : ' class="ungueltig"';
   return '<div class="wert"><span class="wert-label">' + label + '</span><div class="stepper">' +
-    '<button data-aktion="aendern" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '" data-delta="-' + delta + '" aria-label="weniger">−</button>' +
+    '<button data-aktion="aendern" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '" data-delta="-' + delta + '" aria-label="' + T("weniger") + '">−</button>' +
     '<input type="text"' + rot + ' inputmode="' + (feld === "kg" ? "decimal" : "numeric") + '" value="' + text + '" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '">' +
-    '<button data-aktion="aendern" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '" data-delta="' + delta + '" aria-label="mehr">+</button>' +
+    '<button data-aktion="aendern" data-ueb="' + ueb + '" data-satz="' + satz + '" data-feld="' + feld + '" data-delta="' + delta + '" aria-label="' + T("mehr") + '">+</button>' +
     '</div></div>';
 }
 
@@ -2174,35 +2406,34 @@ function detailHtml(i) {
   const x = findeUebung(ue.uebungId);
   const kgLabel = x && x.koerpergewicht ? "+ kg" : "kg";
   const aktiv = ue.saetze.findIndex(function (s) { return !s.fertig; });   // erster offener Satz
-  let html = '<h2 class="uebung-titel">' + escapeHtml(x ? x.name : ue.uebungId) + '</h2>' +
+  let html = '<h2 class="uebung-titel">' + escapeHtml(uebungsName(ue.uebungId)) + '</h2>' +
     '<p id="training-letzte" class="gedimmt">' + escapeHtml(letztesMalText(ue.uebungId)) + '</p>';
   ue.saetze.forEach(function (s, n) {
     html += '<div class="satz' + (s.fertig ? ' fertig' : '') + (n === aktiv ? ' aktiv' : '') + '">' +
-      '<div class="satz-kopf"><strong>Satz ' + (n + 1) + '</strong>' +
+      '<div class="satz-kopf"><strong>' + T("Satz {n}", { n: n + 1 }) + '</strong>' +
       // der aktive Satz wird nur über "Satz fertig" abgehakt; die anderen haben den runden Knopf (abhaken oder rückgängig)
-      (n === aktiv ? '' : '<button class="satz-haken" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '" aria-label="' + (s.fertig ? 'Satz wieder öffnen' : 'Satz erledigt') + '">' + (s.fertig ? icon("haken") : '') + '</button>') + '</div>' +
-      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div>';
-    if (n === aktiv) html += '<button class="btn btn-akzent satz-gross" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '">' + icon("haken") + 'Satz fertig</button>';
+      (n === aktiv ? '' : '<button class="satz-haken" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '" aria-label="' + (s.fertig ? T("Satz wieder öffnen") : T("Satz erledigt")) + '">' + (s.fertig ? icon("haken") : '') + '</button>') + '</div>' +
+      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", T("Wdh"), s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div>';
+    if (n === aktiv) html += '<button class="btn btn-akzent satz-gross" data-aktion="fertig" data-ueb="' + i + '" data-satz="' + n + '">' + icon("haken") + T("Satz fertig") + '</button>';
     html += '</div>';
   });
   // weitere Aktionen als Liste wie in iOS (Symbol, Text), die gefährlichen in Rot
   html += '<div class="karte liste aktionen">' +
-    zeileHtml(' data-aktion="satz-plus" data-ueb="' + i + '"', "plus", "Satz hinzufügen", "", "blau", true) +
-    zeileHtml(' data-aktion="satz-minus" data-ueb="' + i + '"', "minus", "Letzten Satz entfernen", "", "blau", true) +
-    zeileHtml(' data-aktion="tauschen"', "wechsel", "Übung tauschen", "", "blau", true) +
-    zeileHtml(' data-aktion="uebung-entfernen" data-ueb="' + i + '"', "loeschen", "Übung entfernen", "", "t-gefahr", true) +
-    zeileHtml(' data-aktion="abbrechen"', "zu", "Training abbrechen", "", "t-gefahr", true) + '</div>';
+    zeileHtml(' data-aktion="satz-plus" data-ueb="' + i + '"', "plus", T("Satz hinzufügen"), "", "blau", true) +
+    zeileHtml(' data-aktion="satz-minus" data-ueb="' + i + '"', "minus", T("Letzten Satz entfernen"), "", "blau", true) +
+    zeileHtml(' data-aktion="tauschen"', "wechsel", T("Übung tauschen"), "", "blau", true) +
+    zeileHtml(' data-aktion="uebung-entfernen" data-ueb="' + i + '"', "loeschen", T("Übung entfernen"), "", "t-gefahr", true) +
+    zeileHtml(' data-aktion="abbrechen"', "zu", T("Training abbrechen"), "", "t-gefahr", true) + '</div>';
   return html;
 }
 
 // Baut die Karte "Neue Rekorde" (ohne Rekorde: ein ermutigender Satz)
 function rekordeHtml(rekorde) {
-  const label = { gewicht: "Gewicht ", "1rm": "1RM ", wdh: "" };
-  let html = '<div id="training-rekorde" class="karte">' + karteKopfHtml("pokal-voll", "Neue Rekorde");
-  if (rekorde.length === 0) html += '<p class="gedimmt">Keine neuen Rekorde – weiter so!</p>';
+  const wert = function (r) { return r.art === "gewicht" ? T("Gewicht {kg}", { kg: r.neu }) : r.art === "1rm" ? T("1RM {kg}", { kg: r.neu }) : r.neu; };
+  let html = '<div id="training-rekorde" class="karte">' + karteKopfHtml("pokal-voll", T("Neue Rekorde"));
+  if (rekorde.length === 0) html += '<p class="gedimmt">' + T("Keine neuen Rekorde – weiter so!") + '</p>';
   rekorde.forEach(function (r) {
-    const x = findeUebung(r.uebungId);
-    html += '<p class="rekord-zeile">' + escapeHtml((x ? x.name : r.uebungId) + ": " + label[r.art] + r.neu + " (vorher " + r.vorher + ")") + '</p>';
+    html += '<p class="rekord-zeile">' + escapeHtml(T("{name}: {neu} (vorher {vorher})", { name: uebungsName(r.uebungId), neu: wert(r), vorher: r.vorher })) + '</p>';
   });
   return html + '</div>';
 }
@@ -2211,21 +2442,21 @@ function rekordeHtml(rekorde) {
 function zusammenfassungMuskelnHtml() {
   const t = daten.trainings.find(function (x) { return x.id === zusammenfassung.trainingId; });
   const chips = t ? muskelChipsHtml(t) : "";
-  return chips === "" ? "" : '<div id="training-zusammenfassung-muskeln" class="karte">' + karteKopfHtml("muskeln-voll", "Trainierte Muskeln") + chips + '</div>';
+  return chips === "" ? "" : '<div id="training-zusammenfassung-muskeln" class="karte">' + karteKopfHtml("muskeln-voll", T("Trainierte Muskeln")) + chips + '</div>';
 }
 
 // Zusammenfassung nach dem Beenden: großer Titel, vier Kennzahl-Karten, Muskeln, Rekorde und "Fertig"
 function zusammenfassungHtml() {
   const z = zusammenfassung;
-  return '<div id="training-zusammenfassung" class="zusammenfassung"><h2 class="zusammenfassung-titel">Training beendet</h2>' +
+  return '<div id="training-zusammenfassung" class="zusammenfassung"><h2 class="zusammenfassung-titel">' + T("Training beendet") + '</h2>' +
     '<div class="kennzahlen">' +
-    kennzahlHtml("z-dauer", dauerText(z.dauer), "", "Dauer") +
-    kennzahlHtml("z-volumen", Math.round(z.volumen).toLocaleString("de-DE"), "kg", "Volumen") +
-    kennzahlHtml("z-uebungen", z.uebungen, "", z.uebungen === 1 ? "Übung" : "Übungen") +
-    kennzahlHtml("z-saetze", z.saetze, "", z.saetze === 1 ? "Satz" : "Sätze") + '</div></div>' +
+    kennzahlHtml("z-dauer", dauerText(z.dauer), "", T("Dauer")) +
+    kennzahlHtml("z-volumen", zahlText(z.volumen), "kg", T("Volumen")) +
+    kennzahlHtml("z-uebungen", z.uebungen, "", z.uebungen === 1 ? T("Übung") : T("Übungen")) +
+    kennzahlHtml("z-saetze", z.saetze, "", z.saetze === 1 ? T("Satz") : T("Sätze")) + '</div></div>' +
     zusammenfassungMuskelnHtml() +
     rekordeHtml(z.rekorde) +
-    '<button class="btn btn-akzent" data-aktion="zusammenfassung-ok">Fertig</button>';
+    '<button class="btn btn-akzent" data-aktion="zusammenfassung-ok">' + T("Fertig") + '</button>';
 }
 
 // Aktualisiert die Dauer in der Kopfzeile und in der Live-Leiste (aus der Startzeit berechnet, nicht gezählt)
@@ -2234,7 +2465,7 @@ function aktualisiereDauer() {
   const text = dauerText(Date.now() - daten.laufend.start);
   const feld = document.getElementById("training-dauer");
   if (feld) feld.textContent = text;
-  document.getElementById("live-dauer").textContent = "Läuft · " + text;
+  document.getElementById("live-dauer").textContent = T("Läuft · {dauer}", { dauer: text });
 }
 
 // Zeigt die Live-Leiste über der Leiste, solange ein Training läuft und man nicht im Training selbst ist
@@ -2282,8 +2513,8 @@ function klickBeenden() {
     ue.saetze.forEach(function (s) { if (s.fertig) fertig++; else offen++; });
   });
   if (fertig > 0 && offen > 0) {
-    const text = offen === 1 ? "1 Satz ist nicht abgehakt und wird nicht gespeichert." : offen + " Sätze sind nicht abgehakt und werden nicht gespeichert.";
-    if (!confirm(text + " Trotzdem beenden?")) return;
+    const text = mehrzahl(offen, "1 Satz ist nicht abgehakt und wird nicht gespeichert. Trotzdem beenden?", "{n} Sätze sind nicht abgehakt und werden nicht gespeichert. Trotzdem beenden?");
+    if (!confirm(text)) return;
   }
   beendeTraining();
 }
@@ -2304,9 +2535,9 @@ document.getElementById("tab-training").addEventListener("click", function (e) {
   else if (aktion === "satz-minus") satzEntfernen(ueb);
   else if (aktion === "uebung-neu") oeffneUebungsauswahl(uebungHinzufuegen);
   else if (aktion === "tauschen") oeffneUebungsauswahl(function (id) { uebungTauschen(aktive, id); });
-  else if (aktion === "uebung-entfernen") { if (confirm("Diese Übung aus dem Training entfernen?")) uebungEntfernen(ueb); }
+  else if (aktion === "uebung-entfernen") { if (confirm(T("Diese Übung aus dem Training entfernen?"))) uebungEntfernen(ueb); }
   else if (aktion === "beenden") klickBeenden();
-  else if (aktion === "abbrechen") { if (confirm("Training abbrechen? Alle Eingaben gehen verloren.")) brecheTrainingAb(); }
+  else if (aktion === "abbrechen") { if (confirm(T("Training abbrechen? Alle Eingaben gehen verloren."))) brecheTrainingAb(); }
   else if (aktion === "zusammenfassung-ok") { zusammenfassung = null; zeigeTab("start"); }
   else if (aktion === "timer-start") starteTimer();
   else if (aktion === "timer-minus") aendereTimer(-15);
@@ -2340,8 +2571,9 @@ function appIstRuhig() {
   return !daten.laufend && auswahlCallback === null && ["start", "log", "fortschritt", "muskeln", "splits"].indexOf(aktiverTab()) >= 0;
 }
 
-// Baut den Text "Mi., 16.12.2026" aus "2026-12-16"
+// Baut den Text "Mi., 16.12.2026" (auf Englisch "Wed, 16 Dec 2026") aus "2026-12-16"
 function logDatumText(datum) {
+  if (sprache() === "en") return datumAlsDate(datum).toLocaleDateString("en-US", { weekday: "short" }) + ",\u00a0" + datumKurz(datum);
   return new Date(datum + "T00:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }).replace(", ", ",\u00a0");
 }
 
@@ -2355,12 +2587,12 @@ function logKarteHtml(t) {
     escapeHtml(teile[1]) + '<span class="gedimmt">' + dauer + '</span></p></div>';
   t.uebungen.forEach(function (ue) {
     const x = findeUebung(ue.uebungId);
-    html += '<div class="log-uebung"><span class="log-name">' + escapeHtml(x ? x.name : ue.uebungId) + '</span>' +
+    html += '<div class="log-uebung"><span class="log-name">' + escapeHtml(uebungsName(ue.uebungId)) + '</span>' +
       ue.saetze.map(function (s) { return '<span class="log-chip">' + escapeHtml(satzChipText(x, s)) + '</span>'; }).join("") + '</div>';
   });
-  html += muskelChipsHtml(t) + '<div class="log-fuss"><p class="log-volumen">Volumen ' + Math.round(berechneVolumen(t)).toLocaleString("de-DE") + '\u00a0kg</p>' +
-    '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + escapeHtml(t.id) + '">Bearbeiten</button>' +
-    '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + escapeHtml(t.id) + '">Löschen</button></div></div>';
+  html += muskelChipsHtml(t) + '<div class="log-fuss"><p class="log-volumen">' + T("Volumen {kg}", { kg: zahlText(berechneVolumen(t)) + "\u00a0kg" }) + '</p>' +
+    '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + escapeHtml(t.id) + '">' + T("Bearbeiten") + '</button>' +
+    '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + escapeHtml(t.id) + '">' + T("Löschen") + '</button></div></div>';
   return html;
 }
 
@@ -2390,21 +2622,21 @@ function kalenderHtml() {
   const heute = datumText(new Date());
   const trainingsTage = {};
   daten.trainings.forEach(function (t) { trainingsTage[t.datum] = (trainingsTage[t.datum] || 0) + 1; });
-  const titel = erster.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  const titel = erster.toLocaleDateString(gebiet(), { month: "long", year: "numeric" });
   const anzahl = daten.trainings.filter(function (t) { return t.datum.slice(0, 7) === monat; }).length;
-  let zellen = ["M", "D", "M", "D", "F", "S", "S"].map(function (w) { return '<span class="kal-wochentag">' + w + '</span>'; }).join("");
+  let zellen = (sprache() === "en" ? "MTWTFSS" : "MDMDFSS").split("").map(function (w) { return '<span class="kal-wochentag">' + w + '</span>'; }).join("");
   for (let i = 0; i < versatz; i++) zellen += '<span></span>';
   for (let tag = 1; tag <= tageImMonat; tag++) {
     const datum = monat + "-" + String(tag).padStart(2, "0");
     const klassen = "kal-tag" + (trainingsTage[datum] ? " trainiert" : "") + (datum === heute ? " heute" : "");
     zellen += trainingsTage[datum]
-      ? '<button class="' + klassen + '" data-aktion="kal-tag" data-datum="' + datum + '" aria-label="' + datumAlsDate(datum).toLocaleDateString("de-DE") + ', Training">' + tag + '</button>'
+      ? '<button class="' + klassen + '" data-aktion="kal-tag" data-datum="' + datum + '" aria-label="' + T("{datum}, Training", { datum: datumKurz(datum) }) + '">' + tag + '</button>'
       : '<span class="' + klassen + '">' + tag + '</span>';
   }
   return '<div class="karte kalender" id="log-kalender" data-monat="' + monat + '"><div class="kal-kopf">' +
-    '<h3 class="kal-titel">' + titel + '<span class="karte-meta">' + (anzahl === 1 ? "1 Training" : anzahl + " Trainings") + '</span></h3>' +
-    '<button class="kal-pfeil" data-aktion="kal-zurueck" aria-label="Vorheriger Monat"' + (monat <= g.von ? " disabled" : "") + '>' + icon("zurueck") + '</button>' +
-    '<button class="kal-pfeil kal-vor" data-aktion="kal-vor" aria-label="Nächster Monat"' + (monat >= g.bis ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>' +
+    '<h3 class="kal-titel">' + titel + '<span class="karte-meta">' + mehrzahl(anzahl, "{n} Training", "{n} Trainings") + '</span></h3>' +
+    '<button class="kal-pfeil" data-aktion="kal-zurueck" aria-label="' + T("Vorheriger Monat") + '"' + (monat <= g.von ? " disabled" : "") + '>' + icon("zurueck") + '</button>' +
+    '<button class="kal-pfeil kal-vor" data-aktion="kal-vor" aria-label="' + T("Nächster Monat") + '"' + (monat >= g.bis ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>' +
     '<div class="kal-raster">' + zellen + '</div></div>';
 }
 
@@ -2418,11 +2650,11 @@ function wechsleKalenderMonat(n) {
 }
 
 function zeigeLog() {
-  let html = titelZeileHtml("Log", kapselKnopfHtml("nachtragen", "plus", "Training nachtragen")) +
+  let html = titelZeileHtml(T("Log"), kapselKnopfHtml("nachtragen", "plus", T("Training nachtragen"))) +
     '<div id="meldung-log"></div>';
   if (daten.trainings.length > 0) html += kalenderHtml();
   if (daten.trainings.length === 0) {
-    html += leerHtml("log", "Noch keine Trainings gespeichert.", '<button class="btn btn-akzent" data-aktion="nachtragen">Training nachtragen</button>');
+    html += leerHtml("log", T("Noch keine Trainings gespeichert."), '<button class="btn btn-akzent" data-aktion="nachtragen">' + T("Training nachtragen") + '</button>');
   } else {
     const sortiert = daten.trainings.slice().sort(function (a, b) {
       if (a.datum !== b.datum) return a.datum < b.datum ? 1 : -1;
@@ -2444,14 +2676,14 @@ function loescheTraining(id) {
 function editorUebungHtml(ue, i) {
   const x = findeUebung(ue.uebungId);
   const kgLabel = x && x.koerpergewicht ? "+ kg" : "kg";
-  let html = '<div class="editor-uebung"><div class="editor-uebung-kopf"><strong>' + escapeHtml(x ? x.name : ue.uebungId) + '</strong>' +
-    '<button class="btn-klein" data-aktion="uebung-entfernen" data-ueb="' + i + '">Entfernen</button></div>';
+  let html = '<div class="editor-uebung"><div class="editor-uebung-kopf"><strong>' + escapeHtml(uebungsName(ue.uebungId)) + '</strong>' +
+    '<button class="btn-klein" data-aktion="uebung-entfernen" data-ueb="' + i + '">' + T("Entfernen") + '</button></div>';
   ue.saetze.forEach(function (s, n) {
-    html += '<div class="editor-satz"><div class="satz-kopf"><strong>Satz ' + (n + 1) + '</strong>' +
-      '<button class="satz-haken" data-aktion="satz-entfernen" data-ueb="' + i + '" data-satz="' + n + '" aria-label="Satz entfernen">' + icon("zu") + '</button></div>' +
-      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", "Wdh", s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div></div>';
+    html += '<div class="editor-satz"><div class="satz-kopf"><strong>' + T("Satz {n}", { n: n + 1 }) + '</strong>' +
+      '<button class="satz-haken" data-aktion="satz-entfernen" data-ueb="' + i + '" data-satz="' + n + '" aria-label="' + T("Satz entfernen") + '">' + icon("zu") + '</button></div>' +
+      '<div class="satz-werte">' + stepperHtml(i, n, "wdh", T("Wdh"), s.wdh, 1) + stepperHtml(i, n, "kg", kgLabel, s.kg, 2.5, x) + '</div></div>';
   });
-  return html + '<button class="btn-klein" data-aktion="satz-plus" data-ueb="' + i + '">' + icon("plus") + 'Satz hinzufügen</button></div>';
+  return html + '<button class="btn-klein" data-aktion="satz-plus" data-ueb="' + i + '">' + icon("plus") + T("Satz hinzufügen") + '</button></div>';
 }
 
 // Zeichnet die Übungsliste des Editors (das Datumsfeld bleibt unberührt)
@@ -2471,7 +2703,7 @@ function oeffneEditor(trainingId) {
   }
   editorZurueck = aktiverTab();
   editorTraining = kopie;
-  document.getElementById("editor-titel").textContent = trainingId === null ? "Training nachtragen" : "Training bearbeiten";
+  document.getElementById("editor-titel").textContent = trainingId === null ? T("Training nachtragen") : T("Training bearbeiten");
   document.getElementById("editor-datum").value = kopie.datum;
   document.getElementById("meldung-editor").innerHTML = "";
   zeigeTab("editor");
@@ -2488,7 +2720,7 @@ function editorUebungHinzufuegen(id) {
 // Speichert den Editor ins Log; gibt null zurück oder den Fehlertext
 function speichereEditor() {
   const t = editorTraining;
-  if (t.datum > datumText(new Date())) return "Das Datum darf nicht in der Zukunft liegen.";
+  if (t.datum > datumText(new Date())) return T("Das Datum darf nicht in der Zukunft liegen.");
   const fehler = pruefeTraining(t, undefined, true);
   if (fehler) return fehler;
   const fertig = JSON.parse(JSON.stringify(t));
@@ -2509,13 +2741,13 @@ function speichereEditor() {
 function klickSpeichern() {
   editorTraining.datum = document.getElementById("editor-datum").value;
   if (document.querySelector("#editor-liste .ungueltig")) {
-    zeigeMeldung("meldung-editor", "Bitte die rot markierten Felder korrigieren.", "fehler");
+    zeigeMeldung("meldung-editor", T("Bitte die rot markierten Felder korrigieren."), "fehler");
     return;
   }
   const fehler = speichereEditor();
   if (fehler) { zeigeMeldung("meldung-editor", fehler, "fehler"); return; }
   zeigeTab("log");
-  zeigeMeldung("meldung-log", "Training gespeichert.", "erfolg");
+  zeigeMeldung("meldung-log", T("Training gespeichert."), "erfolg");
 }
 
 // Alle Klicks im Editor (per data-aktion, einmal am Bereich angemeldet)
@@ -2528,13 +2760,13 @@ document.getElementById("tab-editor").addEventListener("click", function (e) {
   const saetze = editorTraining.uebungen[ueb] ? editorTraining.uebungen[ueb].saetze : null;
   if (aktion === "editor-speichern") klickSpeichern();
   else if (aktion === "editor-abbrechen") {
-    if (!confirm("Eingaben verwerfen?")) return;
+    if (!confirm(T("Eingaben verwerfen?"))) return;
     editorTraining = null;
     zeigeTab(editorZurueck);
   }
   else if (aktion === "uebung-neu") oeffneUebungsauswahl(editorUebungHinzufuegen);
   else if (aktion === "uebung-entfernen") {
-    if (!confirm("Diese Übung entfernen?")) return;
+    if (!confirm(T("Diese Übung entfernen?"))) return;
     editorTraining.uebungen.splice(ueb, 1);
     zeigeEditor();
   }
@@ -2571,7 +2803,7 @@ document.getElementById("tab-log").addEventListener("click", function (e) {
   const aktion = knopf.dataset.aktion;
   if (aktion === "nachtragen") oeffneEditor(null);
   else if (aktion === "bearbeiten") oeffneEditor(knopf.dataset.id);
-  else if (aktion === "loeschen" && confirm("Dieses Training wirklich löschen?")) loescheTraining(knopf.dataset.id);
+  else if (aktion === "loeschen" && confirm(T("Dieses Training wirklich löschen?"))) loescheTraining(knopf.dataset.id);
   else if (aktion === "kal-zurueck") wechsleKalenderMonat(-1);
   else if (aktion === "kal-vor") wechsleKalenderMonat(1);
   else if (aktion === "kal-tag") {
@@ -2590,7 +2822,7 @@ let fortschrittArt = "gewicht";   // Art des Diagramms im Detail: "gewicht", "1r
 // Gibt den Namen einer Übung zurück (unbekannte ID wird selbst gezeigt)
 function uebungsName(uebungId) {
   const x = findeUebung(uebungId);
-  return x ? x.name : uebungId;
+  return x ? nameVon(x) : uebungId;
 }
 
 // Kurztext der besten Leistung für die Übersicht: das höchste Gewicht, bei Körpergewicht ohne Zusatz die meisten Wiederholungen ("12 Wdh")
@@ -2598,25 +2830,25 @@ function besteLeistungText(uebungId) {
   const b = bestleistungen(uebungId);
   const x = findeUebung(uebungId);
   if (x && x.koerpergewicht && b.gewicht.kg === 0) {
-    return Math.max.apply(null, b.wdhJeGewicht.map(function (g) { return g.wdh; })) + " Wdh";
+    return T("{n} Wdh", { n: Math.max.apply(null, b.wdhJeGewicht.map(function (g) { return g.wdh; })) });
   }
   return gewichtText(x, b.gewicht.kg);
 }
 
 // Zeichnet die Übersicht: Suche und eine Karte je trainierter Übung
 function zeigeFortschrittUebersicht() {
-  let html = titelZeileHtml("Fortschritt") + '<button class="btn-suche" data-aktion="suchen">' + icon("suche") + 'Übung suchen</button>';
+  let html = titelZeileHtml(T("Fortschritt")) + '<button class="btn-suche" data-aktion="suchen">' + icon("suche") + T("Übung suchen") + '</button>';
   const liste = trainierteUebungen();
   zerstoereChart("verlauf");
   if (liste.length > 0) html += statistikKarteHtml();
   if (liste.length === 0) {
-    html += leerHtml("fortschritt", "Noch keine Trainings. Trage dein erstes Training ein!", '<button class="btn btn-akzent" data-aktion="nachtragen">Training nachtragen</button>');
+    html += leerHtml("fortschritt", T("Noch keine Trainings. Trage dein erstes Training ein!"), '<button class="btn btn-akzent" data-aktion="nachtragen">' + T("Training nachtragen") + '</button>');
   } else {
     // eine Liste wie in der Music-Mediathek: Name, darunter grau wie oft und wann, rechts die Bestleistung
-    html += '<p class="abschnitt">Deine Übungen</p><div class="karte liste">' + liste.map(function (e) {
+    html += '<p class="abschnitt">' + T("Deine Übungen") + '</p><div class="karte liste">' + liste.map(function (e) {
       return '<button class="fortschritt-karte" data-aktion="detail" data-id="' + escapeHtml(e.uebungId) + '">' +
         '<span class="fortschritt-text"><span class="fortschritt-name">' + escapeHtml(uebungsName(e.uebungId)) + '</span>' +
-        '<span class="fortschritt-info">' + e.anzahl + '× trainiert · zuletzt ' + escapeHtml(logDatumText(e.zuletzt)) + '</span></span>' +
+        '<span class="fortschritt-info">' + escapeHtml(T("{n}× trainiert · zuletzt {datum}", { n: e.anzahl, datum: logDatumText(e.zuletzt) })) + '</span></span>' +
         '<span class="fortschritt-gewicht">' + escapeHtml(besteLeistungText(e.uebungId)) + '</span>' + icon("pfeil") + '</button>';
     }).join("") + '</div>';
   }
@@ -2633,19 +2865,19 @@ function hoechstesGewichtText(x, kg) {
 // Baut die Karte "Bestleistungen" (oder nichts, wenn es noch keine gibt)
 function bestleistungenHtml(uebungId) {
   const b = bestleistungen(uebungId);
-  if (b === null) return '<div class="karte"><p class="gedimmt">Noch keine Einträge für diese Übung.</p></div>';
+  if (b === null) return '<div class="karte"><p class="gedimmt">' + T("Noch keine Einträge für diese Übung.") + '</p></div>';
   const x = findeUebung(uebungId);
   // große Zahl wie "9.045 steps": die Bestleistung, getrennt in Zahl und Einheit (am letzten Leerzeichen)
   const best = besteLeistungText(uebungId).replace(/\s/g, " ");
   const trenn = best.lastIndexOf(" ");
   const gross = trenn > 0 ? '<span class="wert-gross">' + escapeHtml(best.slice(0, trenn)) + '</span> <span class="einheit">' + escapeHtml(best.slice(trenn + 1)) + '</span>'
     : '<span class="wert-gross">' + escapeHtml(best) + '</span>';
-  let html = '<div class="karte">' + karteKopfHtml("pokal-voll", "Bestleistungen") + '<p class="best-gross">' + gross + '</p>' +
-    '<p class="best-zeile"><span class="gedimmt">Höchstes Gewicht: </span>' + escapeHtml(hoechstesGewichtText(x, b.gewicht.kg) + " × " + b.gewicht.wdh + " · " + logDatumText(b.gewicht.datum)) + '</p>' +
-    '<p class="best-zeile"><span class="gedimmt">Bestes 1RM: </span>' + escapeHtml("≈ " + Math.round(b.einsRM.wert) + "\u00a0kg (" + gewichtText(x, b.einsRM.kg) + " × " + b.einsRM.wdh + ") · " + logDatumText(b.einsRM.datum)) + '</p>' +
-    '<p class="best-zeile gedimmt">Wiederholungen je Gewicht</p><div class="best-chips">';
+  let html = '<div class="karte">' + karteKopfHtml("pokal-voll", T("Bestleistungen")) + '<p class="best-gross">' + gross + '</p>' +
+    '<p class="best-zeile"><span class="gedimmt">' + T("Höchstes Gewicht: ") + '</span>' + escapeHtml(hoechstesGewichtText(x, b.gewicht.kg) + " × " + b.gewicht.wdh + " · " + logDatumText(b.gewicht.datum)) + '</p>' +
+    '<p class="best-zeile"><span class="gedimmt">' + T("Bestes 1RM: ") + '</span>' + escapeHtml("≈ " + Math.round(b.einsRM.wert) + "\u00a0kg (" + gewichtText(x, b.einsRM.kg) + " × " + b.einsRM.wdh + ") · " + logDatumText(b.einsRM.datum)) + '</p>' +
+    '<p class="best-zeile gedimmt">' + T("Wiederholungen je Gewicht") + '</p><div class="best-chips">';
   b.wdhJeGewicht.forEach(function (g) {
-    html += '<span class="log-chip">' + escapeHtml(gewichtText(x, g.kg) + ": " + g.wdh + " Wdh") + '</span>';
+    html += '<span class="log-chip">' + escapeHtml(gewichtText(x, g.kg) + ": " + T("{n} Wdh", { n: g.wdh })) + '</span>';
   });
   return html + '</div></div>';
 }
@@ -2655,10 +2887,10 @@ function verlaufHtml(uebungId) {
   const x = findeUebung(uebungId);
   const eintraege = verlaufFuerUebung(uebungId);
   if (eintraege.length === 0) return '';
-  let html = '<div class="karte">' + karteKopfHtml("kalender-voll", "Verlauf");
+  let html = '<div class="karte">' + karteKopfHtml("kalender-voll", T("Verlauf"));
   eintraege.forEach(function (e) {
     const rekord = neueRekorde(e.trainingId).some(function (r) { return r.uebungId === uebungId; });
-    html += '<div class="verlauf-eintrag' + (rekord ? ' rekord' : '') + '"><p class="verlauf-datum">' + escapeHtml(logDatumText(e.datum)) + (rekord ? ' <span class="rekord-marke">' + icon("pokal") + 'Rekord</span>' : '') + '</p>' +
+    html += '<div class="verlauf-eintrag' + (rekord ? ' rekord' : '') + '"><p class="verlauf-datum">' + escapeHtml(logDatumText(e.datum)) + (rekord ? ' <span class="rekord-marke">' + icon("pokal") + T("Rekord") + '</span>' : '') + '</p>' +
       e.saetze.map(function (s) { return '<span class="log-chip">' + escapeHtml(satzChipText(x, s)) + '</span>'; }).join("") + '</div>';
   });
   return html + '</div>';
@@ -2671,9 +2903,9 @@ function zeigeUebungsFortschritt(uebungId) {
   zerstoereChart("wochen");
   window.scrollTo(0, 0);
   const x = findeUebung(uebungId);
-  const muskeln = x ? x.haupt.concat(x.hilfs).join(", ") : "";
+  const muskeln = x ? muskelListe(x) : "";
   document.getElementById("tab-fortschritt").innerHTML =
-    '<button class="zurueck" data-aktion="alle">' + icon("zurueck") + 'Fortschritt</button>' +
+    '<button class="zurueck" data-aktion="alle">' + icon("zurueck") + T("Fortschritt") + '</button>' +
     '<h2 class="detail-titel">' + escapeHtml(uebungsName(uebungId)) + '</h2><p class="fortschritt-muskeln">' + escapeHtml(muskeln) + '</p>' +
     bestleistungenHtml(uebungId) + verlaufChartKarteHtml(uebungId) + verlaufHtml(uebungId);
   zeichneVerlaufChart(uebungId);
@@ -2710,19 +2942,20 @@ function muskelChipsHtml(training) {
   const namen = Object.keys(reiz).sort(function (a, b) { return reiz[b] - reiz[a]; });
   if (namen.length === 0) return "";
   return '<div class="muskel-chips">' + namen.map(function (m) {
-    return '<span class="muskel-tag">' + escapeHtml(m) + ' <b>' + reizText(reiz[m]) + '</b></span>';
+    return '<span class="muskel-tag">' + escapeHtml(T(m)) + ' <b>' + reizText(reiz[m]) + '</b></span>';
   }).join("") + '</div>';
 }
 
 // Text "9,5 eff. Sätze · 2× trainiert" für einen Eintrag aus muskelUebersicht
 function reizTageText(m) {
-  return reizText(m.reiz) + (reizText(m.reiz) === "1" ? " eff. Satz" : " eff. Sätze") + " · " + m.tage + "× trainiert";
+  const reiz = reizText(m.reiz);
+  return T(reiz === "1" ? "{n} eff. Satz" : "{n} eff. Sätze", { n: reiz }) + " · " + T("{n}× trainiert", { n: m.tage });
 }
 
 // Eine Zeile der Liste: Name, Text "9,5 eff. Sätze · 2× trainiert" und Balken
 function muskelZeileHtml(m) {
   return '<div class="muskel-zeile" data-muskel="' + escapeHtml(m.muskel) + '">' +
-    '<div class="muskel-kopf"><span class="muskel-name">' + escapeHtml(m.muskel) + '</span>' +
+    '<div class="muskel-kopf"><span class="muskel-name">' + escapeHtml(T(m.muskel)) + '</span>' +
     '<span class="muskel-wert">' + reizTageText(m) + '</span></div>' +
     '<div class="balken muskel-balken"><div class="balken-fuell muskel-fuell" style="width:' + Math.round(m.staerke * 100) + '%"></div></div></div>';
 }
@@ -2737,14 +2970,14 @@ function zeigeMuskeln() {
   const alle = muskelUebersicht(z.von, z.bis, z.splitId);
   const trainiert = alle.filter(function (m) { return m.reiz > 0; }).sort(function (a, b) { return b.reiz - a.reiz; });
   const nicht = alle.filter(function (m) { return m.reiz === 0; });
-  let html = titelZeileHtml("Muskeln") + '<div class="segment">' +
-    '<button data-zeitraum="woche" class="' + (woche ? "aktiv" : "") + '">Kalenderwoche</button>' +
-    '<button data-zeitraum="7tage" class="' + (muskelZeitraum === "7tage" ? "aktiv" : "") + '">Letzte 7 Tage</button>' +
-    (durchlauf ? '<button data-zeitraum="split" class="' + (muskelZeitraum === "split" ? "aktiv" : "") + '">Split-Durchlauf</button>' : "") + '</div>';
+  let html = titelZeileHtml(T("Muskeln")) + '<div class="segment">' +
+    '<button data-zeitraum="woche" class="' + (woche ? "aktiv" : "") + '">' + T("Kalenderwoche") + '</button>' +
+    '<button data-zeitraum="7tage" class="' + (muskelZeitraum === "7tage" ? "aktiv" : "") + '">' + T("Letzte 7 Tage") + '</button>' +
+    (durchlauf ? '<button data-zeitraum="split" class="' + (muskelZeitraum === "split" ? "aktiv" : "") + '">' + T("Split-Durchlauf") + '</button>' : "") + '</div>';
   if (woche) {
-    html += '<div class="woche-nav"><button data-aktion="woche-zurueck" aria-label="Vorherige Woche">' + icon("zurueck") + '</button>' +
+    html += '<div class="woche-nav"><button data-aktion="woche-zurueck" aria-label="' + T("Vorherige Woche") + '">' + icon("zurueck") + '</button>' +
       '<span id="muskeln-titel">' + escapeHtml(z.titel) + '</span>' +
-      '<button data-aktion="woche-vor" aria-label="Nächste Woche"' + (z.bis >= heute ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>';
+      '<button data-aktion="woche-vor" aria-label="' + T("Nächste Woche") + '"' + (z.bis >= heute ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>';
   } else {
     const zusatz = muskelZeitraum === "split" && z.von === z.bis ? datumKurz(z.von) : datumKurz(z.von) + "–" + datumKurz(z.bis);
     html += '<div class="woche-nav"><span id="muskeln-titel">' + (muskelZeitraum === "split"
@@ -2754,11 +2987,11 @@ function zeigeMuskeln() {
   const haeufigkeit = muskelHaeufigkeit(z.von, z.bis, z.splitId);
   html += muskelFigurKarteHtml(alle);
   if (nicht.length > 0) {
-    html += '<div id="muskeln-nicht" class="karte karte-warnung">' + karteKopfHtml(null, "Nicht trainiert") + '<div class="muskel-chips">' +
-      nicht.map(function (m) { return '<span class="muskel-tag">' + escapeHtml(m.muskel) + '</span>'; }).join("") + '</div></div>';
+    html += '<div id="muskeln-nicht" class="karte karte-warnung">' + karteKopfHtml(null, T("Nicht trainiert")) + '<div class="muskel-chips">' +
+      nicht.map(function (m) { return '<span class="muskel-tag">' + escapeHtml(T(m.muskel)) + '</span>'; }).join("") + '</div></div>';
   }
-  html += '<div id="muskeln-liste" class="karte">' + karteKopfHtml("muskeln-voll", "Effektive Sätze") +
-    (trainiert.length > 0 ? trainiert.map(muskelZeileHtml).join("") : leerHtml("muskeln", "Noch kein Muskel trainiert in diesem Zeitraum.")) + '</div>' +
+  html += '<div id="muskeln-liste" class="karte">' + karteKopfHtml("muskeln-voll", T("Effektive Sätze")) +
+    (trainiert.length > 0 ? trainiert.map(muskelZeileHtml).join("") : leerHtml("muskeln", T("Noch kein Muskel trainiert in diesem Zeitraum."))) + '</div>' +
     muskelChartKarteHtml(haeufigkeit.filter(function (m) { return m.tage > 0; }).length);
   document.getElementById("tab-muskeln").innerHTML = html;
   zeichneMuskelChart(haeufigkeit);
@@ -2885,7 +3118,7 @@ function uebernimmGeteiltenSplit(paket) {
   const zuordnung = {};
   paket.eigene.forEach(function (e) {
     const name = e.name.trim().slice(0, 40);
-    const vorhanden = alleUebungen().find(function (a) { return a.name.trim().toLowerCase() === name.toLowerCase(); });
+    const vorhanden = alleUebungen().find(function (a) { return suchNamen(a).indexOf(name.toLowerCase()) >= 0; });
     if (vorhanden) { zuordnung[e.id] = vorhanden.id; return; }
     const neu = {
       id: neueEigeneId(), name: name, geraet: GERAETE.indexOf(e.geraet) >= 0 ? e.geraet : GERAETE[0],
@@ -2915,33 +3148,33 @@ function teileSplit(id) {
   if (!sp) return;
   const link = splitLink(sp);
   if (navigator.share) {
-    navigator.share({ title: sp.name, text: "Split „" + sp.name + "“ für GymLog", url: link }).catch(function () {});
+    navigator.share({ title: splitName(sp.name), text: T("Split „{name}“ für GymLog", { name: splitName(sp.name) }), url: link }).catch(function () {});
   } else if (navigator.clipboard) {
-    navigator.clipboard.writeText(link).then(function () { zeigeMeldung("meldung-splits", "Link kopiert.", "erfolg"); },
-      function () { window.prompt("Link zum Split", link); });
+    navigator.clipboard.writeText(link).then(function () { zeigeMeldung("meldung-splits", T("Link kopiert."), "erfolg"); },
+      function () { window.prompt(T("Link zum Split"), link); });
   } else {
-    window.prompt("Link zum Split", link);
+    window.prompt(T("Link zum Split"), link);
   }
 }
 
 // Fragt nach und übernimmt einen geteilten Split; gibt true zurück, wenn er übernommen wurde
 function fuegeGeteiltenSplitEin(text) {
   const paket = leseSplitCode(text);
-  if (paket === null) { zeigeTab("splits"); zeigeMeldung("meldung-splits", "Dieser Link enthält keinen gültigen Split.", "fehler"); return false; }
-  if (!confirm("Split „" + paket.name.trim() + "“ übernehmen?")) return false;
+  if (paket === null) { zeigeTab("splits"); zeigeMeldung("meldung-splits", T("Dieser Link enthält keinen gültigen Split."), "fehler"); return false; }
+  if (!confirm(T("Split „{name}“ übernehmen?", { name: splitName(paket.name.trim()) }))) return false;
   const split = uebernimmGeteiltenSplit(paket);
   zeigeTab("splits");
-  zeigeMeldung("meldung-splits", "Split „" + split.name + "“ übernommen.", "erfolg");
+  zeigeMeldung("meldung-splits", T("Split „{name}“ übernommen.", { name: splitName(split.name) }), "erfolg");
   return true;
 }
 
 // Prüft einen Split; gibt einen Fehlertext zurück oder null, wenn alles passt
 function pruefeSplit(split) {
-  if (split.name.trim() === "") return "Bitte gib dem Split einen Namen.";
-  if (split.tage.length === 0) return "Ein Split braucht mindestens einen Tag.";
-  if (split.tage.some(function (t) { return t.name.trim() === ""; })) return "Bitte gib jedem Tag einen Namen.";
+  if (split.name.trim() === "") return T("Bitte gib dem Split einen Namen.");
+  if (split.tage.length === 0) return T("Ein Split braucht mindestens einen Tag.");
+  if (split.tage.some(function (t) { return t.name.trim() === ""; })) return T("Bitte gib jedem Tag einen Namen.");
   const leer = split.tage.find(function (t) { return t.uebungen.length === 0; });
-  if (leer) return "Der Tag „" + leer.name.trim() + "“ hat noch keine Übungen.";
+  if (leer) return T("Der Tag „{name}“ hat noch keine Übungen.", { name: splitName(leer.name.trim()) });
   return null;
 }
 
@@ -2980,14 +3213,14 @@ function zeitraumSplitDurchlauf() {
   const eigene = trainingsChronologisch().filter(function (t) { return t.splitId === split.id; });
   if (eigene.length === 0) return null;
   const letzte = eigene.slice(-split.tage.length);
-  return { von: letzte[0].datum, bis: letzte[letzte.length - 1].datum, titel: "Letzter Durchlauf · " + split.name, splitId: split.id };
+  return { von: letzte[0].datum, bis: letzte[letzte.length - 1].datum, titel: T("Letzter Durchlauf · {name}", { name: splitName(split.name) }), splitId: split.id };
 }
 
 // Löscht einen Split nach Rückfrage; war er aktiv, ist danach keiner aktiv (Trainings behalten ihre splitId)
 function loescheSplit(id) {
   const split = daten.splits.find(function (sp) { return sp.id === id; });
   if (!split) return;
-  if (!confirm("Split „" + split.name + "“ löschen?")) return;
+  if (!confirm(T("Split „{name}“ löschen?", { name: splitName(split.name) }))) return;
   daten.splits = daten.splits.filter(function (sp) { return sp.id !== id; });
   if (daten.aktiverSplitId === id) daten.aktiverSplitId = null;
   speichereDaten();
@@ -3002,13 +3235,13 @@ let splitEditor = null;   // Kopie des Splits, der im Editor bearbeitet wird (nu
 // Baut die Tage eines Splits als nummerierte Schritte ("1 Push", "2 Pull" …)
 function splitTageHtml(tage) {
   return '<div class="tage-reihe">' + tage.map(function (t, i) {
-    return '<span class="tag-schritt"><span class="tag-nr">' + (i + 1) + '</span>' + escapeHtml(t.name) + '</span>';
+    return '<span class="tag-schritt"><span class="tag-nr">' + (i + 1) + '</span>' + escapeHtml(splitName(t.name)) + '</span>';
   }).join("") + '</div>';
 }
 
 // Text "3 Tage" bzw. "1 Tag"
 function tageText(anzahl) {
-  return anzahl + (anzahl === 1 ? " Tag" : " Tage");
+  return mehrzahl(anzahl, "{n} Tag", "{n} Tage");
 }
 
 // Baut eine Karte für einen eigenen Split: Name, Anzahl Tage, Tage und Knöpfe
@@ -3016,30 +3249,30 @@ function splitKarteHtml(sp) {
   const aktiv = sp.id === daten.aktiverSplitId;
   const id = escapeHtml(sp.id);
   return '<div class="karte split-karte' + (aktiv ? ' aktiv' : '') + '" data-id="' + id + '">' +
-    '<div class="split-zeile"><div><h3>' + escapeHtml(sp.name) + '</h3>' +
-    '<p class="split-meta">' + tageText(sp.tage.length) + (aktiv ? ' <span class="badge-aktiv">aktiv</span>' : '') + '</p></div>' +
-    (aktiv ? '' : '<button class="pille" data-aktion="aktiv" data-id="' + id + '">Aktiv setzen</button>') + '</div>' +
+    '<div class="split-zeile"><div><h3>' + escapeHtml(splitName(sp.name)) + '</h3>' +
+    '<p class="split-meta">' + tageText(sp.tage.length) + (aktiv ? ' <span class="badge-' + T("aktiv") + '">' + T("aktiv") + '</span>' : '') + '</p></div>' +
+    (aktiv ? '' : '<button class="pille" data-aktion="aktiv" data-id="' + id + '">' + T("Aktiv setzen") + '</button>') + '</div>' +
     splitTageHtml(sp.tage) +
     '<div class="log-fuss">' +
-    '<button class="btn btn-text" data-aktion="teilen" data-id="' + id + '">Teilen</button>' +
-    '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + id + '">Bearbeiten</button>' +
-    '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + id + '">Löschen</button></div></div>';
+    '<button class="btn btn-text" data-aktion="teilen" data-id="' + id + '">' + T("Teilen") + '</button>' +
+    '<button class="btn btn-text" data-aktion="bearbeiten" data-id="' + id + '">' + T("Bearbeiten") + '</button>' +
+    '<button class="btn btn-text t-gefahr" data-aktion="loeschen" data-id="' + id + '">' + T("Löschen") + '</button></div></div>';
 }
 
 // Baut eine Zeile für eine Vorlage (alle Vorlagen stehen zusammen in einer Karte): Name, Tage in Grau, rechts eine helle Pille wie "Laden" im App Store
 function vorlageKarteHtml(v, index) {
-  return '<div class="split-karte vorlage-karte"><div class="split-zeile"><div><h3>' + escapeHtml(v.name) + '</h3>' +
+  return '<div class="split-karte vorlage-karte"><div class="split-zeile"><div><h3>' + escapeHtml(splitName(v.name)) + '</h3>' +
     '<p class="split-meta">' + tageText(v.tage.length) + '</p>' + splitTageHtml(v.tage) + '</div>' +
-    '<button class="pille" data-aktion="vorlage" data-index="' + index + '">Übernehmen</button></div></div>';
+    '<button class="pille" data-aktion="vorlage" data-index="' + index + '">' + T("Übernehmen") + '</button></div></div>';
 }
 
 // Zeichnet den Tab: eigene Splits, darunter die Vorlagen
 function zeigeSplits() {
-  let html = titelZeileHtml("Splits", kapselKnopfHtml("split-einfuegen", "export", "Geteilten Split einfügen") + kapselKnopfHtml("split-neu", "plus", "Neuer Split")) + '<div id="meldung-splits"></div>' +
-    '<p class="abschnitt erster">Meine Splits</p>';
-  html += daten.splits.length === 0 ? '<div class="karte">' + leerHtml("splits", "Noch kein eigener Split. Lege einen an oder starte mit einer Vorlage.") + '</div>'
+  let html = titelZeileHtml(T("Splits"), kapselKnopfHtml("split-einfuegen", "export", T("Geteilten Split einfügen")) + kapselKnopfHtml("split-neu", "plus", T("Neuer Split"))) + '<div id="meldung-splits"></div>' +
+    '<p class="abschnitt erster">' + T("Meine Splits") + '</p>';
+  html += daten.splits.length === 0 ? '<div class="karte">' + leerHtml("splits", T("Noch kein eigener Split. Lege einen an oder starte mit einer Vorlage.")) + '</div>'
     : daten.splits.map(splitKarteHtml).join("");
-  html += '<p class="abschnitt">Vorlagen</p><div class="karte vorlagen-gruppe">' + SPLIT_VORLAGEN.map(vorlageKarteHtml).join("") + '</div>';
+  html += '<p class="abschnitt">' + T("Vorlagen") + '</p><div class="karte vorlagen-gruppe">' + SPLIT_VORLAGEN.map(vorlageKarteHtml).join("") + '</div>';
   document.getElementById("tab-splits").innerHTML = html;
 }
 
@@ -3054,8 +3287,8 @@ function oeffneSplitEditor(id) {
     kopie = JSON.parse(JSON.stringify(sp));
   }
   splitEditor = kopie;
-  document.getElementById("splitedit-titel").textContent = id === null ? "Neuer Split" : "Split bearbeiten";
-  document.getElementById("splitedit-name").value = kopie.name;
+  document.getElementById("splitedit-titel").textContent = id === null ? T("Neuer Split") : T("Split bearbeiten");
+  document.getElementById("splitedit-name").value = splitName(kopie.name);
   document.getElementById("meldung-splitedit").innerHTML = "";
   zeigeTab("splitedit");
   zeigeSplitEditor();
@@ -3067,19 +3300,19 @@ function splitTagHtml(tag, i) {
   const zeilen = tag.uebungen.map(function (id, n) {
     const attr = ' data-tag="' + i + '" data-ue="' + n + '"';
     return '<div class="split-uebung"><span class="split-uebung-name">' + escapeHtml(uebungsName(id)) + '</span>' +
-      '<button data-aktion="ue-hoch"' + attr + ' aria-label="Nach oben"' + (n === 0 ? ' disabled' : '') + '>' + icon("hoch") + '</button>' +
-      '<button data-aktion="ue-runter"' + attr + ' aria-label="Nach unten"' + (n === letzte ? ' disabled' : '') + '>' + icon("runter") + '</button>' +
-      '<button class="t-gefahr" data-aktion="ue-weg"' + attr + ' aria-label="Übung entfernen">' + icon("zu") + '</button></div>';
+      '<button data-aktion="ue-hoch"' + attr + ' aria-label="' + T("Nach oben") + '"' + (n === 0 ? ' disabled' : '') + '>' + icon("hoch") + '</button>' +
+      '<button data-aktion="ue-runter"' + attr + ' aria-label="' + T("Nach unten") + '"' + (n === letzte ? ' disabled' : '') + '>' + icon("runter") + '</button>' +
+      '<button class="t-gefahr" data-aktion="ue-weg"' + attr + ' aria-label="' + T("Übung entfernen") + '">' + icon("zu") + '</button></div>';
   }).join("");
-  return '<div class="split-tag"><input type="text" class="feld" maxlength="30" data-tag="' + i + '" value="' + escapeHtml(tag.name) + '" placeholder="Name des Tages (z. B. Push)" aria-label="Name des Tages">' +
-    zeilen + '<div class="split-tag-aktionen"><button class="btn-klein" data-aktion="ue-neu" data-tag="' + i + '">' + icon("plus") + 'Übung hinzufügen</button>' +
-    '<button class="btn-klein t-gefahr" data-aktion="tag-loeschen" data-tag="' + i + '">Tag löschen</button></div></div>';
+  return '<div class="split-tag"><input type="text" class="feld" maxlength="30" data-tag="' + i + '" value="' + escapeHtml(splitName(tag.name)) + '" placeholder="' + T("Name des Tages (z. B. Push)") + '" aria-label="' + T("Name des Tages") + '">' +
+    zeilen + '<div class="split-tag-aktionen"><button class="btn-klein" data-aktion="ue-neu" data-tag="' + i + '">' + icon("plus") + T("Übung hinzufügen") + '</button>' +
+    '<button class="btn-klein t-gefahr" data-aktion="tag-loeschen" data-tag="' + i + '">' + T("Tag löschen") + '</button></div></div>';
 }
 
 // Zeichnet die Tage des Editors (das Namensfeld des Splits bleibt unberührt)
 function zeigeSplitEditor() {
   document.getElementById("splitedit-liste").innerHTML = splitEditor.tage.length === 0
-    ? '<p class="gedimmt">Noch kein Tag. Tippe unten auf „Tag hinzufügen“.</p>'
+    ? '<p class="gedimmt">' + T("Noch kein Tag. Tippe unten auf „Tag hinzufügen“.") + '</p>'
     : splitEditor.tage.map(splitTagHtml).join("");
 }
 
@@ -3091,8 +3324,8 @@ function speichereSplitEditor() {
   const fehler = pruefeSplit(splitEditor);
   if (fehler) return fehler;
   const fertig = JSON.parse(JSON.stringify(splitEditor));
-  fertig.name = fertig.name.trim();
-  fertig.tage.forEach(function (t) { t.name = t.name.trim(); });
+  fertig.name = splitNameZumSpeichern(fertig.name);
+  fertig.tage.forEach(function (t) { t.name = splitNameZumSpeichern(t.name); });
   const stelle = daten.splits.findIndex(function (sp) { return sp.id === fertig.id; });
   if (stelle >= 0) daten.splits[stelle] = fertig;
   else daten.splits.push(fertig);
@@ -3108,7 +3341,7 @@ document.getElementById("tab-splits").addEventListener("click", function (e) {
   const aktion = knopf.dataset.aktion;
   if (aktion === "split-neu") oeffneSplitEditor(null);
   else if (aktion === "split-einfuegen") {
-    const text = window.prompt("Link zum Split einfügen");
+    const text = window.prompt(T("Link zum Split einfügen"));
     if (text) fuegeGeteiltenSplitEin(text);
   }
   else if (aktion === "teilen") teileSplit(knopf.dataset.id);
@@ -3130,7 +3363,7 @@ document.getElementById("tab-splitedit").addEventListener("click", function (e) 
   const tag = splitEditor.tage[Number(knopf.dataset.tag)];
   const n = Number(knopf.dataset.ue);
   if (aktion === "splitedit-abbrechen") {
-    if (!confirm("Eingaben verwerfen?")) return;
+    if (!confirm(T("Eingaben verwerfen?"))) return;
     splitEditor = null;
     zeigeTab("splits");
   } else if (aktion === "splitedit-speichern") {
@@ -3138,14 +3371,14 @@ document.getElementById("tab-splitedit").addEventListener("click", function (e) 
     const fehler = speichereSplitEditor();
     if (fehler) { zeigeMeldung("meldung-splitedit", fehler, "fehler"); window.scrollTo(0, 0); return; }
     zeigeTab("splits");
-    zeigeMeldung("meldung-splits", "Split gespeichert.", "erfolg");
+    zeigeMeldung("meldung-splits", T("Split gespeichert."), "erfolg");
   } else if (aktion === "tag-neu") {
     splitEditor.tage.push({ id: neueSplitId("d"), name: "", uebungen: [] });
     zeigeSplitEditor();
   } else if (!tag) {
     return;
   } else if (aktion === "tag-loeschen") {
-    if (tag.uebungen.length > 0 && !confirm("Tag „" + (tag.name.trim() || "ohne Namen") + "“ mit " + tag.uebungen.length + (tag.uebungen.length === 1 ? " Übung" : " Übungen") + " löschen?")) return;
+    if (tag.uebungen.length > 0 && !confirm(T("Tag „{name}“ mit {uebungen} löschen?", { name: splitName(tag.name.trim()) || T("ohne Namen"), uebungen: mehrzahl(tag.uebungen.length, "{n} Übung", "{n} Übungen") }))) return;
     splitEditor.tage.splice(Number(knopf.dataset.tag), 1);
     zeigeSplitEditor();
   } else if (aktion === "ue-neu") {
@@ -3188,7 +3421,7 @@ function fortschrittsReihe(uebungId, art) {
     if (art === "gewicht") wert = Math.max.apply(null, saetze.map(function (s) { return kgEffektiv(uebungId, s.kg); }));
     else if (art === "1rm") wert = Math.round(Math.max.apply(null, saetze.map(function (s) { return schaetze1RM(uebungId, s); })) * 2) / 2;
     else wert = Math.round(saetze.reduce(function (summe, s) { return summe + s.wdh * kgEffektiv(uebungId, s.kg); }, 0));
-    labels.push(datumKurz(t.datum).slice(0, 6));   // "14.12." ohne Jahr
+    labels.push(datumOhneJahr(t.datum));
     werte.push(wert);
   });
   return { labels: labels, werte: werte };
@@ -3205,7 +3438,8 @@ function wochenReihe(anzahlWochen) {
     const dieser = daten.trainings.filter(function (t) { return t.datum >= von && t.datum <= bis; });
     reihe.push({
       von: von,
-      titel: "KW " + kalenderwoche(von),
+      kw: kalenderwoche(von),
+      titel: kwText(von),
       trainings: dieser.length,
       volumen: dieser.reduce(function (summe, t) { return summe + berechneVolumen(t); }, 0)
     });
@@ -3255,7 +3489,7 @@ function chartOptionen(einheit, extra) {
   const optionen = {
     responsive: true,
     maintainAspectRatio: false,
-    locale: "de-DE",
+    locale: gebiet(),
     animation: { duration: 250 },
     layout: { padding: { top: 4, right: 4 } },
     plugins: {
@@ -3263,7 +3497,7 @@ function chartOptionen(einheit, extra) {
       tooltip: {
         backgroundColor: cssFarbe("--karte"), borderColor: gitter, borderWidth: 1,
         titleColor: cssFarbe("--text"), bodyColor: cssFarbe("--text"), padding: 10, displayColors: false,
-        callbacks: { label: function (c) { return Number(c.parsed.y).toLocaleString("de-DE") + (einheit ? " " + einheit : ""); } }
+        callbacks: { label: function (c) { return Number(c.parsed.y).toLocaleString(gebiet()) + (einheit ? " " + einheit : ""); } }
       }
     },
     scales: {
@@ -3284,7 +3518,7 @@ function zeichneChart(name, canvasId, konfig) {
 
 // Hinweis statt Diagramm, wenn Chart.js fehlt
 function chartHinweisHtml() {
-  return '<p class="chart-hinweis">Diagramm braucht Internet beim Öffnen der App.</p>';
+  return '<p class="chart-hinweis">' + T("Diagramm braucht Internet beim Öffnen der App.") + '</p>';
 }
 
 // Der Rahmen für ein Diagramm: Canvas in einer Box mit fester Höhe (oder der Offline-Hinweis)
@@ -3296,13 +3530,13 @@ function chartBoxHtml(canvasId, hoehe) {
 // Der Inhalt der Karte "Entwicklung": Umschalter und Diagramm (oder Hinweis unter 2 Trainings)
 function verlaufChartInhaltHtml(uebungId) {
   const anzahl = fortschrittsReihe(uebungId, "gewicht").werte.length;
-  let html = karteKopfHtml("fortschritt-voll", "Entwicklung");
-  if (anzahl < 2) return html + '<p class="chart-hinweis">Ab 2 Trainings siehst du hier eine Kurve.</p>';
+  let html = karteKopfHtml("fortschritt-voll", T("Entwicklung"));
+  if (anzahl < 2) return html + '<p class="chart-hinweis">' + T("Ab 2 Trainings siehst du hier eine Kurve.") + '</p>';
   // baut einen Umschalt-Knopf (der aktive bekommt die Klasse aktiv)
   const knopf = function (art, text) {
     return '<button data-aktion="chart-art" data-art="' + art + '" class="' + (fortschrittArt === art ? "aktiv" : "") + '">' + text + '</button>';
   };
-  return html + '<div class="segment">' + knopf("gewicht", "Gewicht") + knopf("1rm", "1RM") + knopf("volumen", "Volumen") + '</div>' +
+  return html + '<div class="segment">' + knopf("gewicht", T("Gewicht")) + knopf("1rm", T("1RM")) + knopf("volumen", T("Volumen")) + '</div>' +
     chartBoxHtml("chart-verlauf", 220);
 }
 
@@ -3316,7 +3550,7 @@ function zeichneVerlaufChart(uebungId) {
   if (!document.getElementById("chart-verlauf")) return;
   const r = fortschrittsReihe(uebungId, fortschrittArt);
   const orange = cssFarbe("--orange");
-  const einheit = fortschrittArt === "volumen" ? "kg Volumen" : "kg";
+  const einheit = fortschrittArt === "volumen" ? T("kg Volumen") : "kg";
   zeichneChart("verlauf", "chart-verlauf", {
     type: "line",
     data: { labels: r.labels, datasets: [{ data: r.werte, borderColor: orange, backgroundColor: cssFarbe("--orange-weich"), fill: true, borderWidth: 2.5, tension: 0.3, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: orange, pointBorderColor: cssFarbe("--karte"), pointBorderWidth: 1.5 }] },
@@ -3347,13 +3581,14 @@ function statistikKarteHtml() {
   let veraenderung = "";
   if (davor > 0) {
     const prozent = Math.round((jetzt - davor) / davor * 100);
-    veraenderung = prozent > 0 ? '<span class="stat-plus" id="stat-veraenderung">+' + prozent + ' %</span>'
-      : '<span class="stat-minus" id="stat-veraenderung">' + (prozent < 0 ? "−" + (-prozent) : "±0") + ' %</span>';
+    const zeichen = sprache() === "en" ? "%" : " %";
+    veraenderung = prozent > 0 ? '<span class="stat-plus" id="stat-veraenderung">+' + prozent + zeichen + '</span>'
+      : '<span class="stat-minus" id="stat-veraenderung">' + (prozent < 0 ? "−" + (-prozent) : "±0") + zeichen + '</span>';
   }
-  return '<div class="karte" id="statistik-karte">' + karteKopfHtml("flamme", "Statistik", "8 Wochen") + '<div class="kennzahlen">' +
-    kennzahlHtml("stat-serie", folge, folge === 1 ? "Woche" : "Wochen", "Serie") +
-    kennzahlHtml("stat-volumen", Math.round(jetzt).toLocaleString("de-DE"), "kg", 'Volumen diese Woche' + (veraenderung ? '<span class="stat-ziel">' + veraenderung + ' zur Vorwoche</span>' : "")) +
-    '</div><p class="chart-titel">Trainings pro Woche</p>' + chartBoxHtml("chart-wochen", 170) + '</div>';
+  return '<div class="karte" id="statistik-karte">' + karteKopfHtml("flamme", T("Statistik"), T("{n} Wochen", { n: 8 })) + '<div class="kennzahlen">' +
+    kennzahlHtml("stat-serie", folge, folge === 1 ? T("Woche") : T("Wochen"), T("Serie")) +
+    kennzahlHtml("stat-volumen", zahlText(jetzt), "kg", T("Volumen diese Woche") + (veraenderung ? '<span class="stat-ziel">' + T("{prozent} zur Vorwoche", { prozent: veraenderung }) + '</span>' : "")) +
+    '</div><p class="chart-titel">' + T("Trainings pro Woche") + '</p>' + chartBoxHtml("chart-wochen", 170) + '</div>';
 }
 
 // Zeichnet das Balkendiagramm "Trainings pro Woche" (letzte 8 Kalenderwochen)
@@ -3365,11 +3600,11 @@ function zeichneWochenChart() {
   optionen.scales.x.ticks.autoSkip = false;
   optionen.scales.y.beginAtZero = true;
   optionen.scales.y.ticks.stepSize = 1;
-  optionen.plugins.tooltip.callbacks.title = function (k) { return "KW " + k[0].label; };
-  optionen.plugins.tooltip.callbacks.label = function (c) { return c.parsed.y + (c.parsed.y === 1 ? " Training" : " Trainings"); };
+  optionen.plugins.tooltip.callbacks.title = function (k) { return T("KW {n}", { n: k[0].label }); };
+  optionen.plugins.tooltip.callbacks.label = function (c) { return mehrzahl(c.parsed.y, "{n} Training", "{n} Trainings"); };
   zeichneChart("wochen", "chart-wochen", {
     type: "bar",
-    data: { labels: w.map(function (x) { return x.titel.replace("KW ", ""); }), datasets: [{ data: w.map(function (x) { return x.trainings; }), backgroundColor: farben, borderRadius: 5, maxBarThickness: 22 }] },
+    data: { labels: w.map(function (x) { return String(x.kw); }), datasets: [{ data: w.map(function (x) { return x.trainings; }), backgroundColor: farben, borderRadius: 5, maxBarThickness: 22 }] },
     options: optionen
   });
 }
@@ -3377,7 +3612,7 @@ function zeichneWochenChart() {
 // Baut die Karte "Trainingstage" mit dem Rahmen für einen Balken je trainiertem Muskel; ohne trainierten Muskel keine Karte
 function muskelChartKarteHtml(anzahl) {
   if (anzahl === 0) return "";
-  return '<div class="karte" id="muskeln-chart-karte">' + karteKopfHtml("kalender-voll", "Trainingstage") + chartBoxHtml("chart-muskeln", anzahl * 26 + 36) + '</div>';
+  return '<div class="karte" id="muskeln-chart-karte">' + karteKopfHtml("kalender-voll", T("Trainingstage")) + chartBoxHtml("chart-muskeln", anzahl * 26 + 36) + '</div>';
 }
 
 // Zeichnet das waagerechte Balkendiagramm der Trainingstage je Muskel (nur trainierte Muskeln, die häufigsten oben;
@@ -3392,10 +3627,10 @@ function zeichneMuskelChart(haeufigkeit) {
   optionen.scales.y.grid = { display: false };
   optionen.scales.y.position = "left";
   optionen.scales.y.ticks.autoSkip = false;
-  optionen.plugins.tooltip.callbacks.label = function (c) { return c.parsed.x + (c.parsed.x === 1 ? " Tag" : " Tage"); };
+  optionen.plugins.tooltip.callbacks.label = function (c) { return mehrzahl(c.parsed.x, "{n} Tag", "{n} Tage"); };
   zeichneChart("muskeln", "chart-muskeln", {
     type: "bar",
-    data: { labels: sortiert.map(function (m) { return m.muskel; }), datasets: [{ data: sortiert.map(function (m) { return m.tage; }), backgroundColor: cssFarbe("--orange"), borderRadius: 4, barThickness: 12 }] },
+    data: { labels: sortiert.map(function (m) { return T(m.muskel); }), datasets: [{ data: sortiert.map(function (m) { return m.tage; }), backgroundColor: cssFarbe("--orange"), borderRadius: 4, barThickness: 12 }] },
     options: optionen
   });
 }
@@ -3443,13 +3678,13 @@ function figurSvg(seite, staerken, groesse) {
     const farbe = s > 0 ? ' fill="' + f.akzent + '" fill-opacity="' + (0.25 + 0.75 * s).toFixed(3) + '"' : ' fill="' + f.grau + '"';
     return '<path d="' + m.path + '" data-muskel="' + escapeHtml(muskel) + '"' + (gross ? ' data-aktion="figur-muskel"' : "") + farbe + '/>';
   }).join("");
-  return '<svg class="figur figur-' + (gross ? "gross" : "klein") + '" viewBox="' + (vorne ? "0 0 35 93" : "37 0 35 93") + '" role="img" aria-label="Körperfigur ' + seite +
+  return '<svg class="figur figur-' + (gross ? "gross" : "klein") + '" viewBox="' + (vorne ? "0 0 35 93" : "37 0 35 93") + '" role="img" aria-label="' + T("Körperfigur {seite}", { seite: T(seite) }) +
     '" stroke="' + f.linie + '" stroke-width="' + (gross ? "0.18" : "0.3") + '" stroke-linejoin="round">' + pfade + '</svg>';
 }
 
 // Hinweis statt Figur, wenn die Bibliothek fehlt (kein Internet beim Öffnen)
 function figurHinweisHtml() {
-  return '<p class="chart-hinweis">Körperfigur braucht Internet beim Öffnen der App.</p>';
+  return '<p class="chart-hinweis">' + T("Körperfigur braucht Internet beim Öffnen der App.") + '</p>';
 }
 
 // Karte mit der großen Figur (vorne und hinten), Info-Zeile und Legende für den Tab Muskeln
@@ -3458,10 +3693,10 @@ function muskelFigurKarteHtml(uebersicht) {
   const staerken = {};
   uebersicht.forEach(function (m) { staerken[m.muskel] = m.staerke; });
   return '<div class="karte figur-karte" id="muskeln-figur-karte"><div class="figur-gross">' +
-    '<figure>' + figurSvg("vorne", staerken, "gross") + '<figcaption>Vorne</figcaption></figure>' +
-    '<figure>' + figurSvg("hinten", staerken, "gross") + '<figcaption>Hinten</figcaption></figure></div>' +
-    '<p id="figur-info" class="figur-info leise">Tippe auf einen Muskel.</p>' +
-    '<div class="figur-legende"><span>wenig</span><span class="figur-verlauf"></span><span>viel</span></div></div>';
+    '<figure>' + figurSvg("vorne", staerken, "gross") + '<figcaption>' + T("Vorne") + '</figcaption></figure>' +
+    '<figure>' + figurSvg("hinten", staerken, "gross") + '<figcaption>' + T("Hinten") + '</figcaption></figure></div>' +
+    '<p id="figur-info" class="figur-info leise">' + T("Tippe auf einen Muskel.") + '</p>' +
+    '<div class="figur-legende"><span>' + T("wenig") + '</span><span class="figur-verlauf"></span><span>' + T("viel") + '</span></div></div>';
 }
 
 // Zeigt die Info zum angetippten Muskel, markiert ihn in der Figur und hebt seine Zeile in der Liste kurz hervor
@@ -3469,7 +3704,7 @@ function waehleFigurMuskel(muskel) {
   const m = figurMuskelDaten.find(function (x) { return x.muskel === muskel; });
   if (!m) return;
   const info = document.getElementById("figur-info");
-  info.textContent = muskel + ": " + (m.reiz > 0 ? reizTageText(m) : "nicht trainiert");
+  info.textContent = T(muskel) + ": " + (m.reiz > 0 ? reizTageText(m) : T("nicht trainiert"));
   info.classList.remove("leise");
   document.querySelectorAll("#tab-muskeln path[data-muskel]").forEach(function (p) {
     p.classList.toggle("gewaehlt", p.dataset.muskel === muskel);
@@ -3485,11 +3720,11 @@ function waehleFigurMuskel(muskel) {
 // Text "heute", "gestern", "vor 3 Tagen", "vor 2 Wochen" oder "vor 3 Monaten" für ein Datum
 function relativDatumText(datum) {
   const tage = Math.round((datumAlsDate(datumText(new Date())) - datumAlsDate(datum)) / 86400000);
-  if (tage <= 0) return "heute";
-  if (tage === 1) return "gestern";
-  if (tage < 14) return "vor " + tage + " Tagen";
-  if (tage < 60) return "vor " + Math.floor(tage / 7) + " Wochen";
-  return "vor " + Math.floor(tage / 30) + " Monaten";
+  if (tage <= 0) return T("heute");
+  if (tage === 1) return T("gestern");
+  if (tage < 14) return T("vor {n} Tagen", { n: tage });
+  if (tage < 60) return T("vor {n} Wochen", { n: Math.floor(tage / 7) });
+  return T("vor {n} Monaten", { n: Math.floor(tage / 30) });
 }
 
 // Die neuesten Rekorde über alle Trainings (neueste zuerst): je Übung und Training einer, Gewicht vor 1RM vor Wiederholungen
@@ -3513,8 +3748,8 @@ function letzteRekorde(anzahl) {
       if (!r) return;
       const name = uebungsName(id);
       let text = name + " " + r.neu;
-      if (r.art === "1rm") text = name + " 1RM " + r.neu;
-      if (r.art === "wdh") text = name + " " + r.neu.replace(" bei Körpergewicht", "");
+      if (r.art === "1rm") text = name + " " + T("1RM {kg}", { kg: r.neu });
+      if (r.art === "wdh") text = name + " " + (r.kurz || r.neu);
       proTraining.push({ uebungId: id, text: text, datum: t.datum });
     });
     gefunden.push(proTraining);
@@ -3526,12 +3761,12 @@ function letzteRekorde(anzahl) {
 // Karte "Rekorde" (wie "Active Energy" in Health): ein Satz über die letzten 30 Tage, darunter die drei neuesten Rekorde
 function rekordeKarteHtml() {
   const liste = letzteRekorde(3);
-  const kopf = karteKopfHtml("pokal-voll", "Rekorde");
-  if (liste.length === 0) return '<div class="karte" id="start-rekorde">' + kopf + '<p class="highlight-satz">Noch keine Rekorde – leg los!</p></div>';
+  const kopf = karteKopfHtml("pokal-voll", T("Rekorde"));
+  if (liste.length === 0) return '<div class="karte" id="start-rekorde">' + kopf + '<p class="highlight-satz">' + T("Noch keine Rekorde – leg los!") + '</p></div>';
   const grenze = datumPlusTage(datumText(new Date()), -30);
   const anzahl = letzteRekorde(Infinity).filter(function (r) { return r.datum > grenze; }).length;
-  const satz = anzahl === 0 ? "In den letzten 30 Tagen gab es keinen neuen Rekord."
-    : "In den letzten 30 Tagen hast du <em>" + (anzahl === 1 ? "1 Rekord" : anzahl + " Rekorde") + "</em> aufgestellt.";
+  const satz = anzahl === 0 ? T("In den letzten 30 Tagen gab es keinen neuen Rekord.")
+    : mehrzahl(anzahl, "In den letzten 30 Tagen hast du <em>1 Rekord</em> aufgestellt.", "In den letzten 30 Tagen hast du <em>{n} Rekorde</em> aufgestellt.");
   return '<div class="karte" id="start-rekorde">' + kopf + '<p class="highlight-satz">' + satz + '</p><div class="highlight-linie"></div>' +
     liste.map(function (r) {
       return '<div class="dash-rekord"><span class="dash-rekord-text">' + escapeHtml(r.text) + '</span><span class="dash-rekord-datum">' + relativDatumText(r.datum) + '</span></div>';
@@ -3544,15 +3779,15 @@ function startFigurInhaltHtml() {
   const uebersicht = muskelUebersicht(z.von, z.bis);
   const staerken = {};
   uebersicht.forEach(function (m) { staerken[m.muskel] = m.staerke; });
-  const trainiert = uebersicht.filter(function (m) { return m.reiz > 0; }).sort(function (a, b) { return b.reiz - a.reiz; }).map(function (m) { return m.muskel; });
-  const rest = trainiert.length > 3 ? " und " + (trainiert.length - 3) + " weitere" : "";
-  const satz = trainiert.length === 0 ? "Diese Woche hast du noch keinen Muskel trainiert."
-    : "Diese Woche vor allem <em>" + escapeHtml(trainiert.length > 3 ? trainiert.slice(0, 3).join(", ") : aufzaehlung(trainiert)) + "</em>" + rest + ".";
-  const kopf = '<div class="karte-kopf"><h3 class="karte-titel">' + icon("muskeln-voll") + 'Muskeln</h3><span class="karte-meta">KW ' + kalenderwoche(z.von) + '</span></div>';
+  const trainiert = uebersicht.filter(function (m) { return m.reiz > 0; }).sort(function (a, b) { return b.reiz - a.reiz; }).map(function (m) { return escapeHtml(T(m.muskel)); });
+  const satz = trainiert.length === 0 ? T("Diese Woche hast du noch keinen Muskel trainiert.")
+    : trainiert.length > 3 ? T("Diese Woche vor allem <em>{muskeln}</em> und {n} weitere.", { muskeln: trainiert.slice(0, 3).join(", "), n: trainiert.length - 3 })
+    : T("Diese Woche vor allem <em>{muskeln}</em>.", { muskeln: aufzaehlung(trainiert) });
+  const kopf = '<div class="karte-kopf"><h3 class="karte-titel">' + icon("muskeln-voll") + T("Muskeln") + '</h3><span class="karte-meta">' + kwText(z.von) + '</span></div>';
   if (typeof BodyMuscles === "undefined") return kopf + '<p class="highlight-satz">' + satz + '</p><div class="highlight-linie"></div>' + figurHinweisHtml();
   return kopf + '<div class="figur-zeile"><p class="highlight-satz">' + satz + '</p>' +
-    '<button class="figur-klein" data-aktion="figur-drehen" aria-label="Figur drehen, zeigt ' + figurSeite + '">' +
-    figurSvg(figurSeite, staerken, "klein") + '<span class="figur-seite">' + figurSeite + icon("drehen") + '</span></button></div>';
+    '<button class="figur-klein" data-aktion="figur-drehen" aria-label="' + T("Figur drehen, zeigt {seite}", { seite: T(figurSeite) }) + '">' +
+    figurSvg(figurSeite, staerken, "klein") + '<span class="figur-seite">' + T(figurSeite) + icon("drehen") + '</span></button></div>';
 }
 
 // Die Highlights der Startseite: Muskeln der Woche und Rekorde, jeweils über die ganze Breite
@@ -3573,36 +3808,41 @@ function drehStartFigur() {
 // Baut ein Eingabefeld der Einstellungen mit Beschriftung und (leerem) Fehlerhinweis
 function einstellungsFeldHtml(f, label) {
   return '<div class="einst-zeile"><label class="feld-label" for="' + f.id + '">' + label + '</label>' +
-    '<input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : escapeHtml(String(daten.einstellungen[f.key]).replace(".", ","))) + '"></div>' +
+    '<input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key])) + '"></div>' +
     '<p class="feld-hinweis" id="' + f.id + '-hinweis" hidden></p>';
 }
 
 // Zeichnet den Tab Einstellungen: Ziele, Datensicherung und Über
 function zeigeEinstellungen() {
   const f = EINSTELLUNGS_FELDER;
-  const zurueck = TAB_TITEL[einstellungenVon] || "Start";
+  const zurueck = T(TAB_TITEL[einstellungenVon] || "Start");
   // wie die iOS-Einstellungen: Gruppen mit kleinem grauem Kopf, Zeilen mit Beschriftung links und Wert rechts
   document.getElementById("tab-einstellungen").innerHTML =
     '<button class="zurueck" data-aktion="einstellungen-zurueck">' + icon("zurueck") + escapeHtml(zurueck) + '</button>' +
-    '<h2 class="editor-titel">Einstellungen</h2>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">Körper &amp; Ziele</div>' +
-    einstellungsFeldHtml(f[0], "Körpergewicht in kg") + einstellungsFeldHtml(f[1], "Satz-Ziel je Muskel und Woche") +
-    einstellungsFeldHtml(f[2], "Trainings pro Woche") + einstellungsFeldHtml(f[3], "Pause in Sekunden") +
-    zeileHtml(' data-aktion="einstellungen-speichern"', null, "Speichern", "", "blau mittig", true) +
+    '<h2 class="editor-titel">' + T("Einstellungen") + '</h2>' +
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Körper &amp; Ziele") + '</div>' +
+    einstellungsFeldHtml(f[0], T("Körpergewicht in kg")) + einstellungsFeldHtml(f[1], T("Satz-Ziel je Muskel und Woche")) +
+    einstellungsFeldHtml(f[2], T("Trainings pro Woche")) + einstellungsFeldHtml(f[3], T("Pause in Sekunden")) +
+    zeileHtml(' data-aktion="einstellungen-speichern"', null, T("Speichern"), "", "blau mittig", true) +
     '<div id="meldung-einstellungen"></div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">Design</div><div class="themen" role="radiogroup" aria-label="Farbthema">' +
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Sprache") + '</div><div class="segment sprachen" role="radiogroup" aria-label="' + T("Sprache") + '">' +
+    Object.keys(SPRACHEN).map(function (id) {
+      const an = sprache() === id;
+      return '<button role="radio" lang="' + id + '" aria-checked="' + an + '" class="' + (an ? "aktiv" : "") + '" data-aktion="sprache" data-sprache="' + id + '">' + SPRACHEN[id] + '</button>';
+    }).join("") + '</div></div>' +
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Design") + '</div><div class="themen" role="radiogroup" aria-label="' + T("Farbthema") + '">' +
     Object.keys(FARBTHEMEN).map(function (id) {
       const an = daten.einstellungen.thema === id;
       return '<button class="thema' + (an ? " aktiv" : "") + '" role="radio" aria-checked="' + an + '" data-aktion="thema" data-thema-wahl="' + id + '">' +
         '<span class="thema-muster" data-thema="' + id + '"><span class="thema-kachel"></span><span class="thema-karte"><span></span><span></span></span></span>' +
-        '<span class="thema-name">' + FARBTHEMEN[id] + '</span></button>';
+        '<span class="thema-name">' + T(FARBTHEMEN[id]) + '</span></button>';
     }).join("") + '</div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">Datensicherung</div>' +
-    zeileHtml(' data-aktion="export"', "export", "Daten exportieren", "", "blau", true) +
-    zeileHtml(' data-aktion="import"', "import", "Daten importieren", "", "blau", true) +
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Datensicherung") + '</div>' +
+    zeileHtml(' data-aktion="export"', "export", T("Daten exportieren"), "", "blau", true) +
+    zeileHtml(' data-aktion="import"', "import", T("Daten importieren"), "", "blau", true) +
     '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">Über</div><p class="ueber-text"><strong>GymLog</strong>Daten bleiben nur in diesem Browser.</p>' +
-    '<ul class="ueber-liste"><li>Diagramme: Chart.js (MIT-Lizenz)</li><li>Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)</li><li>Schrift: Inter von Rasmus Andersson (OFL-Lizenz)</li></ul></div>';
+    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Über") + '</div><p class="ueber-text"><strong>GymLog</strong>' + T("Daten bleiben nur in diesem Browser.") + '</p>' +
+    '<ul class="ueber-liste"><li>' + T("Diagramme: Chart.js (MIT-Lizenz)") + '</li><li>' + T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)") + '</li><li>' + T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)") + '</li></ul></div>';
 }
 
 // Prüft die Felder und speichert sie; ungültige Felder werden rot mit Hinweis markiert, dann wird nichts gespeichert
@@ -3617,18 +3857,18 @@ function speichereEinstellungen() {
     const hinweis = document.getElementById(f.id + "-hinweis");
     feld.classList.toggle("ungueltig", !gueltig);
     hinweis.hidden = gueltig;
-    hinweis.textContent = gueltig ? "" : f.fehler;
+    hinweis.textContent = gueltig ? "" : T(f.fehler);
     if (gueltig) neu[f.key] = zahl;
     else alleGueltig = false;
   });
   if (!alleGueltig) {
-    zeigeMeldung("meldung-einstellungen", "Bitte die rot markierten Felder korrigieren.", "fehler");
+    zeigeMeldung("meldung-einstellungen", T("Bitte die rot markierten Felder korrigieren."), "fehler");
     return false;
   }
   Object.assign(daten.einstellungen, neu);
   speichereDaten();
   zeigeEinstellungen();
-  zeigeMeldung("meldung-einstellungen", "Einstellungen gespeichert.", "erfolg");
+  zeigeMeldung("meldung-einstellungen", T("Einstellungen gespeichert."), "erfolg");
   return true;
 }
 
@@ -3645,7 +3885,7 @@ function exportiereDaten() {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  zeigeMeldung("meldung-sicherung", "Sicherung exportiert.", "erfolg");
+  zeigeMeldung("meldung-sicherung", T("Sicherung exportiert."), "erfolg");
 }
 
 // Liest die gewählte Sicherungsdatei, prüft sie (alles oder nichts), fragt nach und ersetzt dann die Daten
@@ -3654,19 +3894,20 @@ function importiereDatei(datei) {
   leser.onload = function () {
     let neu = null;
     try { neu = pruefeDaten(JSON.parse(leser.result)); } catch (e) { neu = null; }
-    if (neu === null) { zeigeMeldung("meldung-sicherung", "Diese Datei ist keine gültige GymLog-Sicherung.", "fehler"); return; }
+    if (neu === null) { zeigeMeldung("meldung-sicherung", T("Diese Datei ist keine gültige GymLog-Sicherung."), "fehler"); return; }
     // Zur Sicherheit: ein laufendes Training gibt es hier normalerweise nicht (im Training ist das Zahnrad versteckt)
-    const warnung = daten.laufend ? "Ein Training läuft gerade. Es wird beim Import verworfen.\n\n" : "";
-    const anzahl = neu.trainings.length === 1 ? "1 Training" : neu.trainings.length + " Trainings";
-    if (!confirm(warnung + "Alle aktuellen Daten durch die Sicherung ersetzen? (" + anzahl + ")")) return;
+    const warnung = daten.laufend ? T("Ein Training läuft gerade. Es wird beim Import verworfen.") + "\n\n" : "";
+    const anzahl = mehrzahl(neu.trainings.length, "{n} Training", "{n} Trainings");
+    if (!confirm(warnung + T("Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})", { anzahl: anzahl }))) return;
     neu.laufend = null;
+    neu.einstellungen.sprache = sprache();   // die gerade gewählte Sprache bleibt
     daten = neu;
     speichereDaten();
     beendeAnzeige();
     zeigeEinstellungen();
-    zeigeMeldung("meldung-sicherung", "Daten importiert.", "erfolg");
+    zeigeMeldung("meldung-sicherung", T("Daten importiert."), "erfolg");
   };
-  leser.onerror = function () { zeigeMeldung("meldung-sicherung", "Die Datei konnte nicht gelesen werden.", "fehler"); };
+  leser.onerror = function () { zeigeMeldung("meldung-sicherung", T("Die Datei konnte nicht gelesen werden."), "fehler"); };
   leser.readAsText(datei);
 }
 
@@ -3676,6 +3917,13 @@ document.getElementById("tab-einstellungen").addEventListener("click", function 
   if (!knopf) return;
   if (knopf.dataset.aktion === "einstellungen-speichern") speichereEinstellungen();
   else if (knopf.dataset.aktion === "einstellungen-zurueck") zeigeTab(einstellungenVon);
+  else if (knopf.dataset.aktion === "sprache") {
+    daten.einstellungen.sprache = knopf.dataset.sprache;
+    speichereDaten();
+    wendeSpracheAn();
+    zeigeEinstellungen();
+    zeigeLiveLeiste();
+  }
   else if (knopf.dataset.aktion === "thema") {
     daten.einstellungen.thema = knopf.dataset.themaWahl;
     speichereDaten();
@@ -3698,6 +3946,7 @@ document.getElementById("tab-einstellungen").addEventListener("change", function
 
 ladeDaten();
 wendeThemaAn(daten.einstellungen.thema);
+wendeSpracheAn();
 
 // Klicks auf die Leiste und das Zahnrad wechseln den Bereich
 document.querySelectorAll("nav.leiste button").forEach(function (b) {
@@ -3803,7 +4052,7 @@ document.getElementById("tab-start").addEventListener("click", function (e) {
 });
 
 // Ein unterbrochenes Training fortsetzen oder verwerfen, dann den ersten Bereich zeigen
-if (daten.laufend && !confirm("Du hast ein laufendes Training. Fortsetzen?")) {
+if (daten.laufend && !confirm(T("Du hast ein laufendes Training. Fortsetzen?"))) {
   daten.laufend = null;
   speichereDaten();
 }
