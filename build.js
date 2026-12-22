@@ -1,14 +1,37 @@
 // Baut die Offline-App (PWA) in den Ordner docs/ (GitHub Pages: Branch main, Ordner /docs).
 // Aufruf: npm run build
+// Zweite App mit Gym-Buddys: npm run build:buddys baut in docs-buddys/ (eigener Speicher, eigener Name, Firebase-Angaben)
 // Quelle bleibt gym-app.html; hier werden nur die CDN-Adressen durch lokale Dateien ersetzt,
 // Manifest, App-Symbole und der Service Worker (Offline-Speicher) kommen dazu.
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const os = require("node:os");
 
 const WURZEL = __dirname;
-const ZIEL = path.join(WURZEL, "docs");
+const BUDDYS = process.argv[2] === "buddys";
+const PRAEFIX = BUDDYS ? "gymlog-buddys-" : "gymlog-";   // Anfang des Namens im Offline-Speicher
+const ZIEL = zielOrdner();
 const NM = path.join(WURZEL, "node_modules");
+
+// Zielordner; der Test der Variante baut in einen Ordner unter dem Temp-Ordner (nur dort erlaubt, weil der Bau ihn zuerst leert)
+function zielOrdner() {
+  const anders = BUDDYS && process.env.GYMLOG_ZIEL;
+  if (!anders) return path.join(WURZEL, BUDDYS ? "docs-buddys" : "docs");
+  const ziel = path.resolve(anders);
+  if (!ziel.startsWith(path.resolve(os.tmpdir()) + path.sep)) throw new Error("Build: GYMLOG_ZIEL muss im Temp-Ordner liegen");
+  return ziel;
+}
+
+// Firebase-Angaben der Buddy-Version: aus den Umgebungsvariablen oder aus firebase-config.json
+function firebaseAngaben() {
+  let a = { projekt: process.env.GYMLOG_FB_PROJEKT, apiKey: process.env.GYMLOG_FB_SCHLUESSEL };
+  const datei = process.env.GYMLOG_FB_DATEI || path.join(WURZEL, "firebase-config.json");
+  if (!a.projekt && !a.apiKey && fs.existsSync(datei)) a = JSON.parse(fs.readFileSync(datei, "utf8"));
+  const passt = function (t) { return typeof t === "string" && /^[A-Za-z0-9_-]+$/.test(t); };
+  if (!passt(a.projekt) || !passt(a.apiKey)) throw new Error('Build: Firebase-Angaben fehlen. firebase-config.json anlegen: { "projekt": "…", "apiKey": "…" }');
+  return a;
+}
 
 // Ersetzt genau eine Stelle; fehlt sie, bricht der Build ab (damit nichts still kaputtgeht)
 function ersetze(text, alt, neu) {
@@ -22,6 +45,7 @@ function kopiere(von, nach) {
 }
 
 async function baue() {
+  const firebase = BUDDYS ? firebaseAngaben() : null;   // zuerst prüfen, bevor etwas gelöscht wird
   fs.rmSync(ZIEL, { recursive: true, force: true });
   fs.mkdirSync(ZIEL, { recursive: true });
 
@@ -57,6 +81,11 @@ async function baue() {
     '<meta name="mobile-web-app-capable" content="yes">\n' +
     '<meta name="apple-mobile-web-app-title" content="GymLog">\n' +
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">');
+  if (BUDDYS) {
+    html = ersetze(html, 'const SCHLUESSEL = "gymlog_daten"', 'const SCHLUESSEL = "gymlog_buddys_daten"');
+    html = ersetze(html, 'const BUDDYS_FIREBASE = { projekt: "", apiKey: "" };', 'const BUDDYS_FIREBASE = { projekt: "' + firebase.projekt + '", apiKey: "' + firebase.apiKey + '" };');
+    html = ersetze(html, 'apple-mobile-web-app-title" content="GymLog"', 'apple-mobile-web-app-title" content="GymLog B"');
+  }
   html = ersetze(html, "</body>", '<script>\n' +
     '// Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)\n' +
     'if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {\n' +
@@ -94,8 +123,8 @@ async function baue() {
 
   // 4. Manifest
   fs.writeFileSync(path.join(ZIEL, "manifest.webmanifest"), JSON.stringify({
-    name: "GymLog",
-    short_name: "GymLog",
+    name: BUDDYS ? "GymLog Buddys" : "GymLog",
+    short_name: BUDDYS ? "GymLog B" : "GymLog",
     description: "Krafttraining-Log, läuft offline, Daten bleiben auf dem Gerät",
     lang: "de",
     start_url: "./",
@@ -120,10 +149,10 @@ async function baue() {
   for (const d of dateien) hash.update(d).update(fs.readFileSync(path.join(ZIEL, d)));
   const liste = ["./"].concat(dateien.filter((d) => !d.startsWith("lib/lizenzen/")).map((d) => "./" + d));
   hash.update(swText("", liste));   // auch eine Änderung am Service Worker selbst ergibt eine neue Version
-  const version = "gymlog-" + hash.digest("hex").slice(0, 12);
+  const version = PRAEFIX + hash.digest("hex").slice(0, 12);
   fs.writeFileSync(path.join(ZIEL, "sw.js"), swText(version, liste));
   fs.writeFileSync(path.join(ZIEL, ".nojekyll"), "");
-  console.log("Offline-App gebaut: docs/ (" + liste.length + " Dateien, Version " + version + ")");
+  console.log("Offline-App gebaut: " + path.basename(ZIEL) + "/ (" + liste.length + " Dateien, Version " + version + ")");
 }
 
 // Alle Dateien eines Ordners (rekursiv)
@@ -146,7 +175,7 @@ function swText(version, liste) {
     "  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(frisch); }).then(function () { return self.skipWaiting(); }));\n" +
     "});\n\n" +
     "// eigene alte Versionen löschen und sofort übernehmen; Speicher anderer Apps unter derselben Adresse bleiben\n" +
-    "const EIGENE = /^gymlog-[0-9a-f]{12}/;\n" +
+    "const EIGENE = /^" + PRAEFIX + "[0-9a-f]{12}/;\n" +
     "self.addEventListener(\"activate\", function (e) {\n" +
     "  e.waitUntil(caches.keys().then(function (namen) {\n" +
     "    return Promise.all(namen.filter(function (n) { return EIGENE.test(n) && n !== VERSION; }).map(function (n) { return caches.delete(n); }));\n" +
