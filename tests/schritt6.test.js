@@ -61,6 +61,57 @@ test("figur-faerbung", async (page) => {
   assert.ok(beine.length >= 2 && beine.every((p) => p.fill === "#B5B5BC"));
 });
 
+// ===== Weibliche Figur =====
+
+test("figur-weiblich-umschalten", async (page) => {
+  await legeTraining(page, "t1", await ab(page, 0), "bankdruecken", [[8, 60], [8, 60]]);
+  const formen = (wurzel) => page.evaluate((w) => Array.from(document.querySelectorAll(w + " svg.figur path")).map((p) => p.getAttribute("d")).join("|"), wurzel);
+  const waehle = async (figur) => {
+    await page.evaluate(() => zeigeTab("einstellungen"));
+    await page.click('[data-aktion="figur"][data-figur="' + figur + '"]');
+    assert.strictEqual(await page.locator('[data-figur="' + figur + '"]').getAttribute("aria-checked"), "true");
+  };
+  const lies = async () => {
+    await page.evaluate(() => zeigeTab("start"));
+    const start = await formen("#start-figur-karte");
+    await zeigeMuskelTab(page);
+    return { start, muskeln: await formen("#tab-muskeln") };
+  };
+  const mann = await lies();
+  await waehle("frau");
+  const frau = await lies();
+  assert.ok(frau.start && frau.start !== mann.start, "Start wechselt");
+  assert.ok(frau.muskeln && frau.muskeln !== mann.muskeln, "Muskeln wechselt");
+  assert.ok((await pfade(page, "Brust", "#tab-muskeln")).every((p) => p.fill === "#D2491C" && p.op > 0.25));
+  await page.locator('#tab-muskeln path[data-muskel="Brust"]').first().click();
+  assert.ok((await page.locator("#figur-info").innerText()).startsWith("Brust:"));
+  await page.reload();
+  assert.strictEqual(await page.evaluate(() => daten.einstellungen.figur), "frau", "bleibt gespeichert");
+  await waehle("mann");
+  assert.deepStrictEqual(await lies(), mann);
+});
+
+test("figur-weiblich-gleiche-muskeln", async (page) => {
+  const r = await page.evaluate(() => [true, false].map((vorne) => {
+    const alt = vorne ? BodyMuscles.FRONT_MUSCLES : BodyMuscles.BACK_MUSCLES, neu = frauFlaechen(vorne);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    document.body.appendChild(svg);
+    const rahmen = neu.map((m) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", m.path); svg.appendChild(p); const b = p.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height, b.width * b.height]; });
+    svg.remove();
+    return { ids: alt.every((m, i) => neu[i].id === m.id), extra: neu.slice(alt.length).map((m) => muskelFuerFigurId(m.id)), kaputt: neu.some((m) => /NaN|undefined/.test(m.path)), rahmen, links: vorne ? 0 : 37 };
+  }));
+  r.forEach((s) => {
+    assert.ok(s.ids && !s.kaputt);
+    assert.ok(s.extra.length > 0 && s.extra.every((x) => x === null), "Haare sind kein Muskel");
+    s.rahmen.forEach((b) => assert.ok(b[0] >= s.links && b[2] <= s.links + 35 && b[1] >= 0 && b[3] <= 93 && b[4] > 0, "im Bild: " + b));
+  });
+});
+
+test("figur-alte-daten-und-import", async (page) => {
+  const r = await page.evaluate(() => ["frau", "mann", undefined, "quatsch"].map((figur) => pruefeEinstellungen({ figur }, 2).figur));
+  assert.deepStrictEqual(r, ["frau", "mann", "mann", "mann"]);
+});
+
 // ===== Muskeln-Tab =====
 
 test("figur-gross-layout", async (page) => {
@@ -162,9 +213,9 @@ test("dashboard-layout", async (page) => {
     const b = (s) => document.querySelector(s).getBoundingClientRect();
     return { held: b("#tab-start .held"), rek: b("#start-rekorde"), fig: b("#start-figur-karte"), kachel: b("#start-trainings").top, svg: b("#start-figur-karte svg.figur"), meta: document.querySelector("#start-figur-karte .karte-meta").textContent, kw: kalenderwoche(datumText(new Date())) };
   });
-  // wie die Health-Übersicht (Design vom 16.12.2026): Heute-Karte, darunter "Diese Woche", darunter die Highlights über die ganze Breite
+  // wie die Health-Übersicht (Design vom 16.12.2026): Heute-Karte, darunter die Muskeln (seit 22.12.2026), "Diese Woche" und die Rekorde
   assert.ok(r.kachel > r.held.bottom, "Wochen-Karten unter der Heute-Karte");
-  assert.ok(r.fig.top > r.kachel && r.rek.top >= r.fig.bottom, "Highlights unter den Wochen-Karten, Rekorde unter der Figur");
+  assert.ok(r.fig.top > r.held.bottom && r.fig.bottom < r.kachel && r.rek.top > r.kachel, "Muskeln vor den Wochen-Karten, Rekorde darunter");
   assert.ok(Math.abs(r.rek.width - r.fig.width) < 1 && r.fig.right <= 390, "volle Breite");
   assert.ok(r.svg.height >= 150 && r.svg.height <= 180, "Höhe " + r.svg.height);
   assert.strictEqual(r.meta, "KW " + r.kw);

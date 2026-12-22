@@ -7,7 +7,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node tests/schritt1.test.js && node tests/schritt2.test.js && node tests/schritt3.test.js && node tests/schritt4.test.js && node tests/schritt5.test.js && node tests/schritt6.test.js && node tests/schritt7.test.js && node tests/schritt8.test.js && node tests/schritt9.test.js && node tests/schritt10.test.js && node tests/schritt11.test.js && node build.js && node tests/pwa.test.js",
+    "test": "node tests/schritt1.test.js && node tests/schritt2.test.js && node tests/schritt3.test.js && node tests/schritt4.test.js && node tests/schritt5.test.js && node tests/schritt6.test.js && node tests/schritt7.test.js && node tests/schritt8.test.js && node tests/schritt9.test.js && node tests/schritt10.test.js && node tests/schritt11.test.js && node tests/schritt12.test.js && node build.js && node tests/pwa.test.js",
     "build": "node build.js"
   },
   "keywords": [],

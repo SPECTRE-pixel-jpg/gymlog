@@ -36,7 +36,7 @@ test("einstellungen-speichern", async (page) => {
   assert.ok((await page.textContent("#meldung-einstellungen")).includes("Einstellungen gespeichert."));
   await page.reload();
   const e = await page.evaluate(() => daten.einstellungen);
-  assert.deepStrictEqual(e, { koerpergewicht: 62.5, satzZiel: 12, wochenZiel: 4, pauseSek: 120, thema: "original", sprache: "de" });
+  assert.deepStrictEqual(e, { koerpergewicht: 62.5, satzZiel: 12, wochenZiel: 4, pauseSek: 120, thema: "original", figur: "mann", sprache: "de" });
   await oeffne(page);
   assert.strictEqual(await page.inputValue("#set-gewicht"), "62,5");
 });
@@ -47,11 +47,44 @@ test("einstellungen-fehler", async (page) => {
   const text = await page.textContent("#tab-einstellungen");
   for (const t of ["Körpergewicht: bitte eine Zahl zwischen 30 und 250.", "Satz-Ziel: bitte eine ganze Zahl zwischen 1 und 40.", "Wochenziel: bitte eine ganze Zahl zwischen 1 und 7.", "Pausenzeit: bitte eine ganze Zahl zwischen 30 und 600 Sekunden."]) assert.ok(text.includes(t), t);
   assert.strictEqual(await page.locator("#tab-einstellungen .feld.ungueltig").count(), 4);
-  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", sprache: "de" });
+  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: "de" });
   // gültige Felder bleiben gültig, auch ein Komma bei ganzen Zahlen ist falsch
   await speichere(page, ["80", "2,5", "3", "90"]);
   assert.strictEqual(await page.locator("#tab-einstellungen .feld.ungueltig").count(), 1);
   assert.strictEqual((await page.evaluate(() => daten.einstellungen)).koerpergewicht, null);
+});
+
+test("themen-seite-und-getipptes", async (page) => {
+  await oeffne(page);
+  const knopf = page.locator('[data-aktion="einstellungen-speichern"]');
+  assert.strictEqual(await knopf.isVisible(), true, "Speichern ist immer da");
+  await page.fill("#set-gewicht", "80");
+  // Figur, Sprache und Thema wechseln: das Getippte bleibt stehen und ist noch nicht gespeichert
+  await page.click('[data-figur="frau"]');
+  await page.click('[data-sprache="en"]');
+  await page.click('[data-sprache="de"]');
+  await page.click('[data-aktion="themen"]');
+  assert.strictEqual((await page.textContent("#tab-einstellungen h2")).trim(), "Themen");
+  await page.click('[data-thema-wahl="ozean"]');
+  assert.strictEqual((await page.textContent("#tab-einstellungen h2")).trim(), "Themen", "bleibt auf der Seite");
+  await page.click('[data-aktion="themen-zurueck"]');
+  assert.ok((await page.textContent('[data-aktion="themen"]')).includes("Ozean"));
+  assert.strictEqual(await page.inputValue("#set-gewicht"), "80");
+  assert.strictEqual(await page.evaluate(() => daten.einstellungen.koerpergewicht), null);
+  await knopf.click();
+  assert.strictEqual(await page.evaluate(() => daten.einstellungen.koerpergewicht), 80);
+  // die Einstellungen öffnen sich danach wieder normal, nicht auf der Seite Themen
+  await page.click('[data-aktion="themen"]');
+  await page.click('nav.leiste button[data-tab="log"]');
+  await oeffne(page);
+  assert.strictEqual((await page.textContent("#tab-einstellungen h2")).trim(), "Einstellungen");
+});
+
+test("lizenzen-aufklappen", async (page) => {
+  await oeffne(page);
+  assert.strictEqual(await page.isVisible(".ueber-liste"), false);
+  await page.click(".lizenzen summary");
+  assert.strictEqual(await page.isVisible(".ueber-liste"), true);
 });
 
 test("pause-wirkt", async (page) => {
@@ -82,7 +115,7 @@ test("import-gueltig", async (page) => {
   const d = await page.evaluate(() => ({ t: daten.trainings.map((t) => t.id), l: daten.laufend, e: daten.einstellungen }));
   assert.deepStrictEqual(d.t, ["a", "b"]);
   assert.strictEqual(d.l, null);
-  assert.deepStrictEqual(d.e, { koerpergewicht: 70, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", sprache: "de" });
+  assert.deepStrictEqual(d.e, { koerpergewicht: 70, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: "de" });
   await page.click('nav.leiste button[data-tab="log"]');
   assert.ok((await page.textContent("#tab-log")).includes("01.11.2026") || (await page.textContent("#tab-log")).includes("Bankdrücken"));
 });
@@ -175,7 +208,7 @@ test("import-regeln-einstellungen", async (page) => {
   // fehlende Einstellungen bleiben leer (gerechnet wird dann mit den Standardwerten)
   await page.setInputFiles("#import-datei", datei({ trainings: [tr()], einstellungen: { satzZiel: 12 } }));
   await page.waitForSelector("#meldung-sicherung .erfolg");
-  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: 12, wochenZiel: null, pauseSek: null, thema: "original", sprache: "de" });
+  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: 12, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: "de" });
   assert.strictEqual(await page.evaluate(() => einstellung("wochenZiel")), 3);
 });
 

@@ -50,6 +50,7 @@
   :root {
     --fuellung: rgba(118, 118, 128, 0.12);  /* graue Flächen: Suchfeld, Stepper, Segment */
     --fuellung-stark: rgba(118, 118, 128, 0.2);
+    --gewicht: #0B7A7C;                     /* Körpergewicht in Log und Kalender, in jedem Thema anders als --orange */
     --rand: var(--trennlinie);              /* Trennlinie zwischen Zeilen */
     --linie: 1px;                           /* auf Retina-Displays 0,5 px wie in iOS (siehe unten) */
     --orange-weich: color-mix(in srgb, var(--orange) 10%, transparent);
@@ -66,6 +67,7 @@
     --r-karte: 22px; --r-klein: 12px; --r-pille: 999px;
     --pt: 1px;                              /* Schrift-Einheit: 17 * var(--pt) = Grundgröße 17 px */
   }
+  [data-thema="nacht"] { --gewicht: #4FC4C6; }
   /* Textgröße wie in iOS-Apps: Auf dem iPhone folgt die Schrift der Einstellung „Anzeige & Helligkeit → Textgröße“.
      Safari liefert die gewählte Grundgröße über -apple-system-body (Standard 17 px). Begrenzt auf 14 bis 23 px,
      damit das Layout hält; Leiste unten, Profil-Kreis und Segment-Umschalter bleiben fest wie in iOS. Andere Browser: immer 17 px. */
@@ -408,7 +410,24 @@
   .kal-wochentag { padding-bottom: 4px; font-size: calc(13 * var(--pt)); font-weight: 600; color: var(--gedimmt); }
   .kal-tag { display: grid; place-items: center; justify-self: center; width: 36px; height: 36px; padding: 0; font-size: calc(17 * var(--pt)); color: var(--text); background: none; border: none; border-radius: 50%; }
   .kal-tag.heute { font-weight: 700; color: var(--orange); }
+  .kal-tag.gewogen { font-weight: 600; color: var(--auf-akzent); background: var(--gewicht); }
   .kal-tag.trainiert { font-weight: 600; color: var(--auf-akzent); background: var(--orange); }
+  /* Training und Gewicht am selben Tag: Kreis in der Trainingsfarbe mit türkisem Punkt */
+  .kal-tag.trainiert.gewogen { position: relative; }
+  .kal-tag.trainiert.gewogen::after { content: ""; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; background: var(--gewicht); border: 2px solid var(--karte); border-radius: 50%; }
+  .kal-legende { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .kal-legende span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: var(--orange); border-radius: 50%; }
+  .kal-legende .gewogen::before { background: var(--gewicht); }
+  .log-gewicht { display: flex; align-items: center; gap: 12px; }
+  .log-gewicht > div { flex: 1; min-width: 0; }
+  .log-gewicht .log-datum, .log-gewicht .log-datum .gedimmt { color: var(--gewicht); }
+  .log-gewicht-wert { margin: 2px 0 0; font-size: calc(17 * var(--pt)); font-variant-numeric: tabular-nums; }
+  .log-gewicht .btn-text { flex-shrink: 0; font-size: calc(17 * var(--pt)); }
+  .start-gewicht { padding: 0 16px 14px 52px; }
+  .start-gewicht form { display: flex; align-items: center; gap: 10px; margin: 0; }
+  .start-gewicht .feld { flex: 1; min-width: 0; min-height: 44px; margin: 0; text-align: right; }
+  .start-gewicht .pille { flex-shrink: 0; margin: 0; }
+  .start-gewicht .meldung { margin: 10px 0 0; }
   .log-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; margin-bottom: 4px; }
   .log-datum { margin: 0; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--orange); font-variant-numeric: tabular-nums; }
   .log-datum .gedimmt { font-weight: 600; color: var(--orange); }
@@ -588,20 +607,28 @@
   /* ===== O. Einstellungen und Datensicherung ===== */
   .feld.ungueltig { color: var(--warnung) !important; box-shadow: inset 0 0 0 2px var(--warnung); }
   .feld-hinweis { margin: 0; padding: 0 16px 10px; font-size: calc(13 * var(--pt)); color: var(--warnung); }
-  /* Felder als Zeilen wie in den iOS-Einstellungen: Beschriftung links, Wert rechts in Grau */
-  .einst-karte { padding: 0; overflow: hidden; }
-  .einst-karte .karte-kopf-klein { margin: 0 0 0; padding: 14px 16px 12px; }
-  .einst-zeile { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; }
+  /* Wie die iOS-Einstellungen: grauer Gruppenname über der Karte, darin Zeilen mit Beschriftung links und Wert rechts */
+  .einst-gruppe { margin: 26px 16px 8px; font-size: calc(13 * var(--pt)); font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gedimmt); }
+  .editor-titel + .einst-gruppe { margin-top: 0; }
+  .einst-karte { margin: 0; padding: 0; overflow: hidden; }
+  .einst-zeile { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 16px; }
   .einst-zeile + .einst-zeile::before, .feld-hinweis + .einst-zeile::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
   .einst-zeile .feld-label { margin: 0; font-size: calc(17 * var(--pt)); font-weight: 400; letter-spacing: inherit; text-transform: none; color: var(--text); }
   .einst-zeile .feld { flex: 0 0 84px; width: 84px; min-height: 36px; padding: 0 10px; text-align: right; font-size: calc(17 * var(--pt)); color: var(--gedimmt); background: var(--fuellung); border-radius: 8px; }
   .einst-zeile .feld:focus { color: var(--text); }
-  .einst-karte #meldung-einstellungen, .einst-karte #meldung-sicherung { padding: 0 16px; }
-  .einst-karte .meldung { margin: 8px 0; }
-  .einst-karte .sprachen { margin: 0 16px 16px; }
-  .einst-karte .sprachen button { min-height: 36px; font-size: 15px; }
+  /* In den Einstellungen ohne graues Kästchen: Zahl und Einheit stehen rechts in der Zeile, antippbar ist die ganze Zeile */
+  .einst-karte label.einst-zeile { cursor: pointer; }
+  .einst-wert { display: flex; align-items: center; flex-shrink: 0; color: var(--gedimmt); font-size: calc(17 * var(--pt)); }
+  .einst-wert .feld { flex: 0 0 auto; width: calc(64 * var(--pt)); min-height: 44px; padding: 0; font-variant-numeric: tabular-nums; background: none; }
+  .einst-wert .feld.ungueltig { box-shadow: none; }   /* rote Zahl und Hinweis darunter reichen */
+  .einst-einheit { margin-left: 5px; }
+  .einst-wert .feld::placeholder { color: var(--pfeil); }
+  .einst-zeile:focus-within .einst-wert .feld { color: var(--akzent); }
+  .einst-karte .meldung { margin: 10px 16px 14px; }
+  .einst-karte .segment { flex: 0 1 190px; margin: 0; }
+  .einst-karte .segment button { min-height: 32px; font-size: 14px; }
   /* Farbthemen: kleine Vorschau je Thema (Verlauf, Symbolkachel, Karte), das gewählte mit Ring in der Akzentfarbe */
-  .themen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; padding: 8px 16px 18px; }
+  .themen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px; padding: 18px 16px 18px; }
   .thema { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; background: none; border: none; }
   .thema-muster { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1.1; overflow: hidden; background: linear-gradient(180deg, var(--grad) 0, var(--bg) 85%); border-radius: 16px; box-shadow: 0 0 0 var(--linie) var(--rand); outline: 2.5px solid transparent; outline-offset: 2px; transition: outline-color 0.25s var(--sanft); }
   .thema.aktiv .thema-muster { outline-color: var(--akzent); }
@@ -613,11 +640,16 @@
   .thema-name { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .thema.aktiv .thema-name { font-weight: 600; color: var(--text); }
   .einst-karte .einst-zeile + .zeile::before, .einst-karte .feld-hinweis + .zeile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: var(--linie) solid var(--rand); }
+  .einst-karte .einst-zeile + .zeile:not(.mittig)::before { left: 16px; }
   .zeile.mittig { justify-content: center; font-weight: 600; }
   .zeile.mittig .zeile-text { flex: 0 1 auto; }
-  .ueber-text { margin: 0; padding: 12px 16px 14px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
-  .ueber-text strong { display: block; margin-bottom: 2px; font-size: calc(17 * var(--pt)); font-weight: 600; color: var(--text); }
-  .ueber-liste { margin: 0; padding: 0 16px 14px 32px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .einst-fuss { margin: 8px 16px 0; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .lizenzen { margin-top: 26px; }
+  .lizenzen summary { list-style: none; cursor: pointer; }
+  .lizenzen summary::-webkit-details-marker { display: none; }
+  .lizenzen[open] .zeile-pfeil { transform: rotate(90deg); }
+  .ueber-liste { margin: 0; padding: 0 16px 14px; list-style: none; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .ueber-liste li + li { margin-top: 6px; }
 </style>
 <!-- Diagramm-Bibliothek mit fester Version; fehlt sie (kein Internet), zeigt die App einen Hinweis statt des Diagramms -->
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
@@ -657,6 +689,7 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
   <symbol id="i-wechsel" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H8"/><path d="m8 21-4-4 4-4"/><path d="M4 17h12"/></symbol>
   <symbol id="i-kalender-plus" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></symbol>
+  <symbol id="i-waage" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M7.5 11.5a4.8 4.8 0 0 1 9 0z"/><path d="m12 11.5 1.3-2.4"/></symbol>
   <symbol id="i-play-kreis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4z" fill="currentColor"/></symbol>
   <symbol id="i-flamme" viewBox="0 0 24 24"><path d="M12.9 2.2c.4 2.9-1 4.6-2.5 6.2C8.8 10.1 7 11.9 7 14.9 7 18.3 9.4 21 12.4 21c3.2 0 5.6-2.6 5.6-6.2 0-2.5-1.1-4.3-2.4-5.6-.1 1.5-.8 2.7-1.9 3.3.5-3.7-.2-7.1-.8-9.3z"/></symbol>
   <symbol id="i-pokal-voll" viewBox="0 0 24 24"><path d="M6.5 3h11v6.2a5.5 5.5 0 0 1-4.3 5.4V17h2.6c.7 0 1.2.5 1.2 1.2V21H7v-2.8c0-.7.5-1.2 1.2-1.2h2.6v-2.4a5.5 5.5 0 0 1-4.3-5.4z"/><path d="M2.6 4.6h2.9v2.6c0 .9.1 1.7.4 2.4A3.6 3.6 0 0 1 2.6 6z"/><path d="M21.4 4.6h-2.9v2.6c0 .9-.1 1.7-.4 2.4A3.6 3.6 0 0 0 21.4 6z"/></symbol>
@@ -1173,7 +1206,8 @@ const EN = {
   "Training läuft": "Workout in progress", "Deine Sätze sind gespeichert.": "Your sets are saved.", "Training fortsetzen": "Resume workout",
   "Der aktive Split „{name}“ hat keine Tage mehr.": "The active split “{name}” has no days left.", "Wähle einen Split und sieh jeden Tag, was ansteht.": "Pick a split and see what’s up next each day.",
   "Heute": "Today", "Noch kein Split aktiv": "No active split yet", "Split auswählen": "Choose split", "Dieser Tag hat keine Übungen mehr.": "This day has no exercises left.",
-  "Heute dran": "Up next", "{name} starten": "Start {name}", "Anderer Tag": "Different day", "Freies Training starten": "Start free workout", "Training nachtragen": "Log a past workout",
+  "Heute dran": "Up next", "{name} starten": "Start {name}", "Anderer Tag": "Different day", "Freies Training starten": "Start free workout", "Training nachtragen": "Log a past workout", "Gewicht eintragen": "Log weight", "Training": "Workout", "Diesen Gewichtseintrag wirklich löschen?": "Delete this weight entry?",
+  "{datum}, Gewicht": "{datum}, weight", "{datum}, Training und Gewicht": "{datum}, workout and weight",
   "Streak": "Streak", "{n} von {ziel}": "{n} of {ziel}", "{n} von {ziel} Trainings diese Woche": "{n} of {ziel} workouts this week",
   "Diese Woche": "This Week", "Ziele": "Goals", "Highlights": "Highlights",
   "heute": "today", "gestern": "yesterday", "vor {n} Tagen": "{n} days ago", "vor {n} Wochen": "{n} weeks ago", "vor {n} Monaten": "{n} months ago",
@@ -1253,8 +1287,8 @@ const EN = {
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Einstellungen
-  "Körper &amp; Ziele": "Body &amp; Goals", "Körpergewicht in kg": "Body weight in kg", "Satz-Ziel je Muskel und Woche": "Set goal per muscle and week", "Pause in Sekunden": "Rest in seconds", "Sprache": "Language",
-  "Design": "Design", "Farbthema": "Color theme", "Datensicherung": "Backup", "Daten exportieren": "Export data", "Daten importieren": "Import data", "Über": "About", "Daten bleiben nur in diesem Browser.": "Your data stays in this browser only.",
+  "Körper &amp; Ziele": "Body &amp; Goals", "Sätze je Muskel und Woche": "Sets per muscle and week", "Pause": "Rest", "Darstellung": "Appearance", "Sprache": "Language", "Muskelfigur": "Muscle Figure", "Männlich": "Male", "Weiblich": "Female",
+  "Themen": "Themes", "Datensicherung": "Backup", "Daten exportieren": "Export data", "Daten importieren": "Import data", "Über GymLog": "About GymLog", "Daten bleiben nur in diesem Browser.": "Your data stays in this browser only.",
   "Diagramme: Chart.js (MIT-Lizenz)": "Charts: Chart.js (MIT License)", "Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)": "Body figure: body-muscles by Ivan Vulović (Apache 2.0 License)", "Schrift: Inter von Rasmus Andersson (OFL-Lizenz)": "Font: Inter by Rasmus Andersson (OFL License)",
   "Einstellungen gespeichert.": "Settings saved.", "Sicherung exportiert.": "Backup exported.", "Diese Datei ist keine gültige GymLog-Sicherung.": "This file isn’t a valid GymLog backup.",
   "Ein Training läuft gerade. Es wird beim Import verworfen.": "A workout is in progress. It will be discarded by the import.", "Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})": "Replace all current data with the backup? ({anzahl})",
@@ -1347,6 +1381,9 @@ const ALTER_SCHLUESSEL = "gymlog_trainings";   // Speicherort der alten Version
 // Die globalen Daten (werden beim Start in ladeDaten gefüllt)
 let daten;
 
+// Muskelfigur in den Bereichen Start und Muskeln, wählbar in den Einstellungen (Anzeigename auf Deutsch, siehe T)
+const FIGUREN = { mann: "Männlich", frau: "Weiblich" };
+
 // Die sechs Farbthemen (Farbwerte stehen zentral im Stylesheet, Abschnitt A, unter [data-thema="..."])
 const FARBTHEMEN = { original: "Original", koralle: "Koralle", salbei: "Salbei", ozean: "Ozean", lavendel: "Lavendel", nacht: "Nacht" };
 
@@ -1368,8 +1405,8 @@ function standardDaten() {
     splits: [],
     aktiverSplitId: null,
     zyklen: [],     // Mesozyklen (Abschnitt 16b)
-    gewichte: [],   // eingetragenes Körpergewicht: { datum, kg }, älteste zuerst, je Tag höchstens eins
-    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", sprache: handySprache() },
+    gewichte: [],   // eingetragenes Körpergewicht: { datum, kg, auto? }, älteste zuerst, je Tag höchstens eins
+    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache() },
     laufend: null
   };
 }
@@ -1428,7 +1465,7 @@ function istObjekt(x) {
   return x !== null && typeof x === "object" && !Array.isArray(x);
 }
 
-// Gibt die geprüften Einstellungen zurück (fehlende = leer) oder null, wenn ein Wert nicht passt; ein unbekanntes Farbthema wird zum Original
+// Gibt die geprüften Einstellungen zurück (fehlende = leer) oder null, wenn ein Wert nicht passt; ein unbekanntes Farbthema wird zum Original, eine unbekannte Figur zur männlichen
 function pruefeEinstellungen(roh, version) {
   const e = standardDaten().einstellungen;
   e.sprache = "de";   // Daten von vor v0.5 haben keine Sprache: damals gab es die App nur auf Deutsch
@@ -1440,6 +1477,7 @@ function pruefeEinstellungen(roh, version) {
     e[f.key] = roh[f.key];
   }
   if (FARBTHEMEN[roh.thema]) e.thema = roh.thema;
+  if (FIGUREN[roh.figur]) e.figur = roh.figur;
   if (SPRACHEN[roh.sprache]) e.sprache = roh.sprache;
   // Daten von vor Version 2 hatten die Standardwerte fest eingetragen: wer nie etwas geändert hat, bekommt leere Felder
   const unveraendert = EINSTELLUNGS_FELDER.every(function (f) { return e[f.key] === null || e[f.key] === STANDARD_EINSTELLUNGEN[f.key]; });
@@ -1652,20 +1690,25 @@ function gueltigeGewichte(roh) {
   const liste = roh.filter(function (g) {
     return istObjekt(g) && typeof g.datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g.datum) && einstellungGueltig(EINSTELLUNGS_FELDER[0], g.kg);
   }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
-  return liste.filter(function (g, i) { return i === liste.length - 1 || liste[i + 1].datum !== g.datum; }).map(function (g) { return { datum: g.datum, kg: g.kg }; });
+  return liste.filter(function (g, i) { return i === liste.length - 1 || liste[i + 1].datum !== g.datum; }).map(function (g) { return g.auto === true ? { datum: g.datum, kg: g.kg, auto: true } : { datum: g.datum, kg: g.kg }; });
 }
 
 // Trägt das Körpergewicht für einen Tag ein (ein Eintrag vom selben Tag wird ersetzt). Beim allerersten Eintrag wird das bisherige
-// Gewicht aus den Einstellungen für die alten Trainings festgehalten.
+// Gewicht aus den Einstellungen für die alten Trainings festgehalten (auto = nicht selbst eingetragen, erscheint nicht in Log und Kalender).
 function trageGewichtEin(datum, kg) {
   const bisher = daten.einstellungen.koerpergewicht;
   if (daten.gewichte.length === 0 && bisher !== null && daten.trainings.length > 0) {
     const erster = trainingsChronologisch()[0].datum;
-    if (erster < datum) daten.gewichte.push({ datum: erster, kg: bisher });
+    if (erster < datum) daten.gewichte.push({ datum: erster, kg: bisher, auto: true });
   }
   daten.gewichte = gueltigeGewichte(daten.gewichte.filter(function (g) { return g.datum !== datum; }).concat([{ datum: datum, kg: kg }]));
   daten.einstellungen.koerpergewicht = gewichtAm();
   speichereDaten();
+}
+
+// Die selbst eingetragenen Gewichte (für Log und Kalender)
+function eigeneGewichte() {
+  return daten.gewichte.filter(function (g) { return g.auto !== true; });
 }
 
 // Löscht den Eintrag eines Tages
@@ -2024,7 +2067,7 @@ function zeigeTab(name) {
   // erst jetzt ist die Leiste wieder sichtbar und hat Maße
   setzeLinse();
   zeigeLiveLeiste();
-  if (name === "start") { startAndereOffen = false; zeigeStart(); }
+  if (name === "start") { startAndereOffen = false; startGewichtOffen = false; zeigeStart(); }
   if (name === "log") { kalenderMonat = null; zeigeLog(); }
   // fortschrittUebung steht in Abschnitt 13; zeigeTab läuft erst nach START, dann gibt es sie schon
   if (name === "fortschritt") { fortschrittUebung = null; zeigeFortschritt(); }
@@ -2152,6 +2195,7 @@ function kennzahlHtml(id, wert, einheit, label) {
     (einheit ? ' <small>' + einheit + '</small>' : '') + '</span> <span class="kennzahl-label">' + label + '</span></div>';
 }
 
+let startGewichtOffen = false;  // true, wenn auf der Startseite das Feld "Gewicht eintragen" offen ist
 let startAndereOffen = false;   // true, wenn auf der Startseite die Liste "Anderer Tag" offen ist
 
 // Inhalt der Heute-Karte (aufgebaut wie "Health Checklist"): kleiner grauer Kopf, Symbol links, Titel, Text und eine helle Pille
@@ -2177,7 +2221,7 @@ function heldInhaltHtml() {
     '<button id="btn-tag-starten" class="pille" data-aktion="tag-starten" data-tag="' + escapeHtml(tag.id) + '">' + T("{name} starten", { name: escapeHtml(splitName(tag.name)) }) + '</button>');
 }
 
-// Liste unter der Heute-Karte (wie "Show All Health Data"): anderer Tag, freies Training, nachtragen
+// Liste unter der Heute-Karte (wie "Show All Health Data"): anderer Tag, freies Training, nachtragen, Gewicht
 function startListeHtml() {
   const split = aktiverSplit();
   let html = '<div class="karte liste">';
@@ -2191,7 +2235,24 @@ function startListeHtml() {
     }
   }
   if (!daten.laufend) html += zeileHtml(' id="btn-start-training"', "play-kreis", T("Freies Training starten"));
-  return html + zeileHtml(' id="btn-nachtragen"', "kalender-plus", T("Training nachtragen")) + '</div>';
+  html += zeileHtml(' id="btn-nachtragen"', "kalender-plus", T("Training nachtragen"));
+  const kg = daten.einstellungen.koerpergewicht;
+  html += zeileHtml(' data-aktion="gewicht-oeffnen" aria-expanded="' + startGewichtOffen + '"', "waage", T("Gewicht eintragen"), kg === null ? "" : dezimal(kg) + "\u00a0kg");
+  if (startGewichtOffen) {
+    html += '<div class="start-gewicht"><form id="start-gewicht-form" novalidate><input id="start-kg" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-label="' + T("Heute in kg") + '" placeholder="' + T("Heute in kg") + '">' +
+      '<button class="pille">' + T("Eintragen") + '</button></form><div id="meldung-start-gewicht"></div></div>';
+  }
+  return html + '</div>';
+}
+
+// Trägt das Gewicht aus dem Feld der Startseite für heute ein (damit gilt es auch in den Einstellungen) oder zeigt den Fehler
+function tragStartGewichtEin() {
+  const zahl = parseZahl(document.getElementById("start-kg").value);
+  const feld = EINSTELLUNGS_FELDER[0];   // gleiche Grenzen wie in den Einstellungen
+  if (!einstellungGueltig(feld, zahl)) { zeigeMeldung("meldung-start-gewicht", T(feld.fehler), "fehler"); return; }
+  trageGewichtEin(datumText(new Date()), zahl);
+  startGewichtOffen = false;
+  zeigeStart();
 }
 
 // Die zwei Wochen-Karten (wie "Steps"): große Zahl links, rechts die letzten 7 Wochen als Mini-Balken
@@ -2215,13 +2276,14 @@ function wochenKartenHtml() {
     miniBalkenHtml(reihe.map(function (w) { return w.volumen; })) + '</span></button>';
 }
 
-// Zeichnet die Startseite wie die Health-Übersicht: Heute-Karte, Liste, "Diese Woche" und "Highlights"
+// Zeichnet die Startseite wie die Health-Übersicht: Heute-Karte, Liste, Muskeln, "Diese Woche" und "Highlights"
 function zeigeStart() {
   document.getElementById("tab-start").innerHTML =
     titelZeileHtml(T("Start")) + '<div id="meldung-start"></div>' + zyklusHinweisHtml() +
     '<div class="karte held">' + heldInhaltHtml() + '</div>' + startListeHtml() +
+    '<div class="karte" id="start-figur-karte">' + startFigurInhaltHtml() + '</div>' +
     '<p class="abschnitt"><span>' + T("Diese Woche") + '</span><button class="abschnitt-link" data-aktion="ziele">' + T("Ziele") + '</button></p>' + wochenKartenHtml() +
-    '<p class="abschnitt"><span>' + T("Highlights") + '</span></p>' + startHighlightsHtml();
+    '<p class="abschnitt"><span>' + T("Highlights") + '</span></p>' + rekordeKarteHtml();
 }
 
 // =====================================================================
@@ -2928,7 +2990,7 @@ function aktiverTab() {
 // Darf die App jetzt für ein Update neu laden? Nur wenn nichts offen ist, das dabei verloren ginge oder stört:
 // kein laufendes Training, kein Editor, keine Einstellungen, keine Übungsauswahl (die Offline-App fragt das, siehe build.js)
 function appIstRuhig() {
-  return !daten.laufend && auswahlCallback === null && ["start", "log", "fortschritt", "muskeln", "splits"].indexOf(aktiverTab()) >= 0;
+  return !daten.laufend && auswahlCallback === null && !(aktiverTab() === "start" && startGewichtOffen) && ["start", "log", "fortschritt", "muskeln", "splits"].indexOf(aktiverTab()) >= 0;
 }
 
 // Baut den Text "Mi., 16.12.2026" (auf Englisch "Wed, 16 Dec 2026") aus "2026-12-16"
@@ -2956,13 +3018,20 @@ function logKarteHtml(t) {
   return html;
 }
 
-// Zeichnet den Log: neueste Trainings zuerst, oder einen Hinweis wenn er leer ist
+// Baut die Karte eines eingetragenen Körpergewichts für den Log
+function logGewichtHtml(g) {
+  const teile = logDatumText(g.datum).split("\u00a0");
+  return '<div class="karte log-gewicht" data-datum="' + g.datum + '"><div><p class="log-datum"><span class="gedimmt">' + escapeHtml(teile[0]) + '\u00a0</span>' + escapeHtml(teile[1]) + '</p>' +
+    '<p class="log-gewicht-wert">' + T("Körpergewicht") + ' ' + dezimal(g.kg) + '\u00a0kg</p></div>' +
+    '<button class="btn btn-text t-gefahr" data-aktion="gewicht-loeschen" data-datum="' + g.datum + '">' + T("Löschen") + '</button></div>';
+}
+
 let kalenderMonat = null;   // gezeigter Monat im Kalender als "JJJJ-MM" (null = aktueller Monat)
 
-// Grenzen des Kalenders: frühestens der Monat des ersten Trainings, spätestens der aktuelle (oder ein späterer nachgetragener) Monat
+// Grenzen des Kalenders: frühestens der Monat des ersten Trainings oder Gewichts, spätestens der aktuelle (oder ein späterer nachgetragener) Monat
 function kalenderGrenzen() {
   const jetzt = datumText(new Date()).slice(0, 7);
-  const monate = daten.trainings.map(function (t) { return t.datum.slice(0, 7); });
+  const monate = daten.trainings.concat(eigeneGewichte()).map(function (t) { return t.datum.slice(0, 7); });
   return { von: monate.reduce(function (a, b) { return b < a ? b : a; }, jetzt), bis: monate.reduce(function (a, b) { return b > a ? b : a; }, jetzt), jetzt: jetzt };
 }
 
@@ -2972,7 +3041,7 @@ function monatPlus(monat, n) {
   return datumText(d).slice(0, 7);
 }
 
-// Baut den Monatskalender für den Log: Wochentage Mo bis So, Trainingstage gefüllt, heute farbig
+// Baut den Monatskalender für den Log: Wochentage Mo bis So, Trainingstage und Tage mit Gewicht gefüllt, heute farbig
 function kalenderHtml() {
   const g = kalenderGrenzen();
   const monat = kalenderMonat || g.jetzt;
@@ -2982,22 +3051,26 @@ function kalenderHtml() {
   const heute = datumText(new Date());
   const trainingsTage = {};
   daten.trainings.forEach(function (t) { trainingsTage[t.datum] = (trainingsTage[t.datum] || 0) + 1; });
+  const gewichtsTage = {};
+  eigeneGewichte().forEach(function (g) { gewichtsTage[g.datum] = true; });
   const titel = erster.toLocaleDateString(gebiet(), { month: "long", year: "numeric" });
   const anzahl = daten.trainings.filter(function (t) { return t.datum.slice(0, 7) === monat; }).length;
   let zellen = (sprache() === "en" ? "MTWTFSS" : "MDMDFSS").split("").map(function (w) { return '<span class="kal-wochentag">' + w + '</span>'; }).join("");
   for (let i = 0; i < versatz; i++) zellen += '<span></span>';
   for (let tag = 1; tag <= tageImMonat; tag++) {
     const datum = monat + "-" + String(tag).padStart(2, "0");
-    const klassen = "kal-tag" + (trainingsTage[datum] ? " trainiert" : "") + (datum === heute ? " heute" : "");
-    zellen += trainingsTage[datum]
-      ? '<button class="' + klassen + '" data-aktion="kal-tag" data-datum="' + datum + '" aria-label="' + T("{datum}, Training", { datum: datumKurz(datum) }) + '">' + tag + '</button>'
+    const klassen = "kal-tag" + (trainingsTage[datum] ? " trainiert" : "") + (gewichtsTage[datum] ? " gewogen" : "") + (datum === heute ? " heute" : "");
+    const inhalt = trainingsTage[datum] ? (gewichtsTage[datum] ? T("{datum}, Training und Gewicht", { datum: datumKurz(datum) }) : T("{datum}, Training", { datum: datumKurz(datum) })) : T("{datum}, Gewicht", { datum: datumKurz(datum) });
+    zellen += trainingsTage[datum] || gewichtsTage[datum]
+      ? '<button class="' + klassen + '" data-aktion="kal-tag" data-datum="' + datum + '" aria-label="' + inhalt + '">' + tag + '</button>'
       : '<span class="' + klassen + '">' + tag + '</span>';
   }
   return '<div class="karte kalender" id="log-kalender" data-monat="' + monat + '"><div class="kal-kopf">' +
     '<h3 class="kal-titel">' + titel + '<span class="karte-meta">' + mehrzahl(anzahl, "{n} Training", "{n} Trainings") + '</span></h3>' +
     '<button class="kal-pfeil" data-aktion="kal-zurueck" aria-label="' + T("Vorheriger Monat") + '"' + (monat <= g.von ? " disabled" : "") + '>' + icon("zurueck") + '</button>' +
     '<button class="kal-pfeil kal-vor" data-aktion="kal-vor" aria-label="' + T("Nächster Monat") + '"' + (monat >= g.bis ? " disabled" : "") + '>' + icon("pfeil") + '</button></div>' +
-    '<div class="kal-raster">' + zellen + '</div></div>';
+    '<div class="kal-raster">' + zellen + '</div>' +
+    (eigeneGewichte().length > 0 ? '<div class="kal-legende"><span>' + T("Training") + '</span><span class="gewogen">' + T("Gewicht") + '</span></div>' : "") + '</div>';
 }
 
 // Zeichnet nur den Kalender neu (Monat wechseln, ohne die Liste neu zu bauen)
@@ -3009,18 +3082,23 @@ function wechsleKalenderMonat(n) {
   document.getElementById("log-kalender").outerHTML = kalenderHtml();
 }
 
+// Zeichnet den Log: Kalender, dann Trainings und Gewichte (neueste zuerst), oder einen Hinweis wenn er leer ist
 function zeigeLog() {
   let html = titelZeileHtml(T("Log"), kapselKnopfHtml("nachtragen", "plus", T("Training nachtragen"))) +
     '<div id="meldung-log"></div>';
-  if (daten.trainings.length > 0) html += kalenderHtml();
-  if (daten.trainings.length === 0) {
+  const gewichte = eigeneGewichte();
+  if (daten.trainings.length === 0 && gewichte.length === 0) {
     html += leerHtml("log", T("Noch keine Trainings gespeichert."), '<button class="btn btn-akzent" data-aktion="nachtragen">' + T("Training nachtragen") + '</button>');
   } else {
     const sortiert = daten.trainings.slice().sort(function (a, b) {
       if (a.datum !== b.datum) return a.datum < b.datum ? 1 : -1;
       return a.id < b.id ? 1 : (a.id > b.id ? -1 : 0);
     });
-    html += sortiert.map(logKarteHtml).join("");
+    // jedes Gewicht kommt an seine Stelle nach Datum, am selben Tag unter das Training
+    const karten = sortiert.map(function (t) { return { datum: t.datum, html: logKarteHtml(t) }; })
+      .concat(gewichte.map(function (g) { return { datum: g.datum, html: logGewichtHtml(g) }; }))
+      .sort(function (a, b) { return a.datum === b.datum ? 0 : a.datum < b.datum ? 1 : -1; });
+    html += kalenderHtml() + karten.map(function (k) { return k.html; }).join("");
   }
   document.getElementById("tab-log").innerHTML = html;
 }
@@ -3164,10 +3242,11 @@ document.getElementById("tab-log").addEventListener("click", function (e) {
   if (aktion === "nachtragen") oeffneEditor(null);
   else if (aktion === "bearbeiten") oeffneEditor(knopf.dataset.id);
   else if (aktion === "loeschen" && confirm(T("Dieses Training wirklich löschen?"))) loescheTraining(knopf.dataset.id);
+  else if (aktion === "gewicht-loeschen" && confirm(T("Diesen Gewichtseintrag wirklich löschen?"))) { loescheGewicht(knopf.dataset.datum); zeigeLog(); }
   else if (aktion === "kal-zurueck") wechsleKalenderMonat(-1);
   else if (aktion === "kal-vor") wechsleKalenderMonat(1);
   else if (aktion === "kal-tag") {
-    const karte = document.querySelector('#tab-log .log-karte[data-datum="' + knopf.dataset.datum + '"]');
+    const karte = document.querySelector('#tab-log .karte[data-datum="' + knopf.dataset.datum + '"]');
     if (karte) karte.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 });
@@ -4551,6 +4630,78 @@ let figurSeite = "vorne";        // welche Seite die kleine Figur auf der Starts
 let figurMuskelDaten = [];       // muskelUebersicht des Zeitraums im Tab Muskeln (für den Info-Text beim Antippen)
 let figurHervorTimer = null;     // Timer, der die Hervorhebung der Listenzeile wieder entfernt
 
+// ----- Weibliche Figur: dieselben Flächen wie bei der männlichen, nur zur weiblichen Form verschoben -----
+
+// Breite des Rumpfs und der Beine je Höhe [y, Faktor]: schmale Schultern und Taille, breites Becken, schlanke Waden
+const FRAU_BREITE = [[0, 0.9], [9, 0.88], [12, 0.76], [15, 0.8], [22, 0.82], [27, 0.77], [31, 0.75], [35, 0.9], [40, 1.05], [46, 1.05], [51, 1.04], [58, 0.97], [66, 0.9], [76, 0.86], [93, 0.86]];
+// Mittellinie der Arme je Höhe [y, Abstand zur Körpermitte vorher, nachher]; die Arme rücken an die schmaleren Schultern
+const FRAU_ARM = {
+  vorne: [[15, 8, 6.45], [20, 9.2, 7.5], [25, 9.5, 8.2], [31, 11, 10.2], [43, 12.4, 12.6], [50, 12.4, 12.7]],
+  hinten: [[15, 9, 7.2], [20, 10.6, 8.65], [25, 10.6, 8.95], [31, 12, 10.9], [43, 12.7, 12.7], [50, 12.7, 12.8]]
+};
+// Eigene Flächen als Punkte [Abstand zur Körpermitte, y]: untere Brust mit weiblicher Form
+const FRAU_BRUST = [[0.65, 19.75], [5.9, 21.75], [6.35, 23.3], [6, 25], [4.8, 26.3], [3.2, 26.5], [1.5, 25.6], [0.65, 24.1]];
+// Haare bis zum Kinn: vorne eine Strähne je Seite, hinten eine Fläche über Kopf und Ohren
+const FRAU_STRAEHNE = [[3.45, 4.3], [4.05, 3.3], [4.65, 6.4], [4.75, 9.6], [4.1, 12.4], [2.95, 11.9], [3.5, 8.6]];
+const FRAU_HAAR = [[0, 0], [2.5, 0.5], [3.9, 2.7], [4.65, 6.4], [4.75, 9.6], [4.1, 12.4], [2, 12.8], [0, 12.4], [-2, 12.8], [-4.1, 12.4], [-4.75, 9.6], [-4.65, 6.4], [-3.9, 2.7], [-2.5, 0.5]];
+
+// Liest aus einer Tabelle [[y, wert, ...]] den Wert in Spalte s auf Höhe y (dazwischen gleichmäßig)
+function tabellenWert(tabelle, y, s) {
+  if (y <= tabelle[0][0]) return tabelle[0][s];
+  for (let i = 1; i < tabelle.length; i++) {
+    const a = tabelle[i - 1], b = tabelle[i];
+    if (y <= b[0]) return a[s] + (b[s] - a[s]) * (y - a[0]) / (b[0] - a[0]);
+  }
+  return tabelle[tabelle.length - 1][s];
+}
+
+// Wandelt einen SVG-Pfad (m, l, h, v, c, z) in feste Koordinaten um und verschiebt dabei jeden Punkt mit punkt(x, y)
+function verschiebePfad(pfad, punkt) {
+  const teile = pfad.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g);
+  let aus = "", befehl = "", x = 0, y = 0, startX = 0, startY = 0, i = 0;
+  const setze = function (px, py) { const p = punkt(px, py); return p[0].toFixed(2) + "," + p[1].toFixed(2) + " "; };
+  while (i < teile.length) {
+    if (/^[a-zA-Z]$/.test(teile[i])) befehl = teile[i++];
+    const art = befehl.toLowerCase(), relativ = befehl === art;
+    if (art === "z") { aus += "Z"; x = startX; y = startY; continue; }
+    const zahl = function () { return Number(teile[i++]); };
+    if (art === "c") {
+      const p = [zahl(), zahl(), zahl(), zahl(), zahl(), zahl()].map(function (n, k) { return relativ ? n + (k % 2 ? y : x) : n; });
+      aus += "C" + setze(p[0], p[1]) + setze(p[2], p[3]) + setze(p[4], p[5]);
+      x = p[4]; y = p[5];
+      continue;
+    }
+    if (art !== "v") x = zahl() + (relativ ? x : 0);
+    if (art !== "h") y = zahl() + (relativ ? y : 0);
+    aus += (art === "m" ? "M" : "L") + setze(x, y);
+    if (art === "m") { startX = x; startY = y; befehl = relativ ? "l" : "L"; }   // weitere Zahlen nach m sind Linien
+  }
+  return aus;
+}
+
+// Baut die Flächen der weiblichen Figur einer Seite aus denen der männlichen (gleiche IDs, also gleiche Muskeln)
+function frauFlaechen(vorne) {
+  const mitte = vorne ? 15.86 : 52.5;
+  const flaeche = function (punkte, seite) {
+    return "M" + punkte.map(function (p) { return (mitte + seite * p[0]).toFixed(2) + "," + p[1]; }).join("L") + "Z";
+  };
+  const flaechen = (vorne ? BodyMuscles.FRONT_MUSCLES : BodyMuscles.BACK_MUSCLES).map(function (m) {
+    if (m.id.indexOf("chest-lower") === 0) return { id: m.id, path: flaeche(FRAU_BRUST, /left$/.test(m.id) ? 1 : -1) };
+    const arm = /^(shoulder-side|deltoid|biceps|triceps|forearm|elbow|hand)/.test(m.id);
+    const bauch = /^(serratus|abs|obliques)/.test(m.id);
+    return { id: m.id, path: verschiebePfad(m.path, function (x, y) {
+      const seite = x < mitte ? -1 : 1, abstand = Math.abs(x - mitte);
+      const tabelle = FRAU_ARM[vorne ? "vorne" : "hinten"];
+      const neu = arm ? tabellenWert(tabelle, y, 2) + (abstand - tabellenWert(tabelle, y, 1)) * 0.74 : abstand * tabellenWert(FRAU_BREITE, y, 1);
+      // der Bauch beginnt erst unter der Brust
+      return [mitte + seite * neu, bauch && y < 34 ? 34 - (34 - y) * 0.76 : y];
+    }) };
+  });
+  if (vorne) flaechen.push({ id: "hair-left", path: flaeche(FRAU_STRAEHNE, 1) }, { id: "hair-right", path: flaeche(FRAU_STRAEHNE, -1) });
+  else flaechen.push({ id: "hair", path: flaeche(FRAU_HAAR, 1) });
+  return flaechen;
+}
+
 // Gibt den Muskel zur body-muscles-ID zurück (z. B. "lats-mid-left" gibt "Rücken (Lat)") oder null für neutrale Körperteile
 function muskelFuerFigurId(id) {
   const schluessel = Object.keys(FIGUR_ZUORDNUNG).find(function (k) { return id === k || id.indexOf(k + "-") === 0; });
@@ -4563,7 +4714,8 @@ function figurSvg(seite, staerken, groesse) {
   const vorne = seite === "vorne";
   const gross = groesse === "gross";
   const f = figurFarben();
-  const pfade = (vorne ? BodyMuscles.FRONT_MUSCLES : BodyMuscles.BACK_MUSCLES).map(function (m) {
+  const flaechen = daten.einstellungen.figur === "frau" ? frauFlaechen(vorne) : vorne ? BodyMuscles.FRONT_MUSCLES : BodyMuscles.BACK_MUSCLES;
+  const pfade = flaechen.map(function (m) {
     const muskel = muskelFuerFigurId(m.id);
     if (!muskel) return '<path d="' + m.path + '" fill="' + f.neutral + '"/>';
     const s = staerken[muskel] || 0;
@@ -4682,11 +4834,6 @@ function startFigurInhaltHtml() {
     figurSvg(figurSeite, staerken, "klein") + '<span class="figur-seite">' + T(figurSeite) + icon("drehen") + '</span></button></div>';
 }
 
-// Die Highlights der Startseite: Muskeln der Woche und Rekorde, jeweils über die ganze Breite
-function startHighlightsHtml() {
-  return '<div class="karte" id="start-figur-karte">' + startFigurInhaltHtml() + '</div>' + rekordeKarteHtml();
-}
-
 // Dreht die kleine Figur der Startseite zwischen vorne und hinten
 function drehStartFigur() {
   figurSeite = figurSeite === "vorne" ? "hinten" : "vorne";
@@ -4697,44 +4844,78 @@ function drehStartFigur() {
 // 19. EINSTELLUNGEN und DATENSICHERUNG (Ziele speichern, Export, Import, Über)
 // =====================================================================
 
-// Baut ein Eingabefeld der Einstellungen mit Beschriftung und (leerem) Fehlerhinweis
-function einstellungsFeldHtml(f, label) {
-  return '<div class="einst-zeile"><label class="feld-label" for="' + f.id + '">' + label + '</label>' +
-    '<input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key])) + '"></div>' +
+// Baut eine Zeile mit Eingabefeld: Beschriftung links, Zahl und Einheit rechts, darunter der (leere) Fehlerhinweis
+function einstellungsFeldHtml(f, label, einheit) {
+  return '<label class="einst-zeile" for="' + f.id + '"><span class="feld-label">' + label + '</span>' +
+    '<span class="einst-wert"><input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" placeholder="–" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key])) + '">' + (einheit ? '<span class="einst-einheit">' + einheit + '</span>' : "") + '</span></label>' +
     '<p class="feld-hinweis" id="' + f.id + '-hinweis" hidden></p>';
 }
 
-// Zeichnet den Tab Einstellungen: Ziele, Datensicherung und Über
+// Baut eine Zeile mit Umschalter rechts (Sprache, Muskelfigur); knoepfe = [{ id, name, attr }]
+function einstellungsWahlHtml(label, knoepfe, gewaehlt) {
+  return '<div class="einst-zeile"><span class="feld-label">' + label + '</span><div class="segment" role="radiogroup" aria-label="' + label + '">' +
+    knoepfe.map(function (k) {
+      const an = k.id === gewaehlt;
+      return '<button role="radio" aria-checked="' + an + '" class="' + (an ? "aktiv" : "") + '"' + k.attr + '>' + k.name + '</button>';
+    }).join("") + '</div></div>';
+}
+
+// Zeichnet den Tab Einstellungen: Ziele, Darstellung, Datensicherung und Lizenzen
 function zeigeEinstellungen() {
   const f = EINSTELLUNGS_FELDER;
   const zurueck = T(TAB_TITEL[einstellungenVon] || "Start");
-  // wie die iOS-Einstellungen: Gruppen mit kleinem grauem Kopf, Zeilen mit Beschriftung links und Wert rechts
+  const gruppe = function (name) { return '<h3 class="einst-gruppe">' + name + '</h3>'; };
   document.getElementById("tab-einstellungen").innerHTML =
     '<button class="zurueck" data-aktion="einstellungen-zurueck">' + icon("zurueck") + escapeHtml(zurueck) + '</button>' +
     '<h2 class="editor-titel">' + T("Einstellungen") + '</h2>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Körper &amp; Ziele") + '</div>' +
-    einstellungsFeldHtml(f[0], T("Körpergewicht in kg")) + einstellungsFeldHtml(f[1], T("Satz-Ziel je Muskel und Woche")) +
-    einstellungsFeldHtml(f[2], T("Trainings pro Woche")) + einstellungsFeldHtml(f[3], T("Pause in Sekunden")) +
+    gruppe(T("Körper &amp; Ziele")) + '<div class="karte einst-karte">' +
+    einstellungsFeldHtml(f[0], T("Körpergewicht"), "kg") + einstellungsFeldHtml(f[1], T("Sätze je Muskel und Woche"), "") +
+    einstellungsFeldHtml(f[2], T("Trainings pro Woche"), "") + einstellungsFeldHtml(f[3], T("Pause"), "s") +
     zeileHtml(' data-aktion="einstellungen-speichern"', null, T("Speichern"), "", "blau mittig", true) +
     '<div id="meldung-einstellungen"></div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Sprache") + '</div><div class="segment sprachen" role="radiogroup" aria-label="' + T("Sprache") + '">' +
-    Object.keys(SPRACHEN).map(function (id) {
-      const an = sprache() === id;
-      return '<button role="radio" lang="' + id + '" aria-checked="' + an + '" class="' + (an ? "aktiv" : "") + '" data-aktion="sprache" data-sprache="' + id + '">' + SPRACHEN[id] + '</button>';
-    }).join("") + '</div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Design") + '</div><div class="themen" role="radiogroup" aria-label="' + T("Farbthema") + '">' +
+    gruppe(T("Darstellung")) + '<div class="karte einst-karte">' +
+    einstellungsWahlHtml(T("Sprache"), Object.keys(SPRACHEN).map(function (id) {
+      return { id: id, name: SPRACHEN[id], attr: ' lang="' + id + '" data-aktion="sprache" data-sprache="' + id + '"' };
+    }), sprache()) +
+    einstellungsWahlHtml(T("Muskelfigur"), Object.keys(FIGUREN).map(function (id) {
+      return { id: id, name: T(FIGUREN[id]), attr: ' data-aktion="figur" data-figur="' + id + '"' };
+    }), daten.einstellungen.figur) +
+    zeileHtml(' data-aktion="themen"', null, T("Themen"), T(FARBTHEMEN[daten.einstellungen.thema])) + '</div>' +
+    gruppe(T("Datensicherung")) + '<div class="karte einst-karte">' +
+    zeileHtml(' data-aktion="export"', "export", T("Daten exportieren"), "", "blau", true) +
+    zeileHtml(' data-aktion="import"', "import", T("Daten importieren"), "", "blau", true) +
+    '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div></div>' +
+    '<p class="einst-fuss">' + T("Daten bleiben nur in diesem Browser.") + '</p>' +
+    '<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">' + T("Über GymLog") + '</span><svg class="icon zeile-pfeil" aria-hidden="true"><use href="#i-pfeil"></use></svg></summary>' +
+    '<ul class="ueber-liste"><li>' + T("Diagramme: Chart.js (MIT-Lizenz)") + '</li><li>' + T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)") + '</li><li>' + T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)") + '</li></ul></details>';
+}
+
+// Liest die vier Felder so, wie sie gerade dastehen (auch noch nicht Gespeichertes)
+function getippteEinstellungen() {
+  return EINSTELLUNGS_FELDER.map(function (f) { return document.getElementById(f.id).value; });
+}
+
+// Zeichnet die Einstellungen neu (nach Sprache, Figur oder der Seite Themen) und setzt Getipptes wieder ein
+function zeichneEinstellungenNeu(getippt) {
+  zeigeEinstellungen();
+  EINSTELLUNGS_FELDER.forEach(function (f, i) { document.getElementById(f.id).value = getippt[i]; });
+}
+
+let themenGetippt = [];   // Getipptes in den Einstellungen, solange die Seite Themen offen ist
+let themenScroll = 0;     // Scrollposition der Einstellungen vor dem Öffnen der Seite Themen
+
+// Zeichnet die Unterseite Themen (im Bereich Einstellungen): eine Vorschau je Farbthema
+function zeigeThemen() {
+  document.getElementById("tab-einstellungen").innerHTML =
+    '<button class="zurueck" data-aktion="themen-zurueck">' + icon("zurueck") + T("Einstellungen") + '</button>' +
+    '<h2 class="editor-titel">' + T("Themen") + '</h2>' +
+    '<div class="karte einst-karte"><div class="themen" role="radiogroup" aria-label="' + T("Themen") + '">' +
     Object.keys(FARBTHEMEN).map(function (id) {
       const an = daten.einstellungen.thema === id;
       return '<button class="thema' + (an ? " aktiv" : "") + '" role="radio" aria-checked="' + an + '" data-aktion="thema" data-thema-wahl="' + id + '">' +
         '<span class="thema-muster" data-thema="' + id + '"><span class="thema-kachel"></span><span class="thema-karte"><span></span><span></span></span></span>' +
         '<span class="thema-name">' + T(FARBTHEMEN[id]) + '</span></button>';
-    }).join("") + '</div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Datensicherung") + '</div>' +
-    zeileHtml(' data-aktion="export"', "export", T("Daten exportieren"), "", "blau", true) +
-    zeileHtml(' data-aktion="import"', "import", T("Daten importieren"), "", "blau", true) +
-    '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div></div>' +
-    '<div class="karte einst-karte"><div class="karte-kopf-klein">' + T("Über") + '</div><p class="ueber-text"><strong>GymLog</strong>' + T("Daten bleiben nur in diesem Browser.") + '</p>' +
-    '<ul class="ueber-liste"><li>' + T("Diagramme: Chart.js (MIT-Lizenz)") + '</li><li>' + T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)") + '</li><li>' + T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)") + '</li></ul></div>';
+    }).join("") + '</div></div>';
 }
 
 // Prüft die Felder und speichert sie; ungültige Felder werden rot mit Hinweis markiert, dann wird nichts gespeichert
@@ -4813,17 +4994,33 @@ document.getElementById("tab-einstellungen").addEventListener("click", function 
   if (knopf.dataset.aktion === "einstellungen-speichern") speichereEinstellungen();
   else if (knopf.dataset.aktion === "einstellungen-zurueck") zeigeTab(einstellungenVon);
   else if (knopf.dataset.aktion === "sprache") {
+    const getippt = getippteEinstellungen();
     daten.einstellungen.sprache = knopf.dataset.sprache;
     speichereDaten();
     wendeSpracheAn();
-    zeigeEinstellungen();
+    zeichneEinstellungenNeu(getippt);
     zeigeLiveLeiste();
+  }
+  else if (knopf.dataset.aktion === "figur") {
+    daten.einstellungen.figur = knopf.dataset.figur;
+    speichereDaten();
+    zeichneEinstellungenNeu(getippteEinstellungen());
   }
   else if (knopf.dataset.aktion === "thema") {
     daten.einstellungen.thema = knopf.dataset.themaWahl;
     speichereDaten();
     wendeThemaAn(daten.einstellungen.thema);
-    zeigeEinstellungen();
+    zeigeThemen();
+  }
+  else if (knopf.dataset.aktion === "themen") {
+    themenGetippt = getippteEinstellungen();
+    themenScroll = window.scrollY;
+    zeigeThemen();
+    window.scrollTo(0, 0);
+  }
+  else if (knopf.dataset.aktion === "themen-zurueck") {
+    zeichneEinstellungenNeu(themenGetippt);
+    window.scrollTo(0, themenScroll);
   }
   else if (knopf.dataset.aktion === "export") exportiereDaten();
   else if (knopf.dataset.aktion === "import") document.getElementById("import-datei").click();
@@ -4939,6 +5136,11 @@ document.getElementById("tab-start").addEventListener("click", function (e) {
   else if (e.target.closest("#btn-nachtragen")) oeffneEditor(null);
   else if (knopf && knopf.dataset.aktion === "tag-starten") starteSplitTag(daten.aktiverSplitId, knopf.dataset.tag);
   else if (knopf && knopf.dataset.aktion === "anderer-tag") { startAndereOffen = !startAndereOffen; zeigeStart(); }
+  else if (knopf && knopf.dataset.aktion === "gewicht-oeffnen") {
+    startGewichtOffen = !startGewichtOffen;
+    zeigeStart();
+    if (startGewichtOffen) document.getElementById("start-kg").focus();
+  }
   else if (knopf && knopf.dataset.aktion === "split-waehlen") zeigeTab("splits");
   else if (knopf && knopf.dataset.aktion === "figur-drehen") drehStartFigur();
   else if (knopf && knopf.dataset.aktion === "zum-log") zeigeTab("log");
@@ -4949,6 +5151,12 @@ document.getElementById("tab-start").addEventListener("click", function (e) {
     klickOffeneWochen(knopf.dataset.aktion === "zyklus-nachholen");
     zeigeStart();
   }
+});
+
+// Gewicht eintragen: Knopf oder Eingabetaste
+document.getElementById("tab-start").addEventListener("submit", function (e) {
+  e.preventDefault();
+  tragStartGewichtEin();
 });
 
 // Ein unterbrochenes Training fortsetzen oder verwerfen, dann den ersten Bereich zeigen

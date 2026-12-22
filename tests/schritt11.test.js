@@ -331,7 +331,7 @@ test("gewicht-alte-trainings-bleiben", async (page) => {
   await page.click("#btn-einstellungen");
   await page.fill("#set-gewicht", "76");
   await page.click('[data-aktion="einstellungen-speichern"]');
-  assert.deepStrictEqual(await page.evaluate(() => daten.gewichte), [{ datum: "2026-12-01", kg: 80 }, { datum: "2026-12-16", kg: 76 }]);
+  assert.deepStrictEqual(await page.evaluate(() => daten.gewichte), [{ datum: "2026-12-01", kg: 80, auto: true }, { datum: "2026-12-16", kg: 76 }]);
   assert.deepStrictEqual(await page.evaluate(() => [bestleistungen("klimmzuege").einsRM.wert, berechneVolumen(daten.trainings[0])]), vorher);
   assert.strictEqual(await page.evaluate(() => kgEffektiv("klimmzuege", 0)), 76);
   await page.reload();

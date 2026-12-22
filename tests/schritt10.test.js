@@ -64,7 +64,7 @@ test("jeder-text-hat-eine-uebersetzung", async (page) => {
   for (const m of code.matchAll(new RegExp("\\bmehrzahl\\([^\"]*?" + S + ", " + S, "g"))) { lies(m[1]); lies(m[2]); }
   for (const m of code.matchAll(/data-t(?:-label|-platzhalter)?="([^"]+)"/g)) texte.add(m[1]);
   assert.ok(texte.size > 200, "nur " + texte.size + " Texte gefunden");
-  const daten = await page.evaluate(() => [].concat(MUSKELN, GERAETE, UEBUNGEN.map((u) => u.name), vorlagenNamen(), Object.values(FARBTHEMEN), Object.values(TAB_TITEL), EINSTELLUNGS_FELDER.map((f) => f.fehler),
+  const daten = await page.evaluate(() => [].concat(MUSKELN, GERAETE, UEBUNGEN.map((u) => u.name), vorlagenNamen(), Object.values(FARBTHEMEN), Object.values(FIGUREN), Object.values(TAB_TITEL), EINSTELLUNGS_FELDER.map((f) => f.fehler),
     Object.values(ZYKLUS_ZIELE).flatMap((z) => [z.name, z.text]), Object.values(VORSCHLAG_GRUND)));
   daten.forEach((t) => texte.add(t));
   const en = await page.evaluate(() => EN);
