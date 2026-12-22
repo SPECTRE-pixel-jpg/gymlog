@@ -93,7 +93,7 @@ test("serie", async (page) => {
 test("muskel-haeufigkeit", async (page) => {
   await legeTraining(page, "a", "2026-12-14", "bankdruecken", [[8, 60]]);
   await legeTraining(page, "b", "2026-12-15", "bankdruecken", [[8, 60]]);
-  const r = await page.evaluate(() => muskelHaeufigkeit("2026-12-14", "2026-12-20"));
+  const r = await page.evaluate(() => muskelUebersicht("2026-12-14", "2026-12-20"));
   assert.strictEqual(r.length, 15);
   assert.strictEqual(r.find((x) => x.muskel === "Brust").tage, 2);
   assert.strictEqual(r.find((x) => x.muskel === "Waden").tage, 0);
@@ -136,7 +136,7 @@ test("diagramm-offline", async (page) => {
   assert.ok((await page.locator("#tab-fortschritt").innerText()).includes("Diagramm braucht Internet"));
   assert.strictEqual(await page.locator("#stat-serie").count(), 1);
   await page.click('nav.leiste button[data-tab="muskeln"]');
-  assert.ok((await page.locator("#tab-muskeln").innerText()).includes("Diagramm braucht Internet"));
+  assert.ok(!(await page.locator("#tab-muskeln").innerText()).includes("Diagramm braucht Internet"), "das Raster braucht keine Bibliothek");
   assert.strictEqual(await page.locator("#muskeln-liste").count(), 1);
 }, { offline: true });
 
@@ -173,26 +173,25 @@ test("statistik-leer-ohne-trainings", async (page) => {
   assert.strictEqual(await page.locator("canvas").count(), 0);
 });
 
-test("muskel-balken", async (page) => {
+// Raster "Trainingstage": { Muskel: "1000000 1×" } (ein Zeichen je Tag, dann die Anzahl)
+const raster = (page) => page.evaluate(() => Object.fromEntries(Array.from(document.querySelectorAll("#muskeln-tage-karte [data-muskel]")).map((z) => [z.dataset.muskel, Array.from(z.querySelectorAll(".tage-punkt")).map((p) => p.classList.contains("an") ? 1 : 0).join("") + " " + z.querySelector(".tage-anzahl").textContent])));
+
+test("trainingstage-raster", async (page) => {
   await legeTraining(page, "a", await ab(page, 0), "bankdruecken", [[8, 60]]);
+  await legeTraining(page, "a2", await ab(page, 0), "bankdruecken", [[8, 60]]);
   await page.click('nav.leiste button[data-tab="muskeln"]');
-  await page.waitForSelector("#chart-muskeln");
-  const r = await page.evaluate(() => { const c = Chart.getChart(document.querySelector("#chart-muskeln")); return { l: c.data.labels, d: Array.from(c.data.datasets[0].data), achse: c.options.indexAxis }; });
-  // nur trainierte Muskeln (seit v0.4): Brust ja, Waden nicht, kein Balken mit 0
-  assert.ok(r.l.length > 0 && r.l.length < 15, String(r.l));
-  assert.strictEqual(r.achse, "y");
-  assert.strictEqual(r.d[r.l.indexOf("Brust")], 1);
-  assert.strictEqual(r.l.indexOf("Waden"), -1);
-  assert.ok(r.d.every((x) => x > 0), String(r.d));
+  const r = await raster(page);
+  // Montag = erster Punkt, zwei Trainings am selben Tag zählen einmal; nur trainierte Muskeln
+  assert.strictEqual(r["Brust"], "1000000 1×");
+  assert.strictEqual(r["Waden"], undefined);
   assert.ok((await page.locator("#tab-muskeln").innerText()).includes("Trainingstage"));
   assert.strictEqual(await ueberlaeuft(page), false);
   // folgt dem Zeitraum: in der Vorwoche gab es kein Training, also keine Karte
   await page.click('[data-aktion="woche-zurueck"]');
-  assert.strictEqual(await page.locator("#muskeln-chart-karte").count(), 0);
-  assert.strictEqual(await page.locator("#chart-muskeln").count(), 0);
+  assert.strictEqual(await page.locator("#muskeln-tage-karte").count(), 0);
 });
 
-test("muskel-balken-split-filter", async (page) => {
+test("trainingstage-split-filter", async (page) => {
   // der Split-Durchlauf zählt nur Trainings des Splits (freies Training am Di zählt nicht)
   await page.evaluate(() => {
     daten.splits.push({ id: "s1", name: "PPL", tage: [{ id: "d0", name: "Push", uebungen: ["bankdruecken"] }, { id: "d1", name: "Beine", uebungen: ["kniebeugen"] }] });
@@ -204,9 +203,10 @@ test("muskel-balken-split-filter", async (page) => {
   await legeTraining(page, "t2", "2026-12-16", "bankdruecken", [[8, 60]], { splitId: "s1", tagId: "d0" });
   await page.click('nav.leiste button[data-tab="muskeln"]');
   await page.click('[data-zeitraum="split"]');
-  const r = await page.evaluate(() => { const c = Chart.getChart(document.querySelector("#chart-muskeln")); return { l: c.data.labels, d: Array.from(c.data.datasets[0].data) }; });
-  assert.strictEqual(r.d[r.l.indexOf("Brust")], 2);
-  assert.strictEqual(r.l.indexOf("Beine vorne"), -1);
+  const r = await raster(page);
+  assert.strictEqual(r["Brust"], "11 2×");   // eine Spalte je Trainingstag des Splits
+  assert.strictEqual(r["Beine vorne"], undefined);
+  assert.strictEqual((await page.locator("#muskeln-tage-karte .tage-kopf").innerText()).replace(/\s+/g, ""), "M14M16");
 });
 
 test("kein-leck", async (page) => {
@@ -223,9 +223,9 @@ test("kein-leck", async (page) => {
   await page.click('[data-aktion="alle"]');
   await page.click('nav.leiste button[data-tab="muskeln"]');
   for (let i = 0; i < 3; i++) await page.click('[data-zeitraum="7tage"]');
-  // Wochen-Diagramm der Übersicht und Muskel-Diagramm, jeder Canvas genau eine Instanz
+  // nur noch das Wochen-Diagramm der Übersicht (die Trainingstage sind ein Raster ohne Canvas)
   const alle = await page.evaluate(() => ({ instanzen: Object.keys(Chart.instances).length, canvas: document.querySelectorAll("canvas").length, jeder: [...document.querySelectorAll("canvas")].every((c) => Chart.getChart(c)) }));
-  assert.deepStrictEqual(alle, { instanzen: 2, canvas: 2, jeder: true });
+  assert.deepStrictEqual(alle, { instanzen: 1, canvas: 1, jeder: true });
 });
 
 // ===== Abschluss-Korrekturen =====

@@ -116,4 +116,10 @@ test("log-datum-ohne-komma-vom-browser", async (page) => {
   assert.deepStrictEqual(await lies(), ["Tue, 22 Dec 2026 · 45 min", "Sun, 20 Dec 2026"]);
 });
 
+test("fortschritt-untertext-ohne-zuletzt", async (page) => {
+  await training(page, "2026-12-21");
+  await tab(page, "fortschritt");
+  assert.strictEqual((await page.locator(".fortschritt-info").first().textContent()).replace(/\u00a0/g, " "), "1× trainiert · Mo., 21.12.2026");
+});
+
 laufeTests();

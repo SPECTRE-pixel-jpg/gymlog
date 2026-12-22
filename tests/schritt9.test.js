@@ -73,12 +73,13 @@ test("grosse-schrift-ohne-ueberlauf", async (page) => {
 test("trainingstage-nur-trainierte", async (page) => {
   await trainingHeute(page);
   await page.click('nav.leiste button[data-tab="muskeln"]');
-  await page.waitForSelector("#chart-muskeln");
-  const r = await page.evaluate(() => { const c = Chart.getChart(document.querySelector("#chart-muskeln")); return { l: c.data.labels, d: Array.from(c.data.datasets[0].data), h: c.canvas.parentElement.offsetHeight }; });
-  assert.ok(r.l.includes("Brust") && r.l.includes("Rücken (Lat)"), String(r.l));
-  assert.ok(r.d.every((x) => x > 0), String(r.d));
-  // die Höhe passt sich der Anzahl an (26 px je Balken plus Rand)
-  assert.strictEqual(r.h, r.l.length * 26 + 36);
+  const namen = await page.locator("#muskeln-tage-karte .tage-name").allTextContents();
+  assert.ok(namen.includes("Brust") && namen.includes("Rücken (Lat)"), String(namen));
+  // jeder Muskel steht genau einmal da: entweder im Raster oder unter "Nicht trainiert"
+  const nicht = await page.locator("#muskeln-nicht .muskel-tag").allTextContents();
+  assert.strictEqual(new Set(namen.concat(nicht)).size, 15);
+  assert.strictEqual(namen.length + nicht.length, 15);
+  assert.ok((await page.textContent("#muskeln-nicht .karte-meta")).includes(nicht.length + " von 15"));
 });
 
 // ===== 0 kg nur bei Körpergewichtsübungen, 0 Wdh nie =====

@@ -503,6 +503,19 @@
   #muskeln-titel { flex: 1; text-align: center; font-size: calc(17 * var(--pt)); font-weight: 600; font-variant-numeric: tabular-nums; }
   .muskel-datum { display: block; margin-top: 1px; font-size: calc(13 * var(--pt)); font-weight: 400; color: var(--gedimmt); }
   .karte-warnung h3, .karte-warnung .karte-titel { color: var(--gedimmt); }
+  /* Nicht trainiert: zwei ausgerichtete Spalten, der graue Punkt ist das Grau der Figur */
+  .nicht-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .nicht-liste .muskel-tag { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: normal; }
+  .nicht-liste .muskel-tag::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; background: var(--pfeil); border-radius: 50%; }
+  /* Trainingstage: Raster aus Muskeln (Zeilen) und Tagen (Spalten) */
+  .tage-zeile { display: grid; grid-template-columns: calc(118 * var(--pt)) repeat(var(--tage), minmax(0, 1fr)) calc(28 * var(--pt)); align-items: center; min-height: 32px; font-size: calc(15 * var(--pt)); }
+  .tage-kopf { margin-bottom: 4px; font-size: calc(13 * var(--pt)); font-weight: 600; text-align: center; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .tage-kopf b { display: block; font-size: calc(13 * var(--pt)); font-weight: 500; }
+  .tage-kopf .heute, .tage-kopf .heute b { font-weight: 700; color: var(--orange); }
+  .tage-name { min-width: 0; overflow-wrap: break-word; }
+  .tage-punkt { justify-self: center; width: 6px; height: 6px; background: var(--trennlinie); border-radius: 50%; }
+  .tage-punkt.an { width: 14px; height: 14px; background: var(--orange); }
+  .tage-anzahl { text-align: right; color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .karte-kopf + .muskel-zeile, .karte-kopf + .rekord-zeile, .karte-kopf + .verlauf-eintrag { border-top: none; padding-top: 2px; }
   #muskeln-liste .karte-kopf { margin-bottom: 6px; }
   .muskel-chips { display: flex; flex-wrap: wrap; gap: 4px 16px; }
@@ -1251,7 +1264,7 @@ const EN = {
   "Training bearbeiten": "Edit Workout", "Das Datum darf nicht in der Zukunft liegen.": "The date can’t be in the future.", "Training gespeichert.": "Workout saved.", "Eingaben verwerfen?": "Discard changes?",
   "Diese Übung entfernen?": "Remove this exercise?", "Dieses Training wirklich löschen?": "Really delete this workout?",
   // Fortschritt
-  "Noch keine Trainings. Trage dein erstes Training ein!": "No workouts yet. Log your first one!", "Deine Übungen": "Your Exercises", "{n}× trainiert · zuletzt {datum}": "Done {n}× · last {datum}",
+  "Noch keine Trainings. Trage dein erstes Training ein!": "No workouts yet. Log your first one!", "Deine Übungen": "Your Exercises", "{n}× trainiert · {datum}": "Done {n}× · {datum}",
   "Noch keine Einträge für diese Übung.": "No entries for this exercise yet.", "Bestleistungen": "Personal Bests", "Höchstes Gewicht: ": "Highest weight: ", "Bestes 1RM: ": "Best 1RM: ", "Wiederholungen je Gewicht": "Reps per weight",
   "Verlauf": "History", "Rekord": "Record", "Entwicklung": "Trend", "Ab 2 Trainings siehst du hier eine Kurve.": "After 2 workouts you’ll see a curve here.", "kg Volumen": "kg volume",
   "Diagramm braucht Internet beim Öffnen der App.": "The chart needs internet when opening the app.", "Statistik": "Stats", "{n} Wochen": "{n} weeks", "Serie": "Week streak", "Volumen diese Woche": "Volume this week",
@@ -2018,7 +2031,7 @@ function muskelUebersicht(von, bis, splitId) {
     const anzahlTage = tage[m] ? tage[m].length : 0;
     let staerke = Math.min(1, (reiz[m] || 0) / ziel);
     if (anzahlTage === 1) staerke = Math.min(staerke, 0.6);   // ein einzelner Tag macht nie "voll"
-    return { muskel: m, reiz: reiz[m] || 0, tage: anzahlTage, staerke: staerke };
+    return { muskel: m, reiz: reiz[m] || 0, tage: anzahlTage, an: tage[m] || [], staerke: staerke };   // an = Liste der Trainingstage
   });
 }
 
@@ -3289,7 +3302,7 @@ function zeigeFortschrittUebersicht() {
     html += '<p class="abschnitt">' + T("Deine Übungen") + '</p><div class="karte liste">' + liste.map(function (e) {
       return '<button class="fortschritt-karte" data-aktion="detail" data-id="' + escapeHtml(e.uebungId) + '">' +
         '<span class="fortschritt-text"><span class="fortschritt-name">' + escapeHtml(uebungsName(e.uebungId)) + '</span>' +
-        '<span class="fortschritt-info">' + escapeHtml(T("{n}× trainiert · zuletzt {datum}", { n: e.anzahl, datum: logDatumText(e.zuletzt) })) + '</span></span>' +
+        '<span class="fortschritt-info">' + escapeHtml(T("{n}× trainiert · {datum}", { n: e.anzahl, datum: logDatumText(e.zuletzt) })) + '</span></span>' +
         '<span class="fortschritt-gewicht">' + escapeHtml(besteLeistungText(e.uebungId)) + '</span>' + icon("pfeil") + '</button>';
     }).join("") + '</div>';
   }
@@ -3425,17 +3438,15 @@ function zeigeMuskeln() {
       ? escapeHtml(z.titel) + '<small class="muskel-datum">' + zusatz + '</small>' : escapeHtml(z.titel + " · " + zusatz)) + '</span></div>';
   }
   figurMuskelDaten = alle;
-  const haeufigkeit = muskelHaeufigkeit(z.von, z.bis, z.splitId);
   html += muskelFigurKarteHtml(alle);
   if (nicht.length > 0) {
-    html += '<div id="muskeln-nicht" class="karte karte-warnung">' + karteKopfHtml(null, T("Nicht trainiert")) + '<div class="muskel-chips">' +
+    html += '<div id="muskeln-nicht" class="karte karte-warnung">' + karteKopfHtml("muskeln-voll", T("Nicht trainiert"), T("{n} von {ziel}", { n: nicht.length, ziel: alle.length })) + '<div class="nicht-liste">' +
       nicht.map(function (m) { return '<span class="muskel-tag">' + escapeHtml(T(m.muskel)) + '</span>'; }).join("") + '</div></div>';
   }
   html += '<div id="muskeln-liste" class="karte">' + karteKopfHtml("muskeln-voll", T("Effektive Sätze")) +
     (trainiert.length > 0 ? trainiert.map(muskelZeileHtml).join("") : leerHtml("muskeln", T("Noch kein Muskel trainiert in diesem Zeitraum."))) + '</div>' +
-    muskelChartKarteHtml(haeufigkeit.filter(function (m) { return m.tage > 0; }).length);
+    trainingstageKarteHtml(alle, z);
   document.getElementById("tab-muskeln").innerHTML = html;
-  zeichneMuskelChart(haeufigkeit);
 }
 
 // Klicks im Tab: Zeitraum umschalten, eine Woche vor/zurück blättern oder einen Muskel der Figur antippen
@@ -4438,11 +4449,6 @@ function serie() {
   return anzahl;
 }
 
-// Trainingstage je Muskel in einem Zeitraum (für das Balkendiagramm; mit splitId nur Trainings dieses Splits)
-function muskelHaeufigkeit(von, bis, splitId) {
-  return muskelUebersicht(von, bis, splitId).map(function (m) { return { muskel: m.muskel, tage: m.tage }; });
-}
-
 // Zerstört das Diagramm mit diesem Namen (falls vorhanden)
 function zerstoereChart(name) {
   if (charts[name]) { charts[name].destroy(); delete charts[name]; }
@@ -4582,30 +4588,36 @@ function zeichneWochenChart() {
   });
 }
 
-// Baut die Karte "Trainingstage" mit dem Rahmen für einen Balken je trainiertem Muskel; ohne trainierten Muskel keine Karte
-function muskelChartKarteHtml(anzahl) {
-  if (anzahl === 0) return "";
-  return '<div class="karte" id="muskeln-chart-karte">' + karteKopfHtml("kalender-voll", T("Trainingstage")) + chartBoxHtml("chart-muskeln", anzahl * 26 + 36) + '</div>';
+// Spalten im Raster "Trainingstage": bei Woche und 7 Tagen jeder Tag, beim Split-Durchlauf nur die Tage mit einem Training des Splits
+function rasterTage(z) {
+  if (z.splitId) {
+    return trainingsChronologisch().filter(function (t) { return t.splitId === z.splitId && t.datum >= z.von && t.datum <= z.bis; })
+      .map(function (t) { return t.datum; }).filter(function (d, i, liste) { return liste.indexOf(d) === i; });
+  }
+  const tage = [];
+  for (let d = z.von; d <= z.bis; d = datumPlusTage(d, 1)) tage.push(d);
+  return tage;
 }
 
-// Zeichnet das waagerechte Balkendiagramm der Trainingstage je Muskel (nur trainierte Muskeln, die häufigsten oben;
-// die nicht trainierten stehen schon in der Karte "Nicht trainiert")
-function zeichneMuskelChart(haeufigkeit) {
-  const sortiert = haeufigkeit.filter(function (m) { return m.tage > 0; }).sort(function (a, b) { return b.tage - a.tage; });
-  if (sortiert.length === 0) return;
-  const optionen = chartOptionen("", { indexAxis: "y" });
-  optionen.scales.x.beginAtZero = true;
-  optionen.scales.x.ticks.stepSize = 1;
-  optionen.scales.x.grid = { color: cssFarbe("--trennlinie") };
-  optionen.scales.y.grid = { display: false };
-  optionen.scales.y.position = "left";
-  optionen.scales.y.ticks.autoSkip = false;
-  optionen.plugins.tooltip.callbacks.label = function (c) { return mehrzahl(c.parsed.x, "{n} Tag", "{n} Tage"); };
-  zeichneChart("muskeln", "chart-muskeln", {
-    type: "bar",
-    data: { labels: sortiert.map(function (m) { return T(m.muskel); }), datasets: [{ data: sortiert.map(function (m) { return m.tage; }), backgroundColor: cssFarbe("--orange"), borderRadius: 4, barThickness: 12 }] },
-    options: optionen
-  });
+// Karte "Trainingstage": je trainiertem Muskel eine Zeile, je Tag ein Punkt (gefüllt = trainiert), rechts die Anzahl; häufigste oben
+function trainingstageKarteHtml(uebersicht, z) {
+  const zeilen = uebersicht.filter(function (m) { return m.tage > 0; }).sort(function (a, b) { return b.tage - a.tage || b.reiz - a.reiz; });
+  if (zeilen.length === 0) return "";
+  const tage = rasterTage(z);
+  const heute = datumText(new Date());
+  const buchstaben = sprache() === "en" ? "SMTWTFS" : "SMDMDFS";
+  // die Tageszahl steht nur beim Split-Durchlauf dabei, weil dort Tage dazwischen fehlen können
+  const kopf = tage.map(function (d) {
+    return '<span class="' + (d === heute ? "heute" : "") + '">' + buchstaben[datumAlsDate(d).getDay()] + (z.splitId ? '<b>' + Number(d.slice(8, 10)) + '</b>' : "") + '</span>';
+  }).join("");
+  return '<div class="karte" id="muskeln-tage-karte">' + karteKopfHtml("kalender-voll", T("Trainingstage")) + '<div class="tage-raster" style="--tage:' + tage.length + '">' +
+    '<div class="tage-zeile tage-kopf" aria-hidden="true"><span></span>' + kopf + '<span></span></div>' +
+    zeilen.map(function (m) {
+      const wann = m.an.slice().sort().map(logDatumText).join(" · ");
+      return '<div class="tage-zeile" role="img" data-muskel="' + escapeHtml(m.muskel) + '" aria-label="' + escapeHtml(T(m.muskel) + ": " + wann) + '"><span class="tage-name">' + escapeHtml(T(m.muskel)) + '</span>' +
+        tage.map(function (d) { return '<span class="tage-punkt' + (m.an.indexOf(d) >= 0 ? " an" : "") + '" title="' + logDatumText(d) + '"></span>'; }).join("") +
+        '<span class="tage-anzahl">' + m.tage + '×</span></div>';
+    }).join("") + '</div></div>';
 }
 
 // =====================================================================
