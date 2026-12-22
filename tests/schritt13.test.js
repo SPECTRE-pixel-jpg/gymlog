@@ -535,8 +535,9 @@ test("buddys-code-teilen", async (page, fb) => {
 
 test("buddys-link-im-browser", async (page, fb) => {
   const max = await fremderStand(page, fb);
-  await page.goto(page.url() + "#buddy=" + max.code);
-  await page.reload();
+  const adresse = page.url();
+  await page.goto("about:blank");   // die App ist noch nicht offen
+  await page.goto(adresse + "#buddy=" + max.code);
   assert.ok(!page.url().includes("buddy="), "Code steht nicht mehr in der Adresse");
   const t = await text(page);
   assert.ok(t.includes("Link kopieren") && t.includes("Hier hinzufügen"), t);
@@ -552,8 +553,9 @@ test("buddys-link-in-der-app", async (page, fb) => {
   const max = await fremderStand(page, fb);
   await einschalten(page);
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
-  await page.goto(page.url() + "#buddy=" + max.code);
-  await page.reload();   // die Rückfrage bestätigt das Harness
+  const adresse = page.url();
+  await page.goto("about:blank");
+  await page.goto(adresse + "#buddy=" + max.code);   // die Rückfrage bestätigt das Harness
   assert.strictEqual((await buddys(page)).liste[0].id, max.id);
 }, { buddys: true });
 
@@ -616,5 +618,130 @@ test("buddys-englisch", async (page, fb) => {
   await pruefe("vergleich");
   for (const a of ["meine", "einladung"]) { await page.evaluate((a) => { buddysAnsicht = a; zeigeBuddys(); }, a); await pruefe(a); }
 }, { buddys: true });
+
+// ===== Mehrere Fenster (Browser und App teilen sich auf Android den Speicher) =====
+
+// Öffnet die App in einem zweiten Fenster mit demselben Speicher
+async function zweitesFenster(page) {
+  const b = await page.context().newPage();
+  b.on("dialog", (d) => d.accept());
+  await b.goto(page.url());
+  await b.evaluate(() => buddysKette);
+  return b;
+}
+const zurueckholen = (page) => page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); return buddysKette; });
+const gespeichert = (page) => page.evaluate(() => JSON.parse(localStorage.gymlog_daten));
+
+test("fenster-ueberschreibt-kein-training", async (page, fb) => {
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  await beende(page, 60);
+  await page.evaluate(() => buddysKette);
+  await zurueckholen(b);
+  assert.strictEqual((await gespeichert(b)).trainings.length, 1);
+  assert.strictEqual(await b.evaluate(() => daten.trainings.length), 1, "das alte Fenster kennt das Training jetzt");
+  const ich = await buddys(page);
+  const f = fb.staende.get(ich.id);
+  const z = await page.evaluate(([k, iv, d]) => entschluessele(k, iv, d), [ich.schluessel, f.iv.stringValue, f.daten.stringValue]);
+  assert.strictEqual(z.trainings, 1, "kein veralteter Stand hochgeladen");
+}, { buddys: true });
+
+test("fenster-training-waehrend-anfrage", async (page, fb) => {
+  // das andere Fenster speichert ein Training, während hier noch eine Antwort fehlt
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  const weiter = halteAn(fb);
+  const n = anzahl(fb, "PATCH");
+  await b.evaluate(() => { daten.buddys.name = "Jay"; speichereDaten(); buddysAbgleich(); });
+  await bis(b, fb, "PATCH", n + 1);
+  await page.evaluate(() => { daten = pruefeDaten(JSON.parse(localStorage.gymlog_daten)); });
+  await beende(page, 60);
+  weiter();
+  await b.evaluate(() => buddysKette);
+  assert.strictEqual((await gespeichert(b)).trainings.length, 1);
+}, { buddys: true });
+
+test("fenster-ausgeschaltet-bleibt-aus", async (page, fb) => {
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  await page.evaluate(() => buddysAusschalten());
+  await zurueckholen(b);
+  assert.strictEqual((await gespeichert(b)).buddys, null);
+  await beende(b, 60);
+  await b.evaluate(() => buddysKette);
+  assert.strictEqual(fb.staende.size, 0);
+}, { buddys: true });
+
+test("fenster-neuer-buddy-bleibt", async (page, fb) => {
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  const max = await fremderStand(page, fb);
+  await b.evaluate((c) => { buddyHinzufuegen(c); return buddysKette; }, max.code);
+  await zurueckholen(page);
+  assert.strictEqual((await gespeichert(page)).buddys.liste.length, 1);
+}, { buddys: true });
+
+test("fenster-laufendes-training-bleibt", async (page, fb) => {
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  await b.evaluate(() => starteTraining(["bankdruecken"]));
+  await page.evaluate(() => { daten.einstellungen.satzZiel = 12; daten.laufend = null; speichereDaten(); });
+  await zurueckholen(b);
+  assert.ok(await b.evaluate(() => daten.laufend !== null && aktiverTab() === "training"));
+}, { buddys: true });
+
+// ===== Weitere Funde aus der Prüfung =====
+
+test("import-laedt-stand-wieder-hoch", async (page, fb) => {
+  await einschalten(page);
+  const sicherung = await page.evaluate(() => JSON.stringify(daten));
+  await page.evaluate(() => buddysAusschalten());
+  assert.strictEqual(fb.staende.size, 0);
+  await page.evaluate(() => zeigeTab("einstellungen"));
+  await page.setInputFiles("#import-datei", { name: "s.json", mimeType: "application/json", buffer: Buffer.from(sicherung) });
+  await page.waitForSelector("#meldung-sicherung .erfolg");
+  await page.evaluate(() => buddysKette);
+  assert.strictEqual(fb.staende.size, 1);
+}, { buddys: true });
+
+test("einladung-im-training-kommt-danach", async (page, fb) => {
+  await einschalten(page);
+  const max = await fremderStand(page, fb);
+  await page.evaluate(() => starteTraining(["bankdruecken"]));
+  await page.evaluate((c) => { location.hash = "#buddy=" + c; }, max.code);   // App ist schon offen: nur der Teil hinter # ändert sich
+  await page.waitForFunction(() => location.hash === "");
+  assert.strictEqual(await page.evaluate(() => aktiverTab()), "training", "stört das Training nicht");
+  await page.evaluate(() => { brecheTrainingAb(); if (aktiverTab() !== "buddys") zeigeTab("start"); });
+  assert.ok((await text(page)).includes("Hier hinzufügen"));
+}, { buddys: true });
+
+test("einladung-bei-offener-app", async (page, fb) => {
+  const max = await fremderStand(page, fb);
+  await page.evaluate((c) => { location.hash = "#buddy=" + c; }, max.code);
+  await page.waitForFunction(() => location.hash === "");
+  assert.ok((await text(page)).includes("Hier hinzufügen"));
+}, { buddys: true });
+
+test("einladung-abgelehnt-bleibt-abgelehnt", async (page, fb) => {
+  const max = await fremderStand(page, fb);
+  await page.evaluate((c) => oeffneEinladung("#buddy=" + c), max.code);
+  await page.click('[data-aktion="zurueck"]');
+  await page.click('#tab-fortschritt [data-aktion="buddys"]');
+  await page.fill("#buddy-name", "Jakob");
+  await page.click('[data-aktion="einschalten"]');
+  assert.deepStrictEqual((await buddys(page)).liste, []);
+}, { buddys: true });
+
+test("fehlertext-bleibt-nach-abgleich", async (page) => {
+  await einschalten(page);
+  await page.evaluate(() => { oeffneBuddys(); fuegeBuddyEin("hallo"); return buddysAbgleich(true); });
+  assert.ok((await text(page)).includes("Das ist kein Buddy-Code."));
+}, { buddys: true });
+
+test("kursversion-behauptet-keine-buddys", async (page) => {
+  const b = await buddysFeld(page);
+  await page.evaluate((b) => { daten.buddys = b; speichereDaten(); zeigeTab("einstellungen"); }, b);
+  assert.ok((await text(page, "#tab-einstellungen")).includes("Daten bleiben nur in diesem Browser."));
+});
 
 laufeTests();

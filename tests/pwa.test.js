@@ -89,6 +89,7 @@ test("variante-buddys-getrennt", async () => {
     assert.strictEqual(mit.status, 0, mit.stderr);
     const lies = (d) => fs.readFileSync(path.join(ordner, d), "utf8");
     assert.ok(lies("index.html").includes('const SCHLUESSEL = "gymlog_buddys_daten"'));
+    assert.ok(!/"gymlog_(daten|trainings)"/.test(lies("index.html")), "nichts greift auf den Speicher der Kursversion zu");
     assert.ok(lies("index.html").includes('const BUDDYS_FIREBASE = { projekt: "test-projekt", apiKey: "test-schluessel" };'));
     assert.strictEqual(JSON.parse(lies("manifest.webmanifest")).name, "GymLog Buddys");
     assert.match(lies("sw.js").match(/const VERSION = "([^"]+)"/)[1], /^gymlog-buddys-[0-9a-f]{12}$/);

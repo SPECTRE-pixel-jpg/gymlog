@@ -82,6 +82,8 @@ async function baue() {
     '<meta name="apple-mobile-web-app-title" content="GymLog">\n' +
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">');
   if (BUDDYS) {
+    html = ersetze(html, 'localStorage.getItem("gymlog_daten")', 'localStorage.getItem("gymlog_buddys_daten")');   // Farbthema beim Öffnen
+    html = ersetze(html, 'const ALTER_SCHLUESSEL = "gymlog_trainings"', 'const ALTER_SCHLUESSEL = "gymlog_buddys_trainings"');
     html = ersetze(html, 'const SCHLUESSEL = "gymlog_daten"', 'const SCHLUESSEL = "gymlog_buddys_daten"');
     html = ersetze(html, 'const BUDDYS_FIREBASE = { projekt: "", apiKey: "" };', 'const BUDDYS_FIREBASE = { projekt: "' + firebase.projekt + '", apiKey: "' + firebase.apiKey + '" };');
     html = ersetze(html, 'apple-mobile-web-app-title" content="GymLog"', 'apple-mobile-web-app-title" content="GymLog B"');
