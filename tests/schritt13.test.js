@@ -71,13 +71,13 @@ test("buddy-code", async (page) => {
     const b = { id: zufallsText(16), schluessel: zufallsText(32) };
     const code = buddyCode(b);
     return { b, code, link: buddyLink(b), rein: leseBuddyCode(" " + code + "\n"), ausLink: leseBuddyCode(buddyLink(b)),
-      nachricht: leseBuddyCode("Hey, mein Code: https://x.y/#buddy=" + code + " bis morgen!"),
-      schlecht: [code.slice(1), "", "https://x.y/#split=" + code + "abc", code + "a"].map(leseBuddyCode) };
+      nachricht: leseBuddyCode("Hey, mein Code: https://x.y/#buddy=" + code + " bis morgen!"), ohneLink: ["Mein Code: " + code + " danke", "„" + code + "“."].map(leseBuddyCode),
+      schlecht: [code.slice(1), "", "https://x.y/#split=" + code + "abc", "https://x.y/#split=" + code, code + "a"].map(leseBuddyCode) };
   });
   assert.strictEqual(r.code.length, 65);
   assert.ok(r.link.endsWith("#buddy=" + r.code));
-  assert.deepStrictEqual([r.rein, r.ausLink, r.nachricht], [r.b, r.b, r.b]);
-  assert.deepStrictEqual(r.schlecht, [null, null, null, null]);
+  assert.deepStrictEqual([r.rein, r.ausLink, r.nachricht, ...r.ohneLink], [r.b, r.b, r.b, r.b, r.b]);
+  assert.deepStrictEqual(r.schlecht, [null, null, null, null, null]);
 });
 
 test("verschluesselung", async (page) => {
@@ -94,7 +94,7 @@ test("verschluesselung", async (page) => {
 // ===== Speichern =====
 
 // Ein vollständiger Eintrag daten.buddys
-const buddysFeld = (page) => page.evaluate(() => ({ an: true, name: "Jakob", id: zufallsText(16), schluessel: zufallsText(32), konto: { uid: "u1", refreshToken: "r1" }, gesendet: null, gesendetAm: 0, codeNeu: false, loeschen: [],
+const buddysFeld = (page) => page.evaluate(() => ({ an: true, name: "Jakob", id: zufallsText(16), schluessel: zufallsText(32), konto: { uid: "u1", refreshToken: "r1" }, gesendet: null, gesendetAm: 0, unklarBis: 0, codeNeu: false, loeschen: [],
   liste: [{ id: zufallsText(16), schluessel: zufallsText(32), stand: null, weg: false }] }));
 
 test("buddys-feld-bleibt", async (page) => {
@@ -122,7 +122,7 @@ test("buddys-feld-kaputt", async (page) => {
 test("ohne-firebase-unsichtbar", async (page) => {
   assert.strictEqual(await page.evaluate(() => buddysVerfuegbar()), false);
   assert.strictEqual(await page.evaluate(() => daten.buddys), null);
-});
+}, { ohneFirebase: true });
 
 // ===== Verbindung zu Firebase =====
 
@@ -454,7 +454,7 @@ test("buddys-einstieg", async (page) => {
 test("buddys-einstieg-ohne-firebase", async (page) => {
   await page.click('nav.leiste button[data-tab="fortschritt"]');
   assert.strictEqual(await page.locator('[data-aktion="buddys"]').count(), 0);
-});
+}, { ohneFirebase: true });
 
 test("buddys-einschalten-seite", async (page, fb) => {
   await page.evaluate(() => oeffneBuddys());
@@ -533,7 +533,24 @@ test("buddys-code-teilen", async (page, fb) => {
   assert.strictEqual((await buddys(page)).codeNeu, false);
 }, { buddys: true });
 
+// Gibt sich als iPhone aus (dort haben Safari und die App vom Home-Bildschirm getrennte Speicher)
+const alsIphone = (page, inApp) => page.addInitScript((inApp) => {
+  Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" });
+  Object.defineProperty(navigator, "standalone", { value: inApp });
+}, inApp);
+
+test("buddys-link-auf-anderen-geraeten", async (page, fb) => {
+  // Android und PC: Browser und App teilen sich den Speicher, also gleich fragen
+  const max = await fremderStand(page, fb);
+  await einschalten(page);
+  const adresse = page.url();
+  await page.goto("about:blank");
+  await page.goto(adresse + "#buddy=" + max.code);
+  assert.strictEqual((await buddys(page)).liste[0].id, max.id);
+}, { buddys: true });
+
 test("buddys-link-im-browser", async (page, fb) => {
+  await alsIphone(page, false);
   const max = await fremderStand(page, fb);
   const adresse = page.url();
   await page.goto("about:blank");   // die App ist noch nicht offen
@@ -552,7 +569,7 @@ test("buddys-link-im-browser", async (page, fb) => {
 test("buddys-link-in-der-app", async (page, fb) => {
   const max = await fremderStand(page, fb);
   await einschalten(page);
-  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await alsIphone(page, true);
   const adresse = page.url();
   await page.goto("about:blank");
   await page.goto(adresse + "#buddy=" + max.code);   // die Rückfrage bestätigt das Harness
@@ -722,17 +739,22 @@ test("import-laedt-stand-wieder-hoch", async (page, fb) => {
 }, { buddys: true });
 
 test("einladung-im-training-kommt-danach", async (page, fb) => {
+  await alsIphone(page, false);
+  await page.reload();
   await einschalten(page);
   const max = await fremderStand(page, fb);
   await page.evaluate(() => starteTraining(["bankdruecken"]));
   await page.evaluate((c) => { location.hash = "#buddy=" + c; }, max.code);   // App ist schon offen: nur der Teil hinter # ändert sich
   await page.waitForFunction(() => location.hash === "");
   assert.strictEqual(await page.evaluate(() => aktiverTab()), "training", "stört das Training nicht");
+  await page.reload();   // auch wenn die App zwischendurch neu lädt
   await page.evaluate(() => { brecheTrainingAb(); if (aktiverTab() !== "buddys") zeigeTab("start"); });
   assert.ok((await text(page)).includes("Hier hinzufügen"));
 }, { buddys: true });
 
 test("einladung-bei-offener-app", async (page, fb) => {
+  await alsIphone(page, false);
+  await page.reload();
   const max = await fremderStand(page, fb);
   await page.evaluate((c) => { location.hash = "#buddy=" + c; }, max.code);
   await page.waitForFunction(() => location.hash === "");
@@ -740,6 +762,8 @@ test("einladung-bei-offener-app", async (page, fb) => {
 }, { buddys: true });
 
 test("einladung-abgelehnt-bleibt-abgelehnt", async (page, fb) => {
+  await alsIphone(page, false);
+  await page.reload();
   const max = await fremderStand(page, fb);
   await page.evaluate((c) => oeffneEinladung("#buddy=" + c), max.code);
   await page.click('[data-aktion="zurueck"]');
@@ -755,10 +779,90 @@ test("fehlertext-bleibt-nach-abgleich", async (page) => {
   assert.ok((await text(page)).includes("Das ist kein Buddy-Code."));
 }, { buddys: true });
 
-test("kursversion-behauptet-keine-buddys", async (page) => {
+test("ohne-firebase-behauptet-keine-buddys", async (page) => {
   const b = await buddysFeld(page);
   await page.evaluate((b) => { daten.buddys = b; speichereDaten(); zeigeTab("einstellungen"); }, b);
   assert.ok((await text(page, "#tab-einstellungen")).includes("Daten bleiben nur in diesem Browser."));
-});
+}, { ohneFirebase: true });
+
+// ===== Restpunkte =====
+
+test("hochladen-abgelehnt-ruft-trotzdem-ab", async (page, fb) => {
+  const max = await fremderStand(page, fb);
+  await einschalten(page);
+  fb.schreibStatus = 429;   // nur das Schreiblimit ist erreicht
+  await beende(page, 60);
+  await page.evaluate((c) => { buddyHinzufuegen(c); return buddysKette; }, max.code);
+  assert.strictEqual((await buddys(page)).liste[0].stand.name, "Max");
+  fb.schreibStatus = null;
+  await abgleich(page);
+  assert.strictEqual(JSON.parse((await buddys(page)).gesendet).trainings, 1, "das Hochladen wird nachgeholt");
+}, { buddys: true });
+
+test("teilen-abgebrochen-erinnert-weiter", async (page) => {
+  await einschalten(page);
+  await page.evaluate(() => { daten.buddys.codeNeu = true; navigator.share = () => Promise.reject(new DOMException("", "AbortError")); oeffneBuddys(); });
+  await page.click('[data-aktion="code-teilen"]');
+  await page.evaluate(() => buddysKette);
+  assert.ok((await text(page)).includes("Deine Buddys brauchen deinen neuen Code."));
+  await page.evaluate(() => { navigator.share = () => Promise.resolve(); });
+  await page.click('[data-aktion="code-teilen"]');
+  await page.waitForFunction(() => daten.buddys.codeNeu === false);
+  assert.ok(!(await text(page)).includes("Deine Buddys brauchen deinen neuen Code."));
+}, { buddys: true });
+
+test("zeitlimit-auch-in-alten-browsern", async (page, fb) => {
+  await page.evaluate(() => { AbortSignal.timeout = undefined; });
+  await einschalten(page);
+  assert.strictEqual(fb.staende.size, 1);
+  await page.clock.install();
+  halteAn(fb);
+  const antwort = versuche(page, "fbHole", (await buddys(page)).id);
+  await bis(page, fb, "GET", 1);
+  await page.clock.fastForward(16000);
+  assert.strictEqual(await antwort, "Fehler: netz");
+}, { buddys: true });
+
+test("verspaetetes-hochladen-nach-ausschalten", async (page, fb) => {
+  // Das Hochladen kommt bei Google erst an, nachdem die App aufgegeben und den Stand gelöscht hat
+  await einschalten(page);
+  await page.clock.install();
+  const weiter = halteAn(fb);
+  await beende(page, 60);
+  await bis(page, fb, "PATCH", 2);
+  fb.warte = null;
+  await page.clock.fastForward(16000);
+  await page.evaluate(() => buddysAusschalten());
+  assert.strictEqual(fb.staende.size, 0);
+  weiter();
+  for (let i = 0; i < 40 && fb.staende.size === 0; i++) await new Promise((ok) => setTimeout(ok, 50));
+  assert.strictEqual(fb.staende.size, 1, "der verspätete Stand ist da");
+  await page.clock.fastForward(3 * 60000);
+  await page.evaluate(() => buddysKette);
+  assert.strictEqual(fb.staende.size, 0);
+  assert.strictEqual(await buddys(page), null);
+}, { buddys: true });
+
+test("import-echt-waehrend-anfrage", async (page, fb) => {
+  const sicherung = await page.evaluate(() => JSON.stringify(Object.assign(standardDaten(), { trainings: [1, 2].map((n) => ({ id: "i" + n, datum: datumText(new Date()), start: null, ende: null, uebungen: [{ uebungId: "kniebeugen", saetze: [{ wdh: 5, kg: 100 }] }] })) })));
+  await einschalten(page);
+  const weiter = halteAn(fb);
+  await beende(page, 60);
+  await bis(page, fb, "PATCH", 2);
+  await page.evaluate(() => { beendeAnzeige(); zeigeTab("einstellungen"); });
+  await page.setInputFiles("#import-datei", { name: "s.json", mimeType: "application/json", buffer: Buffer.from(sicherung) });
+  await page.waitForSelector("#meldung-sicherung .erfolg");
+  weiter();
+  await page.evaluate(() => buddysKette);
+  const d = await gespeichert(page);
+  assert.deepStrictEqual(d.trainings.map((t) => t.id), ["i1", "i2"]);
+  assert.strictEqual(JSON.parse(d.buddys.gesendet).trainings, 2);
+}, { buddys: true });
+
+test("hinweis-vor-dem-loeschen", async (page) => {
+  await einschalten(page);
+  await page.evaluate(() => { oeffneBuddys("meine"); });
+  assert.ok((await text(page)).includes("Schalte Buddys aus, bevor du GymLog löschst. Sonst bleibt dein Stand verschlüsselt bei Google liegen."));
+}, { buddys: true });
 
 laufeTests();

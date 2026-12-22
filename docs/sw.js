@@ -1,6 +1,6 @@
 // Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)
 // Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.
-const VERSION = "gymlog-08b3ea27ca97";
+const VERSION = "gymlog-43a507a9bb02";
 const DATEIEN = [
   "./",
   "./icons/icon-180.png",

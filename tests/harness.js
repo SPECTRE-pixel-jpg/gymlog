@@ -15,7 +15,8 @@ const teil = (process.env.TEIL || "0/1").split("/").map(Number);   // z. B. TEIL
 const tests = [];
 
 // Meldet einen Test an
-// opts.buddys = true lädt die App mit Firebase-Angaben und nachgebautem Firebase; der Test bekommt es als zweiten Wert: fn(page, fb)
+// opts.buddys = true lädt die App mit nachgebautem Firebase; der Test bekommt es als zweiten Wert: fn(page, fb)
+// opts.ohneFirebase = true lädt sie mit leeren Firebase-Angaben. An das echte Firebase geht in keinem Test eine Anfrage.
 // opts.offline = true blockiert die CDN-Bibliotheken (für Offline-Tests); sonst werden sie auf lokale Kopien umgeleitet
 function test(name, fn, opts) { tests.push({ name, fn, opts: opts || {} }); }
 
@@ -34,14 +35,17 @@ async function richteCdnEin(context, offline) {
   }
 }
 
-// Kopie der App mit Firebase-Angaben (wie sie npm run build:buddys einträgt)
-function appMitBuddys() {
-  const leer = 'const BUDDYS_FIREBASE = { projekt: "", apiKey: "" };';
+// Kopien der App mit den Firebase-Angaben des Nachbaus und mit leeren Angaben
+function appKopien() {
+  const zeile = /const BUDDYS_FIREBASE = \{ projekt: "[^"]*", apiKey: "[^"]*" \};/;
   const html = fs.readFileSync(path.join(__dirname, "..", "gym-app.html"), "utf8");
-  assert.ok(html.includes(leer), "Zeile BUDDYS_FIREBASE fehlt");
+  assert.ok(zeile.test(html), "Zeile BUDDYS_FIREBASE fehlt");
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), "gymlog-buddys-"));
-  fs.writeFileSync(path.join(ordner, "gym-app.html"), html.replace(leer, 'const BUDDYS_FIREBASE = { projekt: "test-projekt", apiKey: "test-schluessel" };'));
-  return { ordner, url: pathToFileURL(path.join(ordner, "gym-app.html")).href };
+  const schreibe = (datei, projekt, apiKey) => {
+    fs.writeFileSync(path.join(ordner, datei), html.replace(zeile, 'const BUDDYS_FIREBASE = { projekt: "' + projekt + '", apiKey: "' + apiKey + '" };'));
+    return pathToFileURL(path.join(ordner, datei)).href;
+  };
+  return { ordner, mit: schreibe("mit.html", "test-projekt", "test-schluessel"), ohne: schreibe("ohne.html", "", "") };
 }
 
 // Führt alle angemeldeten Tests aus (frischer Context je Test, 390x844)
@@ -50,7 +54,7 @@ return (async () => {
   // Auf Windows: das installierte Google Chrome nutzen (kein eigener Browser-Download nötig)
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || "chrome" });
   let fehler = 0;
-  const mitBuddys = tests.some((t) => t.opts.buddys) ? appMitBuddys() : null;
+  const kopien = tests.some((t) => t.opts.buddys || t.opts.ohneFirebase) ? appKopien() : null;
   for (const [nr, t] of tests.entries()) {
     if (nr % teil[1] !== teil[0]) continue;
     if (filter && !t.name.includes(filter)) continue;
@@ -63,7 +67,8 @@ return (async () => {
     try {
       const fb = t.opts.buddys ? neuesFirebase() : null;
       if (fb) await richteFirebaseEin(context, fb);
-      await page.goto(fb ? mitBuddys.url : URL);
+      else await context.route(/^https:\/\/[a-z]+\.googleapis\.com\//, (route) => route.abort());
+      await page.goto(fb ? kopien.mit : t.opts.ohneFirebase ? kopien.ohne : URL);
       await t.fn(page, fb);
       assert.deepStrictEqual(seitenFehler, [], "pageerror: " + seitenFehler.join("; "));
       console.log("✓ " + t.name);
@@ -74,7 +79,7 @@ return (async () => {
     await context.close();
   }
   await browser.close();
-  if (mitBuddys) fs.rmSync(mitBuddys.ordner, { recursive: true, force: true });
+  if (kopien) fs.rmSync(kopien.ordner, { recursive: true, force: true });
   process.exit(fehler ? 1 : 0);
 })();
 }

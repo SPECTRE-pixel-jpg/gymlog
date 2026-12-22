@@ -1,14 +1,13 @@
-// Prüft die Zugriffsregeln (firestore.rules) am echten Firebase-Projekt aus firebase-config.json, mit zwei anonymen Konten.
+// Prüft die Zugriffsregeln (firestore.rules) am echten Firebase-Projekt aus gym-app.html (Zeile BUDDYS_FIREBASE), mit zwei anonymen Konten.
 // Aufruf: npm run pruefe:regeln (läuft nicht in npm test, weil es Internet und das Projekt braucht)
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-const DATEI = process.env.GYMLOG_FB_DATEI || path.join(__dirname, "..", "firebase-config.json");
-
 async function pruefe() {
-  if (!fs.existsSync(DATEI)) throw new Error("firebase-config.json fehlt. So geht es: entwuerfe/firebase-einrichten.md");
-  const { projekt, apiKey } = JSON.parse(fs.readFileSync(DATEI, "utf8"));
+  const zeile = fs.readFileSync(path.join(__dirname, "..", "gym-app.html"), "utf8").match(/const BUDDYS_FIREBASE = \{ projekt: "([^"]*)", apiKey: "([^"]*)" \};/);
+  if (!zeile || !zeile[1] || !zeile[2]) throw new Error("In gym-app.html fehlen die Firebase-Angaben (Zeile BUDDYS_FIREBASE). So geht es: entwuerfe/firebase-einrichten.md");
+  const [, projekt, apiKey] = zeile;
   const wurzel = "https://firestore.googleapis.com/v1/projects/" + projekt + "/databases/(default)/documents/";
   const zufall = () => crypto.randomBytes(16).toString("base64url");
 

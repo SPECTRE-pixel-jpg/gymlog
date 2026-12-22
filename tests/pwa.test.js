@@ -5,7 +5,6 @@ const assert = require("node:assert");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { spawnSync } = require("node:child_process");
 
 const DOCS = path.join(__dirname, "..", "docs");
 const os = require("node:os");
@@ -66,7 +65,7 @@ test("pwa-offline-voll-nutzbar", async (page, url, context) => {
 });
 
 test("pwa-fremder-offline-speicher-bleibt", async (page, url) => {
-  // Kurs- und Buddy-Version liegen unter derselben Adresse und teilen sich die Liste der Offline-Speicher
+  // Apps unter derselben Adresse (github.io) teilen sich die Liste der Offline-Speicher; fremde bleiben
   await page.goto(url + "icons/icon-192.png");
   await page.evaluate(() => Promise.all(["gymlog-buddys-0123456789ab", "gymlog-0123456789ab", "andere-app"].map((n) => caches.open(n))));
   await page.goto(url);
@@ -74,29 +73,6 @@ test("pwa-fremder-offline-speicher-bleibt", async (page, url) => {
   await page.waitForFunction(async () => !(await caches.keys()).includes("gymlog-0123456789ab"));
   const namen = await page.evaluate(() => caches.keys());
   assert.ok(namen.includes("gymlog-buddys-0123456789ab") && namen.includes("andere-app"), namen.join());
-});
-
-test("variante-buddys-getrennt", async () => {
-  // npm run build:buddys baut eine zweite App mit eigenem Speicher, eigenem Namen und Firebase-Angaben; docs/ bleibt unberührt
-  const vorher = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
-  const bau = (umgebung) => spawnSync(process.execPath, ["build.js", "buddys"], { cwd: path.join(__dirname, ".."), encoding: "utf8", env: Object.assign({}, process.env, umgebung) });
-  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), "gymlog-variante-"));
-  try {
-    const ohne = bau({ GYMLOG_ZIEL: ordner, GYMLOG_FB_PROJEKT: "", GYMLOG_FB_SCHLUESSEL: "", GYMLOG_FB_DATEI: path.join(ordner, "fehlt.json") });
-    assert.strictEqual(ohne.status, 1);
-    assert.ok(ohne.stderr.includes("firebase-config.json"), ohne.stderr);
-    const mit = bau({ GYMLOG_ZIEL: ordner, GYMLOG_FB_PROJEKT: "test-projekt", GYMLOG_FB_SCHLUESSEL: "test-schluessel" });
-    assert.strictEqual(mit.status, 0, mit.stderr);
-    const lies = (d) => fs.readFileSync(path.join(ordner, d), "utf8");
-    assert.ok(lies("index.html").includes('const SCHLUESSEL = "gymlog_buddys_daten"'));
-    assert.ok(!/"gymlog_(daten|trainings)"/.test(lies("index.html")), "nichts greift auf den Speicher der Kursversion zu");
-    assert.ok(lies("index.html").includes('const BUDDYS_FIREBASE = { projekt: "test-projekt", apiKey: "test-schluessel" };'));
-    assert.strictEqual(JSON.parse(lies("manifest.webmanifest")).name, "GymLog Buddys");
-    assert.match(lies("sw.js").match(/const VERSION = "([^"]+)"/)[1], /^gymlog-buddys-[0-9a-f]{12}$/);
-    assert.ok(lies("sw.js").includes("/^gymlog-buddys-[0-9a-f]{12}/"));
-  } finally { fs.rmSync(ordner, { recursive: true, force: true }); }
-  assert.strictEqual(fs.readFileSync(path.join(DOCS, "index.html"), "utf8"), vorher);
-  assert.ok(vorher.includes('const SCHLUESSEL = "gymlog_daten"') && vorher.includes('const BUDDYS_FIREBASE = { projekt: "", apiKey: "" };'));
 });
 
 // Legt eine Kopie von docs/ an, die der Server ausliefert; gibt eine Funktion zurück, die dort eine neue Version veröffentlicht

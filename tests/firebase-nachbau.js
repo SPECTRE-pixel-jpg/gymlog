@@ -1,10 +1,11 @@
 // Nachgebautes Firebase für die Tests: anonyme Anmeldung und die Sammlung "staende" mit denselben Regeln wie firestore.rules.
+// fb.schreibStatus = 429: nur das Hochladen wird abgelehnt
 // fb.aus = true: kein Netz; fb.status = 500: jede Firestore-Antwort ist dieser Fehler; fb.warte = Promise: Firestore antwortet erst danach
 const KOPF = { "access-control-allow-origin": "*" };
 const DOKUMENTE = "/v1/projects/test-projekt/databases/(default)/documents/staende/";
 
 function neuesFirebase() {
-  return { staende: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, tokenFehler: null, warte: null };
+  return { staende: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, schreibStatus: null, tokenFehler: null, warte: null };
 }
 
 async function richteFirebaseEin(context, fb) {
@@ -36,6 +37,7 @@ async function richteFirebaseEin(context, fb) {
   await context.route("https://firestore.googleapis.com/**", beantworte(async (route, req, url) => {
     if (fb.warte) await fb.warte;
     if (fb.status) return fehler(route, fb.status, "TEST");
+    if (fb.schreibStatus && req.method() === "PATCH") return fehler(route, fb.schreibStatus, "TEST");
     const uid = (req.headers()["authorization"] || "").replace("Bearer tok-", "");
     const id = url.pathname.slice(DOKUMENTE.length);
     if (!url.pathname.startsWith(DOKUMENTE) || !fb.konten.has(uid) || id.length !== 22) return fehler(route, 403, "PERMISSION_DENIED");
