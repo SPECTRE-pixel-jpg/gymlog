@@ -16,7 +16,15 @@ async function pruefe() {
     const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"returnSecureToken":true}' });
     const j = await r.json();
     if (r.status !== 200) throw new Error("Anonyme Anmeldung klappt nicht: " + (j.error ? j.error.message : r.status));
-    return { uid: j.localId, token: j.idToken };
+    return { uid: j.localId, token: j.idToken, erneuern: j.refreshToken };
+  }
+  // Erneuert die Anmeldung wie die App nach einer Stunde (braucht die Token Service API in der Beschränkung des Schlüssels)
+  async function erneuere(k) {
+    const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + apiKey, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: k.erneuern }) });
+    const j = await r.json();
+    if (r.status !== 200 || j.user_id !== k.uid) throw new Error("Anmeldung lässt sich nicht erneuern: " + (j.error ? j.error.message : r.status));
+    k.token = j.id_token;
+    console.log("✓ Anmeldung erneuern");
   }
   // Löscht ein anonymes Konto wieder
   const loescheKonto = (k) => fetch("https://identitytoolkit.googleapis.com/v1/accounts:delete?key=" + apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: k.token }) });
@@ -30,6 +38,7 @@ async function pruefe() {
 
   const a = await konto();
   const b = await konto();
+  await erneuere(a);
   const id = zufall();
   const meiner = "staende/" + id;
   const gut = { besitzer: a.uid, iv: "aXY", daten: "ZGF0ZW4" };
@@ -62,6 +71,9 @@ async function pruefe() {
     await loescheKonto(a);
     await loescheKonto(b);
   }
+  const nochDa = (await fetch("https://securetoken.googleapis.com/v1/token?key=" + apiKey, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: a.erneuern }) })).status === 200;
+  if (nochDa) fehler++;
+  console.log((nochDa ? "✗ " : "✓ ") + "anonymes Konto löschen");
   if (fehler) throw new Error(fehler + " Regeln verhalten sich anders als erwartet");
   console.log("Alle Regeln in Ordnung.");
 }

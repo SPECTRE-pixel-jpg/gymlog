@@ -96,7 +96,7 @@ async function baue() {
   fs.writeFileSync(path.join(ZIEL, "manifest.webmanifest"), JSON.stringify({
     name: "GymLog",
     short_name: "GymLog",
-    description: "Krafttraining-Log, läuft offline, Daten bleiben auf dem Gerät",
+    description: "Krafttraining-Log, läuft offline",
     lang: "de",
     start_url: "./",
     scope: "./",

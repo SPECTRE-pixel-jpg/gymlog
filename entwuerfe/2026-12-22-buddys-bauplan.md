@@ -10,6 +10,8 @@
 
 **Entwurf:** `entwuerfe/2026-12-22-buddys.md` (freigegeben 22.12.2026), immer mitlesen.
 
+> **Stand 22.12.2026:** Aufgaben 1–6 sind gebaut. Die Lehrkraft hat Firebase erlaubt, deshalb sind die Bau-Variante (Aufgabe 1, Schritte 6–8) und Aufgabe 7, Schritte 3 und 4 überholt: Buddys kommen direkt in GymLog.
+
 ## Gilt für alles
 - Zweig `buddys`. Nichts nach GitHub schieben und nichts veröffentlichen ohne Jakobs ausdrückliche Freigabe; das Repository ist öffentlich.
 - Ohne eingeschaltete Buddys keine einzige Netzanfrage. Ohne Firebase-Angaben ist die Funktion unsichtbar.

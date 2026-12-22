@@ -626,6 +626,9 @@
 
   /* ===== N3. Gym-Buddys ===== */
   .buddy-karte { display: block; width: 100%; text-align: left; color: var(--text); border: none; }
+  .buddy-titel { min-width: 0; overflow-wrap: anywhere; }
+  #tab-buddys .titel-zeile h2 { overflow-wrap: normal; hyphens: none; }
+  .buddy-karte .karte-kopf > .icon { flex-shrink: 0; }
   .buddy-stand { margin: 0; font-size: calc(17 * var(--pt)); overflow-wrap: break-word; }
   .buddy-zeit { margin: 4px 0 0; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .buddy-hinweis { margin: 8px 16px 24px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
@@ -634,15 +637,17 @@
   .einst-zeile .feld.buddy-name.ungueltig { box-shadow: none; }
   .buddy-figur { display: flex; justify-content: center; gap: 36px; }
   .buddy-figur svg.figur { height: 190px; width: auto; }
-  .buddy-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27%) minmax(0, 27%); gap: 10px; align-items: baseline; padding: 11px 0; border-top: var(--linie) solid var(--rand); font-size: calc(17 * var(--pt)); font-variant-numeric: tabular-nums; }
+  /* Name links, Werte rechts; reicht der Platz nicht (schmales Handy, große Schrift), rutschen die Werte in die nächste Zeile */
+  .buddy-zeile { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 10px; row-gap: 2px; padding: 11px 0; border-top: var(--linie) solid var(--rand); font-size: calc(17 * var(--pt)); font-variant-numeric: tabular-nums; }
+  .buddy-zeile > span:first-child { flex: 1 1 calc(112 * var(--pt)); min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+  .buddy-werte { display: flex; flex: 0 0 auto; gap: 8px; text-align: right; }
+  .buddy-vergleich .buddy-werte > span { width: calc(80 * var(--pt)); }
+  .buddy-vergleich .buddy-zeile:first-child .buddy-werte > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .buddy-zeile:first-child { padding-top: 0; border-top: none; }
   .buddy-zeile:last-child { padding-bottom: 0; }
   .buddy-vergleich .buddy-zeile:first-child { font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .buddy-karte .karte-kopf > .icon { width: 14px; height: 14px; color: var(--pfeil); stroke-width: 2.8; }
   #tab-buddys .einst-karte .zeile + .zeile::before { left: 16px; }
-  .buddy-zeile > span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-  .buddy-zeile > span + span { text-align: right; }
-  .buddy-zeile.zwei { grid-template-columns: minmax(0, 1fr) auto; }
 
   /* ===== O. Einstellungen und Datensicherung ===== */
   .feld.ungueltig { color: var(--warnung) !important; box-shadow: inset 0 0 0 2px var(--warnung); }
@@ -1338,7 +1343,10 @@ const EN = {
   // Buddys
   "Das ist kein Buddy-Code.": "That’s not a buddy code.", "Das ist dein eigener Code.": "That’s your own code.", "Diesen Buddy hast du schon.": "You already have this buddy.", "Mehr als 20 Buddys gehen nicht.": "You can’t have more than 20 buddies.",
   "Buddys": "Buddies", "Dein Name": "Your name", "Einschalten": "Turn on",
-  "Deine Buddys sehen Name, Trainings der Woche, Streak, Muskeln und Bestleistungen. Körpergewicht und einzelne Trainings bleiben bei dir.": "Your buddies see your name, this week’s workouts, streak, muscles and personal bests. Your body weight and individual workouts stay with you.",
+  "Deine Buddys sehen deinen Namen, Trainings und Ziel der Woche, Streak, trainierte Muskeln und zu jeder Übung dein höchstes Gewicht. Körpergewicht und einzelne Trainings bleiben bei dir.": "Your buddies see your name, this week’s workouts and goal, your streak, trained muscles and your heaviest weight for each exercise. Your body weight and individual workouts stay with you.",
+  "Dein Buddy-Stand wird gelöscht, sobald du online bist. Lösche GymLog erst danach.": "Your shared progress will be deleted as soon as you’re online. Only delete GymLog after that.", "Deine Buddys laufen jetzt auf einem anderen Gerät.": "Your buddies now run on another device.",
+  "Buddy hinzugefügt. Schick ihm auch deinen Code, dann sieht er dich.": "Buddy added. Send them your code too so they can see you.", "Teile deinen Code mit einem Buddy und tippe auf +, um seinen einzufügen. Jeder sieht nur, wessen Code er hat.": "Share your code with a buddy and tap + to paste theirs. You only see people whose code you have.",
+  "Dieser Buddy-Link ist unvollständig. Lass ihn dir noch einmal schicken.": "This buddy link is incomplete. Ask your buddy to send it again.", "Gib noch deinen Namen ein und tippe auf Einschalten.": "Now enter your name and tap Turn on.",
   "Verschlüsselt über Google Firebase. Google sieht deine IP-Adresse.": "Encrypted via Google Firebase. Google sees your IP address.",
   "Buddy hinzufügen": "Add buddy", "Buddy-Code oder Link einfügen": "Paste a buddy code or link", "Buddy": "Buddy", "Stand: {zeit}": "Updated: {zeit}", "Diese Woche noch kein Stand": "No update yet this week",
   "Noch kein Stand": "No update yet", "Code gilt nicht mehr": "Code no longer valid", "Meinen Code teilen": "Share my code", "Wer den Code hat, kann deinen Stand sehen.": "Anyone with the code can see your progress.",
@@ -1347,7 +1355,7 @@ const EN = {
   "Buddy entfernen? Er sieht dich weiter, solange dein Code gilt.": "Remove this buddy? They can still see you as long as your code is valid.", "Neuer Code": "New code",
   "Neuen Code erstellen? Alle Buddys sehen dich erst wieder, wenn sie den neuen Code haben.": "Create a new code? Your buddies won’t see you again until they have the new code.", "Buddys ausschalten": "Turn off buddies",
   "Buddys ausschalten? Dein Stand wird gelöscht und deine Buddy-Liste geleert.": "Turn off buddies? Your shared progress will be deleted and your buddy list cleared.", "Schalte Buddys aus, bevor du GymLog löschst. Sonst bleibt dein Stand verschlüsselt bei Google liegen.": "Turn off buddies before you delete GymLog. Otherwise your encrypted progress stays with Google.", "Link kopieren": "Copy link", "Hier hinzufügen": "Add here",
-  "Kopiere den Link und füge ihn in der App vom Home-Bildschirm unter Buddys ein.": "Copy the link and paste it under Buddies in the app on your Home Screen.", "Diesen Buddy hinzufügen?": "Add this buddy?",
+  "Kopiere den Link. Öffne dann GymLog vom Home-Bildschirm, tippe unter Fortschritt auf Buddys und füge ihn mit + ein.": "Copy the link. Then open GymLog from your Home Screen, tap Buddies under Progress and paste it with +.", "Diesen Buddy hinzufügen?": "Add this buddy?",
   "Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.": "Workouts stay on this device. Your buddies only see your summary.", "Die Sicherung enthält deinen Buddy-Zugang.": "The backup includes your buddy access."
 };
 
@@ -1464,7 +1472,6 @@ function standardDaten() {
     aktiverSplitId: null,
     zyklen: [],     // Mesozyklen (Abschnitt 16b)
     gewichte: [],   // eingetragenes Körpergewicht: { datum, kg, auto? }, älteste zuerst, je Tag höchstens eins
-    buddys: null,   // Gym-Buddys (Abschnitt 19b), null = nie eingeschaltet
     einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache() },
     laufend: null
   };
@@ -1597,7 +1604,6 @@ function pruefeDaten(roh) {
   d.zyklen = Array.isArray(roh.zyklen) ? roh.zyklen.filter(zyklusGueltig) : [];
   d.gewichte = gueltigeGewichte(roh.gewichte);
   if (d.gewichte.length > 0) d.einstellungen.koerpergewicht = d.gewichte[d.gewichte.length - 1].kg;
-  d.buddys = pruefeBuddys(roh.buddys);   // unlesbar = keine Buddys, die Trainings bleiben
   // ein kaputtes laufendes Training wird verworfen, eine ungültige aktive Übung zeigt die Übersicht
   d.laufend = istObjekt(roh.laufend) && Array.isArray(roh.laufend.uebungen) ? roh.laufend : null;
   if (d.laufend && !(Number.isInteger(d.laufend.aktiveUebung) && d.laufend.aktiveUebung >= 0 && d.laufend.aktiveUebung < d.laufend.uebungen.length)) d.laufend.aktiveUebung = null;
@@ -1618,16 +1624,108 @@ function ladeDaten() {
     if (text !== null) localStorage.setItem(SCHLUESSEL + "_ungueltig", text);
     d = standardDaten();
   }
+  gespeicherterText = text;
   migriereAlteTrainings(d);
   daten = d;
-  speichereDaten();
+  speichereDaten(true);
   return d;
 }
 
-// Schreibt die globalen Daten in localStorage
-function speichereDaten() {
-  gespeicherterText = JSON.stringify(daten);
-  localStorage.setItem(SCHLUESSEL, gespeicherterText);
+// Liest gespeicherten Text; null, wenn er fehlt oder ungültig ist
+function liesDaten(text) {
+  try { return pruefeDaten(JSON.parse(text)); } catch (e) { return null; }
+}
+
+// Führt zusammen, was dieses und ein anderes Fenster geändert haben. basis = der letzte gemeinsame Stand, dort = jetzt im Speicher,
+// hier = dieses Fenster. Grundregel: Was hier seit basis geändert wurde, gilt; alles andere kommt von dort.
+function fuehreZusammen(basis, dort, hier) {
+  const gleich = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+  // Listen Eintrag für Eintrag, erkannt an id oder datum: so bleiben Trainings aus beiden Fenstern, und Gelöschtes bleibt gelöscht
+  const liste = function (name, feld) {
+    const suche = function (l, x) { return l.find(function (y) { return y[feld] === x[feld]; }); };
+    const ausBasis = basis[name] || [];
+    const ergebnis = [];
+    dort[name].forEach(function (d) {
+      const h = suche(hier[name], d);
+      const b = suche(ausBasis, d);
+      if (!h && b) return;   // hier gelöscht
+      ergebnis.push(h && !gleich(h, b) ? h : d);
+    });
+    hier[name].forEach(function (h) {
+      if (suche(dort[name], h)) return;
+      const b = suche(ausBasis, h);
+      if (!b || !gleich(h, b)) ergebnis.push(h);   // hier neu oder geändert; sonst dort gelöscht
+    });
+    return ergebnis;
+  };
+  const wert = function (b, d, h) { return gleich(h, b) ? d : h; };
+  const neu = Object.assign({}, dort, {
+    trainings: liste("trainings", "id"), eigeneUebungen: liste("eigeneUebungen", "id"), splits: liste("splits", "id"), zyklen: liste("zyklen", "id"),
+    gewichte: gueltigeGewichte(liste("gewichte", "datum")), aktiverSplitId: wert(basis.aktiverSplitId, dort.aktiverSplitId, hier.aktiverSplitId), einstellungen: {}
+  });
+  Object.keys(hier.einstellungen).forEach(function (k) { neu.einstellungen[k] = wert((basis.einstellungen || {})[k], dort.einstellungen[k], hier.einstellungen[k]); });
+  if (neu.gewichte.length > 0) neu.einstellungen.koerpergewicht = neu.gewichte[neu.gewichte.length - 1].kg;
+  // eine gelöschte eigene Übung bleibt, wenn im anderen Fenster damit trainiert wurde
+  dort.eigeneUebungen.concat(hier.eigeneUebungen).forEach(function (x) {
+    const da = neu.eigeneUebungen.some(function (y) { return y.id === x.id; });
+    if (!da && neu.trainings.some(function (t) { return t.uebungen.some(function (u) { return u.uebungId === x.id; }); })) neu.eigeneUebungen.push(x);
+  });
+  if (!neu.splits.some(function (sp) { return sp.id === neu.aktiverSplitId; })) neu.aktiverSplitId = null;
+  // ein laufendes Training verschwindet hier nur, wenn es woanders beendet wurde
+  const l = hier.laufend;
+  if (l === null) neu.laufend = wert(basis.laufend, dort.laufend, null);
+  else if (dort.trainings.some(function (t) { return t.id === l.id; })) neu.laufend = null;
+  else neu.laufend = dort.laufend && dort.laufend.id === l.id ? wert(basis.laufend, dort.laufend, l) : l;
+  return neu;
+}
+
+// Schreibt die globalen Daten in localStorage. Hat inzwischen ein anderes Fenster gespeichert, werden beide Stände zusammengeführt;
+// ersetzen = true (Import) schreibt ohne Zusammenführen.
+function speichereDaten(ersetzen) {
+  const dortText = localStorage.getItem(SCHLUESSEL);
+  if (ersetzen !== true && gespeicherterText !== null && dortText !== null && dortText !== gespeicherterText) {
+    const dort = liesDaten(dortText);
+    const l = daten.laufend;
+    if (dort !== null) Object.assign(daten, fuehreZusammen(JSON.parse(gespeicherterText), dort, daten));
+    if (l !== null && daten.laufend === null) daten.laufend = l;   // die Anzeige braucht es noch; uebernimmGespeichertes räumt es weg
+  }
+  const text = JSON.stringify(daten);
+  if (text !== dortText) localStorage.setItem(SCHLUESSEL, text);   // klappt das nicht (Speicher voll), gilt es als nicht gespeichert
+  gespeicherterText = text;
+}
+
+// Übernimmt beim Zurückholen der App, was ein anderes Fenster gespeichert hat, und zeichnet den offenen Bereich neu.
+// Solange ein Editor oder die Übungsauswahl offen ist, wartet das; beim Speichern wird ohnehin zusammengeführt.
+function uebernimmGespeichertes() {
+  const text = localStorage.getItem(SCHLUESSEL);
+  const tab = aktiverTab();
+  if (text === null || text === gespeicherterText || auswahlCallback !== null || ["editor", "splitedit", "zyklus"].indexOf(tab) >= 0) return;
+  const dort = liesDaten(text);
+  if (dort === null) return;
+  const lief = JSON.stringify(daten.laufend);
+  const felder = tab === "einstellungen" && document.getElementById(EINSTELLUNGS_FELDER[0].id) ? getippteEinstellungen() : null;
+  const alt = EINSTELLUNGS_FELDER.map(function (f) { return einstellungsText(f); });
+  Object.assign(daten, fuehreZusammen(JSON.parse(gespeicherterText), dort, daten));
+  gespeicherterText = text;
+  wendeThemaAn(daten.einstellungen.thema);
+  wendeSpracheAn();
+  if (lief !== "null" && daten.laufend === null) beendeAnzeige();
+  if (tab === "training") {
+    if (lief === JSON.stringify(daten.laufend)) return;
+    if (daten.laufend === null) zeigeTab("start");
+    else zeigeTraining();
+  }
+  else if (tab === "start") { if (!startGewichtOffen) zeigeStart(); }
+  else if (tab === "log") zeigeLog();
+  else if (tab === "fortschritt") zeigeFortschritt();
+  else if (tab === "muskeln") zeigeMuskeln();
+  else if (tab === "splits") zeigeSplits();
+  else if (tab === "buddys") zeichneBuddysNeu();
+  else if (felder) {   // Einstellungen: Getipptes bleibt, Unberührtes zeigt den neuen Wert
+    const jetzt = EINSTELLUNGS_FELDER.map(function (f) { return einstellungsText(f); });
+    zeichneEinstellungenNeu(felder.map(function (t, i) { return t === alt[i] ? jetzt[i] : t; }));
+  }
+  zeigeLiveLeiste();
 }
 
 // =====================================================================
@@ -2142,8 +2240,8 @@ function zeigeTab(name) {
   if (name === "buddys") zeigeBuddys();
   // der Tab Einstellungen wird jedes Mal neu gezeichnet (zeigeEinstellungen steht in Abschnitt 19)
   if (name === "einstellungen") zeigeEinstellungen();
-  // ein Buddy-Link, der während eines Trainings kam (Abschnitt 19d)
-  if (name === "start" && !daten.laufend && buddysVerfuegbar() && localStorage.getItem(EINLADUNG) !== null) {
+  // ein Buddy-Link, der während eines Trainings oder einer Eingabe kam (Abschnitt 19d); nur im sichtbaren Fenster fragen
+  if (TAB_TITEL[name] && !daten.laufend && document.visibilityState === "visible" && buddysVerfuegbar() && localStorage.getItem(EINLADUNG) !== null) {
     const link = localStorage.getItem(EINLADUNG);
     localStorage.removeItem(EINLADUNG);
     oeffneEinladung(link);
@@ -3351,7 +3449,7 @@ function besteLeistungText(uebungId) {
 // Zeichnet die Übersicht: Suche und eine Karte je trainierter Übung
 function zeigeFortschrittUebersicht() {
   let html = titelZeileHtml(T("Fortschritt")) + '<button class="btn-suche" data-aktion="suchen">' + icon("suche") + T("Übung suchen") + '</button>';
-  if (buddysVerfuegbar()) html += '<div class="karte liste">' + zeileHtml(' data-aktion="buddys"', "buddys", T("Buddys"), buddysAn() && daten.buddys.liste.length > 0 ? String(daten.buddys.liste.length) : "") + '</div>';
+  if (buddysVerfuegbar()) html += '<div class="karte liste">' + zeileHtml(' data-aktion="buddys"', "buddys", T("Buddys"), buddysAn() && buddys.liste.length > 0 ? String(buddys.liste.length) : "") + '</div>';
   const liste = trainierteUebungen();
   zerstoereChart("verlauf");
   if (liste.length > 0) html += statistikKarteHtml();
@@ -4919,10 +5017,15 @@ function drehStartFigur() {
 // 19. EINSTELLUNGEN und DATENSICHERUNG (Ziele speichern, Export, Import, Über)
 // =====================================================================
 
+// Der Wert eines Feldes, wie er dort steht
+function einstellungsText(f) {
+  return daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key]);
+}
+
 // Baut eine Zeile mit Eingabefeld: Beschriftung links, Zahl und Einheit rechts, darunter der (leere) Fehlerhinweis
 function einstellungsFeldHtml(f, label, einheit) {
   return '<label class="einst-zeile" for="' + f.id + '"><span class="feld-label">' + label + '</span>' +
-    '<span class="einst-wert"><input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" placeholder="–" aria-describedby="' + f.id + '-hinweis" value="' + (daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key])) + '">' + (einheit ? '<span class="einst-einheit">' + einheit + '</span>' : "") + '</span></label>' +
+    '<span class="einst-wert"><input id="' + f.id + '" class="feld" type="text" inputmode="decimal" autocomplete="off" placeholder="–" aria-describedby="' + f.id + '-hinweis" value="' + einstellungsText(f) + '">' + (einheit ? '<span class="einst-einheit">' + einheit + '</span>' : "") + '</span></label>' +
     '<p class="feld-hinweis" id="' + f.id + '-hinweis" hidden></p>';
 }
 
@@ -4933,6 +5036,11 @@ function einstellungsWahlHtml(label, knoepfe, gewaehlt) {
       const an = k.id === gewaehlt;
       return '<button role="radio" aria-checked="' + an + '" class="' + (an ? "aktiv" : "") + '"' + k.attr + '>' + k.name + '</button>';
     }).join("") + '</div></div>';
+}
+
+// Der Satz unter der Datensicherung: wo die Daten liegen
+function einstellungsFussHtml() {
+  return buddysAn() ? T("Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.") + '<br>' + T("Die Sicherung enthält deinen Buddy-Zugang.") : buddysWerdenGeloescht() ? T("Dein Buddy-Stand wird gelöscht, sobald du online bist. Lösche GymLog erst danach.") : T("Daten bleiben nur in diesem Browser.");
 }
 
 // Zeichnet den Tab Einstellungen: Ziele, Darstellung, Datensicherung und Lizenzen
@@ -4960,7 +5068,7 @@ function zeigeEinstellungen() {
     zeileHtml(' data-aktion="export"', "export", T("Daten exportieren"), "", "blau", true) +
     zeileHtml(' data-aktion="import"', "import", T("Daten importieren"), "", "blau", true) +
     '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div></div>' +
-    '<p class="einst-fuss">' + (buddysAn() ? T("Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.") + '<br>' + T("Die Sicherung enthält deinen Buddy-Zugang.") : T("Daten bleiben nur in diesem Browser.")) + '</p>' +
+    '<p class="einst-fuss" id="buddys-fuss">' + einstellungsFussHtml() + '</p>' +
     '<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">' + T("Über GymLog") + '</span><svg class="icon zeile-pfeil" aria-hidden="true"><use href="#i-pfeil"></use></svg></summary>' +
     '<ul class="ueber-liste"><li>' + T("Diagramme: Chart.js (MIT-Lizenz)") + '</li><li>' + T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)") + '</li><li>' + T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)") + '</li></ul></details>';
 }
@@ -5027,6 +5135,7 @@ function speichereEinstellungen() {
 function exportiereDaten() {
   const kopie = Object.assign({}, daten);
   delete kopie.laufend;
+  if (buddysAn()) kopie.buddys = buddys;   // damit die Buddys einen Handywechsel überstehen
   const blob = new Blob([JSON.stringify(kopie, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -5043,8 +5152,7 @@ function exportiereDaten() {
 function importiereDatei(datei) {
   const leser = new FileReader();
   leser.onload = function () {
-    let neu = null;
-    try { neu = pruefeDaten(JSON.parse(leser.result)); } catch (e) { neu = null; }
+    const neu = liesDaten(leser.result);
     if (neu === null) { zeigeMeldung("meldung-sicherung", T("Diese Datei ist keine gültige GymLog-Sicherung."), "fehler"); return; }
     // Zur Sicherheit: ein laufendes Training gibt es hier normalerweise nicht (im Training ist das Zahnrad versteckt)
     const warnung = daten.laufend ? T("Ein Training läuft gerade. Es wird beim Import verworfen.") + "\n\n" : "";
@@ -5052,10 +5160,9 @@ function importiereDatei(datei) {
     if (!confirm(warnung + T("Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})", { anzahl: anzahl }))) return;
     neu.laufend = null;
     neu.einstellungen.sprache = sprache();   // die gerade gewählte Sprache bleibt
-    if (neu.buddys !== null) neu.buddys.gesendet = null;   // der Stand aus der Sicherung kann bei Firebase längst gelöscht sein: neu hochladen
-    if (daten.buddys !== null) neu.buddys = daten.buddys;   // die Buddys auf diesem Gerät bleiben, sonst läge der alte Stand für immer bei Firebase
     daten = neu;
-    speichereDaten();
+    speichereDaten(true);
+    uebernimmBuddysAusSicherung(JSON.parse(leser.result).buddys);
     buddysAbgleich(true);
     beendeAnzeige();
     zeigeEinstellungen();
@@ -5115,9 +5222,13 @@ document.getElementById("tab-einstellungen").addEventListener("change", function
 // =====================================================================
 // Jeder legt eine kleine, verschlüsselte Zusammenfassung bei Firebase ab. Lesen kann sie nur, wer den Buddy-Code hat:
 // die ersten 22 Zeichen sagen, wo sie liegt (id), die übrigen 43 sind der Schlüssel zum Öffnen.
-// daten.buddys = { an, name, id, schluessel, konto: { uid, refreshToken } oder null, gesendet: zuletzt gesendete Zusammenfassung als Text oder null,
-//   gesendetAm, codeNeu: true = neuer Code, noch nicht geteilt, loeschen: [ids], unklarBis: bis dahin kann ein abgebrochenes Hochladen noch ankommen, liste: [{ id, schluessel, stand, weg }] }
+// buddys = null (aus) oder { an, name, id, schluessel, geraet, konto: { uid, refreshToken } oder null, gesendet: zuletzt gesendete Zusammenfassung
+//   als Text oder null, unklarBis: bis dahin kann ein abgebrochenes Hochladen noch ankommen, codeNeu: true = neuer Code, noch nicht geteilt,
+//   uebernommen: true = läuft jetzt auf einem anderen Gerät, loeschen: [{ id, schluessel, bis }], liste: [{ id, schluessel, name, stand, weg }] }
+// Die Buddys haben einen eigenen Platz im Speicher, damit ein Abgleich nie Trainings anfasst.
 
+const BUDDYS_SCHLUESSEL = "gymlog_buddys";
+let buddys = null;
 const BUDDY_NAME_LAENGE = 20;
 const BUDDYS_HOECHSTENS = 20;
 const BUDDY_UEBUNGEN_HOECHSTENS = 500;
@@ -5148,12 +5259,12 @@ function buddyZusammenfassung() {
     const x = findeUebung(e.uebungId);
     if (!x) return;   // gelöschte eigene Übung
     const best = bestleistungen(x.id).gewicht;
-    const u = x.eigen ? { name: x.name, kg: best.kg, wdh: best.wdh } : { id: x.id, kg: best.kg, wdh: best.wdh };
+    const u = x.eigen ? { name: x.name, kg: best.kg } : { id: x.id, kg: best.kg };
     if (x.eigen && x.koerpergewicht) u.koerpergewicht = true;
     uebungen.push(u);
   });
   return {
-    v: 1, name: daten.buddys ? daten.buddys.name : "", woche: woche.von, trainings: trainingsDieseWoche(), ziel: einstellung("wochenZiel"),
+    v: 1, name: buddys ? buddys.name : "", woche: woche.von, trainings: trainingsDieseWoche(), ziel: einstellung("wochenZiel"),
     streak: streak(), muskeln: muskeln, uebungen: uebungen.slice(0, BUDDY_UEBUNGEN_HOECHSTENS)
   };
 }
@@ -5170,11 +5281,11 @@ function pruefeZusammenfassung(roh) {
   MUSKELN.forEach(function (m) { if ([25, 50, 75, 100].indexOf(roh.muskeln[m]) >= 0) muskeln[m] = roh.muskeln[m]; });
   const uebungen = [];
   for (const u of roh.uebungen.slice(0, BUDDY_UEBUNGEN_HOECHSTENS)) {
-    if (!istObjekt(u) || typeof u.kg !== "number" || !(u.kg >= 0 && u.kg <= 1000) || !ganz(u.wdh, 1, 200)) return null;
+    if (!istObjekt(u) || typeof u.kg !== "number" || !(u.kg >= 0 && u.kg <= 1000)) return null;
     if (typeof u.id === "string") {
-      if (UEBUNGEN.some(function (x) { return x.id === u.id; })) uebungen.push({ id: u.id, kg: u.kg, wdh: u.wdh });
+      if (UEBUNGEN.some(function (x) { return x.id === u.id; })) uebungen.push({ id: u.id, kg: u.kg });
     } else if (typeof u.name === "string" && u.name.trim() !== "") {
-      const e = { name: u.name.trim().slice(0, 40), kg: u.kg, wdh: u.wdh };
+      const e = { name: u.name.trim().slice(0, 40), kg: u.kg };
       if (u.koerpergewicht === true) e.koerpergewicht = true;
       uebungen.push(e);
     }
@@ -5187,18 +5298,35 @@ function hatBuddyCode(x) {
   return istObjekt(x) && typeof x.id === "string" && BUDDY_ID.test(x.id) && typeof x.schluessel === "string" && BUDDY_SCHLUESSEL.test(x.schluessel);
 }
 
-// Prüft das gespeicherte Feld daten.buddys; null, wenn es fehlt oder unlesbar ist. Ein kaputter Buddy fällt einzeln weg.
+// Prüft die gespeicherten Buddys; null, wenn sie fehlen oder unlesbar sind. Ein kaputter Buddy fällt einzeln weg.
 function pruefeBuddys(roh) {
   if (!istObjekt(roh) || typeof roh.an !== "boolean" || typeof roh.name !== "string" || roh.name.trim() === "" || !hatBuddyCode(roh)) return null;
+  const zahl = function (x) { return Number.isFinite(x) ? x : 0; };
   const konto = istObjekt(roh.konto) && istId(roh.konto.uid) && istId(roh.konto.refreshToken) ? { uid: roh.konto.uid, refreshToken: roh.konto.refreshToken } : null;
   return {
-    an: roh.an, name: roh.name.trim().slice(0, BUDDY_NAME_LAENGE), id: roh.id, schluessel: roh.schluessel, konto: konto,
-    gesendet: typeof roh.gesendet === "string" ? roh.gesendet : null, gesendetAm: Number.isFinite(roh.gesendetAm) ? roh.gesendetAm : 0, unklarBis: Number.isFinite(roh.unklarBis) ? roh.unklarBis : 0, codeNeu: roh.codeNeu === true,
-    loeschen: Array.isArray(roh.loeschen) ? roh.loeschen.filter(function (id) { return typeof id === "string" && BUDDY_ID.test(id); }) : [],
+    an: roh.an, name: roh.name.trim().slice(0, BUDDY_NAME_LAENGE), id: roh.id, schluessel: roh.schluessel, geraet: istId(roh.geraet) ? roh.geraet : zufallsText(16), konto: konto,
+    gesendet: typeof roh.gesendet === "string" ? roh.gesendet : null, unklarBis: zahl(roh.unklarBis), codeNeu: roh.codeNeu === true, uebernommen: roh.uebernommen === true,
+    loeschen: (Array.isArray(roh.loeschen) ? roh.loeschen.filter(hatBuddyCode) : []).map(function (x) { return { id: x.id, schluessel: x.schluessel, bis: zahl(x.bis) }; }),
     liste: (Array.isArray(roh.liste) ? roh.liste.filter(hatBuddyCode) : []).slice(0, BUDDYS_HOECHSTENS).map(function (b) {
-      return { id: b.id, schluessel: b.schluessel, stand: pruefeZusammenfassung(b.stand), weg: b.weg === true };
+      return { id: b.id, schluessel: b.schluessel, name: typeof b.name === "string" ? b.name.slice(0, BUDDY_NAME_LAENGE) : "", stand: pruefeZusammenfassung(b.stand), weg: b.weg === true };
     })
   };
+}
+
+// Holt die Buddys frisch aus dem Speicher (ein anderes Fenster kann sie geändert haben)
+function ladeBuddys() {
+  try { buddys = pruefeBuddys(JSON.parse(localStorage.getItem(BUDDYS_SCHLUESSEL))); } catch (e) { buddys = null; }
+  return buddys;
+}
+
+// Der einzige Weg, die Buddys zu ändern: frisch laden, f(buddys) ändern lassen, nur bei echter Änderung speichern.
+// Dazwischen wird nie gewartet, deshalb kann kein altes Fenster und keine späte Antwort etwas Neueres überschreiben.
+function aendereBuddys(f) {
+  f(ladeBuddys());
+  const text = buddys === null ? null : JSON.stringify(buddys);
+  if (text === localStorage.getItem(BUDDYS_SCHLUESSEL)) return;
+  if (text === null) localStorage.removeItem(BUDDYS_SCHLUESSEL);
+  else localStorage.setItem(BUDDYS_SCHLUESSEL, text);
 }
 
 // Bytes als Text für Links (Base64 ohne +, / und =) und zurück
@@ -5264,14 +5392,15 @@ function fbFehler(art) {
   return e;
 }
 
-// Schickt eine Anfrage und gibt Status und Antwort zurück; ohne Netz oder nach 15 Sekunden: Fehler "netz".
-// unklar = true: Es kam keine Antwort, die Anfrage kann bei Firebase trotzdem angekommen sein.
+// Schickt eine Anfrage und gibt Status und Antwort zurück. Ohne Netz, nach 15 Sekunden oder bei abgeschnittener Antwort: Fehler "netz".
+// unklar = true: Die Anfrage kann bei Firebase trotzdem angekommen sein.
 async function fbAnfrage(url, optionen) {
   const abbruch = new AbortController();
   const uhr = setTimeout(function () { abbruch.abort(); }, FB_ZEITLIMIT);
   try {
     const r = await fetch(url, Object.assign({ signal: abbruch.signal }, optionen));
-    return { status: r.status, json: await r.json().catch(function () { return {}; }) };
+    const text = await r.text();
+    return { status: r.status, json: r.ok ? JSON.parse(text) : fbFehlerText(text) };
   } catch (e) {
     const fehler = fbFehler("netz");
     fehler.unklar = true;
@@ -5280,10 +5409,14 @@ async function fbAnfrage(url, optionen) {
     clearTimeout(uhr);
   }
 }
+// Fehlerantworten müssen kein JSON sein
+function fbFehlerText(text) {
+  try { return JSON.parse(text) || {}; } catch (e) { return {}; }
+}
 
 // Gibt den Ausweis für Firestore zurück; legt beim ersten Mal das anonyme Konto an, sonst wird er mit dem refreshToken erneuert
 async function fbToken() {
-  const b = daten.buddys;
+  const b = ladeBuddys();
   if (!b) throw fbFehler("netz");
   if (b.konto && fbAusweis && fbAusweis.uid === b.konto.uid && fbAusweis.bis > Date.now() + 60000) return fbAusweis.token;
   const key = "?key=" + BUDDYS_FIREBASE.apiKey;
@@ -5303,15 +5436,20 @@ async function fbToken() {
     if (r.status !== 200) throw fbFehler("netz");
     neu = { uid: r.json.user_id, token: r.json.id_token, erneuern: r.json.refresh_token, sekunden: r.json.expires_in };
   }
-  if (daten.buddys !== b) throw fbFehler("netz");   // inzwischen wurde importiert oder ausgeschaltet
-  b.konto = { uid: neu.uid, refreshToken: neu.erneuern };
-  speichereBuddys(b);
-  fbAusweis = { uid: neu.uid, token: neu.token, bis: Date.now() + Number(neu.sekunden) * 1000 };
+  if (!istId(neu.uid) || !istId(neu.token) || !istId(neu.erneuern)) throw fbFehler("netz");
+  let passt = false;   // false, wenn inzwischen ausgeschaltet oder von einem anderen Fenster angemeldet wurde
+  aendereBuddys(function (x) {
+    if (x === null || (x.konto !== null && x.konto.uid !== neu.uid)) return;
+    passt = true;
+    x.konto = { uid: neu.uid, refreshToken: neu.erneuern };
+  });
+  if (!passt) throw fbFehler("netz");
+  fbAusweis = { uid: neu.uid, token: neu.token, bis: Date.now() + (Number(neu.sekunden) || 0) * 1000 };
   return neu.token;
 }
 
-// Eine Anfrage an das Dokument staende/{id}
-async function fbStand(methode, id, felder) {
+// Eine Anfrage an das Dokument staende/{id}; bei abgelehntem Ausweis (401) einmal mit einem neuen
+async function fbStand(methode, id, felder, nochmal) {
   const token = await fbToken();
   const optionen = { method: methode, headers: { "Authorization": "Bearer " + token } };
   if (felder) {
@@ -5319,8 +5457,18 @@ async function fbStand(methode, id, felder) {
     optionen.body = JSON.stringify({ fields: felder });
   }
   const r = await fbAnfrage("https://firestore.googleapis.com/v1/projects/" + BUDDYS_FIREBASE.projekt + "/databases/(default)/documents/staende/" + id, optionen);
-  if (r.status === 401) fbAusweis = null;   // abgelehnt: beim nächsten Mal einen neuen Ausweis holen
-  return r;
+  if (r.status !== 401) return r;
+  fbAusweis = null;
+  return nochmal ? r : fbStand(methode, id, felder, true);
+}
+
+// Löscht das anonyme Konto, wenn die Buddys ausgeschaltet sind. Lehnt Firebase ab, bleibt nur eine leere Kennung ohne Daten zurück.
+async function fbLoescheKonto() {
+  const token = await fbToken();
+  await fbAnfrage("https://identitytoolkit.googleapis.com/v1/accounts:delete?key=" + BUDDYS_FIREBASE.apiKey, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token })
+  });
+  fbAusweis = null;
 }
 
 // Holt einen Stand (noch verschlüsselt); null, wenn es ihn nicht gibt
@@ -5353,7 +5501,7 @@ async function fbLoesche(id) {
   if (r.status === 200 || r.status === 404) return;
   if (r.status === 403) {
     const da = await fbHole(id);
-    if (da === null || (daten.buddys && daten.buddys.konto && da.besitzer !== daten.buddys.konto.uid)) return;   // schon weg oder nicht unserer
+    if (da === null || (fbAusweis && da.besitzer !== fbAusweis.uid)) return;   // schon weg oder nicht unserer
   }
   throw fbFehler("netz");
 }
@@ -5367,193 +5515,234 @@ const BUDDYS_PAUSE = 5 * 60000;        // so oft werden die Buddys höchstens vo
 let buddysGeholtAm = 0;                // letzter gelungener Abruf
 let buddysNetzFehler = false;          // letzter Abgleich nicht gelungen (steht nur auf der Seite Buddys)
 let buddysKette = Promise.resolve();   // Abgleiche laufen nacheinander, nie gleichzeitig
+let buddysUhr = null;                  // Wecker für das zweite Löschen
 
-// Hat ein anderes Fenster gespeichert (Browser und App teilen sich auf Android den Speicher), übernimmt dieses Fenster dessen Daten.
-// Sonst würde ein altes Fenster beim Abgleich einen veralteten Stand hochladen. false = gerade nicht möglich, weil hier etwas offen ist.
-function uebernimmGespeichertes() {
-  const text = localStorage.getItem(SCHLUESSEL);
-  if (text === null || text === gespeicherterText) return true;
-  const tab = aktiverTab();
-  if (auswahlCallback !== null || ["training", "editor", "splitedit", "zyklus"].indexOf(tab) >= 0) return false;
-  let neu = null;
-  try { neu = pruefeDaten(JSON.parse(text)); } catch (e) { neu = null; }
-  if (neu === null) return false;
-  // ein laufendes Training nur loslassen, wenn das andere Fenster dasselbe weiterführt oder beendet hat
-  const l = daten.laufend;
-  if (l && !(neu.laufend && neu.laufend.id === l.id) && !neu.trainings.some(function (t) { return t.id === l.id; })) return false;
-  daten = neu;
-  gespeicherterText = text;
-  wendeThemaAn(daten.einstellungen.thema);
-  wendeSpracheAn();
-  if (tab === "buddys") zeichneBuddysNeu();
-  else if (TAB_TITEL[tab] && !(tab === "start" && startGewichtOffen)) zeigeTab(tab);
-  return true;
+// Ist ausgeschaltet, aber bei Firebase noch nicht alles gelöscht?
+function buddysWerdenGeloescht() {
+  return buddys !== null && !buddys.an && buddys.loeschen.length > 0;
 }
 
-// Speichert nach einer Antwort aus dem Netz. Hat inzwischen ein anderes Fenster gespeichert, wird nur das Feld buddys ersetzt,
-// und auch das nur, wenn das andere Fenster es nicht selbst geändert hat. So kann ein Abgleich nie Trainings überschreiben.
-function speichereBuddys(b) {
-  if (daten.buddys !== b && daten.buddys !== null) return;
-  if (JSON.stringify(daten) === gespeicherterText) return;   // nichts Neues: nicht schreiben, das könnte ein anderes Fenster gerade tun
-  const text = localStorage.getItem(SCHLUESSEL);
-  if (text === null || text === gespeicherterText) { speichereDaten(); return; }
-  const dort = JSON.parse(text);
-  if (JSON.stringify(dort.buddys) !== JSON.stringify(JSON.parse(gespeicherterText).buddys)) return;   // der nächste Abgleich übernimmt es
-  dort.buddys = daten.buddys;
-  localStorage.setItem(SCHLUESSEL, JSON.stringify(dort));
-}
-
-// Startet einen Abgleich, wenn es Buddys gibt. Niemand muss darauf warten; sofort = true ruft auch vor Ablauf der 5 Minuten ab.
+// Startet einen Abgleich, wenn es etwas zu tun gibt. Niemand muss darauf warten; sofort = true ruft auch vor Ablauf der 5 Minuten ab.
 function buddysAbgleich(sofort) {
-  if (!buddysVerfuegbar() || daten.buddys === null) return Promise.resolve();
-  buddysKette = buddysKette.then(function () { return buddysLauf(sofort === true); });
+  if (!buddysVerfuegbar() || ladeBuddys() === null || buddys.uebernommen) return Promise.resolve();
+  buddysKette = buddysKette.then(function () { return buddysLauf(sofort === true); }).catch(function () { buddysNetzFehler = true; });
   return buddysKette;
 }
 
-// Ein Durchgang. Nach jedem Warten kann daten.buddys ein anderes sein (Import) oder ausgeschaltet; dann wird nichts mehr eingetragen.
+// Ein Durchgang. Während jeder Anfrage kann sich alles ändern (anderes Fenster, Ausschalten, neuer Code): Deshalb trägt jeder Schritt
+// sein Ergebnis über aendereBuddys ein und prüft dort, ob es noch passt.
 async function buddysLauf(sofort) {
-  if (!uebernimmGespeichertes()) return;
-  const b = daten.buddys;
-  if (b === null) return;
+  uebernimmGespeichertes();
+  if (ladeBuddys() === null) return;
   let fehler = false;
   try {
-    await buddysSchritte(b, sofort);
+    await buddysSchritte(sofort);
   } catch (e) {
     fehler = true;
-    if (e.art === "zugang" && daten.buddys === b) {
-      buddysZugangVerloren(b);
-      try { await buddysSchritte(b, sofort); fehler = false; } catch (e2) { /* nächstes Mal wieder */ }
+    if (e.art === "zugang") {
+      buddysZugangVerloren();
+      try { await buddysSchritte(sofort); fehler = false; } catch (e2) { /* nächstes Mal wieder */ }
     }
   }
-  if (daten.buddys !== b) return;
-  if (!b.an && b.loeschen.length === 0) daten.buddys = null;   // ausgeschaltet und bei Firebase ist nichts mehr
   buddysNetzFehler = fehler;
-  speichereBuddys(b);
   // zu früh gelöscht, um sicher zu sein: gleich danach noch einmal löschen (oder beim nächsten Öffnen)
-  if (b.loeschen.length > 0 && b.unklarBis > Date.now()) setTimeout(buddysAbgleich, b.unklarBis - Date.now() + 1000);
+  const warten = buddys === null ? [] : buddys.loeschen.filter(function (x) { return nochUnklar(x.bis); }).map(function (x) { return x.bis - Date.now(); });
+  clearTimeout(buddysUhr);
+  if (warten.length > 0) buddysUhr = setTimeout(buddysAbgleich, Math.max.apply(null, warten) + 1000);
   if (aktiverTab() === "buddys") zeichneBuddysNeu();
+  else if (aktiverTab() === "einstellungen" && document.getElementById("buddys-fuss")) document.getElementById("buddys-fuss").innerHTML = einstellungsFussHtml();
 }
 
-async function buddysSchritte(b, sofort) {
-  for (const id of b.loeschen.slice()) {
-    await fbLoesche(id);
-    if (Date.now() < b.unklarBis) continue;   // bleibt vorgemerkt, weil ein abgebrochenes Hochladen den Stand noch einmal anlegen kann
-    b.loeschen = b.loeschen.filter(function (x) { return x !== id; });
-    if (daten.buddys !== b) return;
+// Kann bis zu diesem Zeitpunkt noch ein Hochladen ankommen? Liegt er unmöglich weit weg, war die Uhr des Handys falsch gestellt.
+function nochUnklar(bis) {
+  const rest = bis - Date.now();
+  return rest > 0 && rest <= FB_ZEITLIMIT + BUDDYS_UNKLAR;
+}
+
+async function buddysSchritte(sofort) {
+  for (const x of buddys.loeschen.slice()) await buddysLoescheStand(x);
+  if (ladeBuddys() !== null && !buddys.an) {
+    if (buddys.loeschen.length > 0 || buddys.uebernommen) return;
+    if (buddys.konto !== null) await fbLoescheKonto();
+    aendereBuddys(function (b) { if (b !== null && !b.an && b.loeschen.length === 0) buddys = null; });
+    return;
   }
   // klappt nur das Hochladen nicht (z. B. Schreiblimit), werden die Buddys trotzdem abgerufen
   let fehler = null;
-  if (b.an) {
-    try { await buddysHochladen(b); } catch (e) {
-      if (e.art === "zugang") throw e;
-      fehler = e;
-    }
+  try { await buddysHochladen(); } catch (e) {
+    if (e.art === "zugang") throw e;
+    fehler = e;
   }
-  if (b.an && daten.buddys === b && (sofort || Date.now() - buddysGeholtAm >= BUDDYS_PAUSE)) await buddysHolen(b);
+  if (ladeBuddys() !== null && buddys.an && (sofort || Date.now() - buddysGeholtAm >= BUDDYS_PAUSE)) await buddysHolen();
   if (fehler) throw fehler;
 }
 
+// Hat ein anderes Gerät diesen Stand geschrieben? (Nach einem Handywechsel mit Sicherung gehört der Code dem neuen Handy.)
+async function vonAnderemGeraet(schluessel, paket) {
+  const z = await entschluessele(schluessel, paket.iv, paket.daten);
+  return istObjekt(z) && istId(z.geraet) && z.geraet !== buddys.geraet;
+}
+
+// Löscht einen vorgemerkten eigenen Stand, außer ein anderes Gerät benutzt ihn weiter
+async function buddysLoescheStand(x) {
+  const paket = await fbHole(x.id);
+  const fremd = paket !== null && await vonAnderemGeraet(x.schluessel, paket);
+  if (paket !== null && !fremd) await fbLoesche(x.id);
+  aendereBuddys(function (b) {
+    if (b === null) return;
+    // ein abgebrochenes Hochladen kann den Stand noch einmal anlegen: dann bleibt er vorgemerkt
+    b.loeschen = b.loeschen.filter(function (y) { return y.id !== x.id || (!fremd && nochUnklar(y.bis)); });
+    if (fremd && !b.an) { b.uebernommen = true; b.konto = null; }   // das Konto braucht das andere Gerät noch
+  });
+}
+
 // Lädt den eigenen Stand hoch, wenn er sich vom zuletzt gesendeten unterscheidet. So geht auch nichts verloren, was ohne Netz dazukam.
-async function buddysHochladen(b) {
+async function buddysHochladen() {
+  if (ladeBuddys() === null || !buddys.an) return;
+  if (localStorage.getItem(SCHLUESSEL) !== gespeicherterText) return;   // ein anderes Fenster weiß mehr, und hier ist gerade etwas offen
   const z = buddyZusammenfassung();
   const text = JSON.stringify(z);
-  if (text === b.gesendet) return;
-  const id = b.id;
-  const zeit = Date.now();
-  const paket = await verschluessele(b.schluessel, Object.assign({}, z, { zeit: zeit }));
-  if (daten.buddys !== b || !b.an || b.id !== id) return;
-  b.unklarBis = Date.now() + FB_ZEITLIMIT + BUDDYS_UNKLAR;   // vorher speichern, falls die App während der Anfrage beendet wird
-  speichereBuddys(b);
-  try {
-    await fbSchreibe(id, paket);
-    b.unklarBis = 0;
-  } catch (e) {
-    b.unklarBis = e.unklar ? Date.now() + BUDDYS_UNKLAR : 0;
-    throw e;
+  const id = buddys.id;
+  const schluessel = buddys.schluessel;
+  if (text === buddys.gesendet) return;
+  if (buddys.gesendet !== null) {
+    // Gibt es den Stand noch, und ist er von diesem Gerät?
+    const da = await fbHole(id);
+    if (da === null) {   // woanders gelöscht oder dort mit neuem Code: den alten Code nicht wiederbeleben
+      aendereBuddys(function (b) { if (b !== null && b.id === id) neueBuddyKennung(b); });
+      return buddysHochladen();
+    }
+    if (await vonAnderemGeraet(schluessel, da)) {
+      aendereBuddys(function (b) { if (b !== null && b.id === id) { b.an = false; b.uebernommen = true; b.konto = null; b.liste = []; } });
+      return;
+    }
   }
-  if (b.id !== id) return;   // inzwischen gibt es einen neuen Code, dort ist noch nichts oben
-  b.gesendet = text;
-  b.gesendetAm = zeit;
+  const paket = await verschluessele(schluessel, Object.assign({}, z, { zeit: Date.now(), geraet: buddys ? buddys.geraet : "" }));
+  let passt = false;
+  aendereBuddys(function (b) {   // vorher speichern, falls die App während der Anfrage beendet wird
+    if (b === null || !b.an || b.id !== id) return;
+    passt = true;
+    b.unklarBis = Date.now() + FB_ZEITLIMIT + BUDDYS_UNKLAR;
+  });
+  if (!passt) return;
+  let fehler = null;
+  try { await fbSchreibe(id, paket); } catch (e) { fehler = e; }
+  const bis = fehler !== null && fehler.unklar ? Date.now() + BUDDYS_UNKLAR : 0;
+  aendereBuddys(function (b) {
+    if (b === null) return;
+    b.loeschen.forEach(function (x) { if (x.id === id) x.bis = bis; });   // inzwischen ausgeschaltet oder neuer Code
+    if (b.id !== id) return;
+    b.unklarBis = bis;
+    if (fehler === null) b.gesendet = text;
+  });
+  if (fehler) throw fehler;
 }
 
 // Ruft alle Buddys ab. Ein unlesbarer Stand ersetzt den letzten guten nicht.
-async function buddysHolen(b) {
+async function buddysHolen() {
   await fbToken();
-  await Promise.all(b.liste.map(async function (x) {
-    const paket = await fbHole(x.id);
-    if (paket === null) {
-      if (x.stand !== null) { x.stand = null; x.weg = true; }   // war da und ist weg: neuer Code oder ausgeschaltet
-      return;
-    }
-    const stand = pruefeZusammenfassung(await entschluessele(x.schluessel, paket.iv, paket.daten));
-    if (stand !== null) { x.stand = stand; x.weg = false; }
+  let fehler = null;
+  await Promise.all(buddys.liste.map(async function (x) {
+    let paket;
+    try { paket = await fbHole(x.id); } catch (e) { fehler = e; return; }
+    const stand = paket === null ? null : pruefeZusammenfassung(await entschluessele(x.schluessel, paket.iv, paket.daten));
+    aendereBuddys(function (b) {
+      const y = b === null ? undefined : b.liste.find(function (l) { return l.id === x.id; });
+      if (!y) return;
+      if (paket === null) { if (y.stand !== null) { y.stand = null; y.weg = true; } }   // war da und ist weg: neuer Code oder ausgeschaltet
+      else if (stand !== null) { y.stand = stand; y.name = stand.name; y.weg = false; }
+    });
   }));
+  if (fehler) throw fehler;
   buddysGeholtAm = Date.now();
 }
 
-// Das anonyme Konto gibt es nicht mehr: Der alte Stand lässt sich nicht mehr ändern, also neues Konto und neuer Code
-function buddysZugangVerloren(b) {
-  fbAusweis = null;
-  b.konto = null;
-  b.loeschen = [];
-  if (!b.an) return;
+// Gibt den Buddys eine neue Kennung: Wer den alten Code hat, sieht nichts mehr, und die Seite erinnert ans Teilen
+function neueBuddyKennung(b) {
   b.id = zufallsText(16);
   b.schluessel = zufallsText(32);
   b.gesendet = null;
+  b.unklarBis = 0;
   b.codeNeu = true;
+}
+
+// Das anonyme Konto gibt es nicht mehr: Der alte Stand lässt sich nicht mehr ändern, also neues Konto und neuer Code
+function buddysZugangVerloren() {
+  fbAusweis = null;
+  aendereBuddys(function (b) {
+    if (b === null) return;
+    b.konto = null;
+    b.loeschen = [];
+    if (b.an) neueBuddyKennung(b);
+  });
 }
 
 // Schaltet die Buddys ein (Konto und noch offenes Löschen von einem früheren Mal bleiben)
 function buddysEinschalten(name) {
-  const alt = daten.buddys;
-  daten.buddys = {
-    an: true, name: name, id: zufallsText(16), schluessel: zufallsText(32), konto: alt ? alt.konto : null, gesendet: null, gesendetAm: 0,
-    unklarBis: alt ? alt.unklarBis : 0, codeNeu: false, loeschen: alt ? alt.loeschen : [], liste: []
-  };
-  speichereDaten();
+  aendereBuddys(function (alt) {
+    if (alt !== null && alt.an) return;   // ein anderes Fenster war schneller
+    buddys = {
+      an: true, name: name, id: zufallsText(16), schluessel: zufallsText(32), geraet: zufallsText(16), konto: alt ? alt.konto : null, gesendet: null,
+      unklarBis: 0, codeNeu: false, uebernommen: false, loeschen: alt ? alt.loeschen : [], liste: []
+    };
+  });
   return buddysAbgleich(true);
 }
 
-// Neuer Code: Der alte Stand wird gelöscht, wer den alten Code hat, sieht nichts mehr
+// Merkt den eigenen Stand zum Löschen vor
+function merkeStandZumLoeschen(b) {
+  b.loeschen.push({ id: b.id, schluessel: b.schluessel, bis: b.unklarBis });
+}
+
+// Neuer Code: Der alte Stand wird gelöscht
 function buddysNeuerCode() {
-  const b = daten.buddys;
-  b.loeschen.push(b.id);
-  b.id = zufallsText(16);
-  b.schluessel = zufallsText(32);
-  b.gesendet = null;
-  b.codeNeu = true;   // die Seite Buddys erinnert ans Teilen
-  speichereDaten();
+  aendereBuddys(function (b) {
+    if (b === null || !b.an) return;
+    merkeStandZumLoeschen(b);
+    neueBuddyKennung(b);
+  });
   return buddysAbgleich();
 }
 
-// Schaltet die Buddys aus; daten.buddys verschwindet, sobald der Stand bei Firebase gelöscht ist (ohne Netz beim nächsten Mal)
+// Schaltet die Buddys aus; der Eintrag verschwindet, sobald der Stand bei Firebase gelöscht ist (ohne Netz beim nächsten Mal)
 function buddysAusschalten() {
-  const b = daten.buddys;
-  b.an = false;
-  b.loeschen.push(b.id);
-  b.liste = [];
-  speichereDaten();
+  aendereBuddys(function (b) {
+    if (b === null || !b.an) return;
+    merkeStandZumLoeschen(b);
+    b.an = false;
+    b.liste = [];
+  });
   return buddysAbgleich();
+}
+
+// Übernimmt die Buddys aus einer Sicherung, wenn es auf diesem Gerät keine gibt. Ab dann gehört der Code diesem Gerät.
+function uebernimmBuddysAusSicherung(roh) {
+  const neu = pruefeBuddys(roh);
+  if (neu === null || !neu.an) return;
+  aendereBuddys(function (b) {
+    if (b !== null && !b.uebernommen) return;
+    buddys = Object.assign(neu, { geraet: zufallsText(16), gesendet: null, unklarBis: 0, loeschen: [] });
+  });
 }
 
 // Nimmt einen Buddy auf; gibt einen Fehlertext zurück oder null
 function buddyHinzufuegen(text) {
-  const b = daten.buddys;
   const code = leseBuddyCode(text);
   if (code === null) return T("Das ist kein Buddy-Code.");
-  if (code.id === b.id) return T("Das ist dein eigener Code.");
-  if (b.liste.some(function (x) { return x.id === code.id; })) return T("Diesen Buddy hast du schon.");
-  if (b.liste.length >= BUDDYS_HOECHSTENS) return T("Mehr als 20 Buddys gehen nicht.");
-  b.liste.push({ id: code.id, schluessel: code.schluessel, stand: null, weg: false });
-  speichereDaten();
-  buddysAbgleich(true);
-  return null;
+  let fehler = null;
+  aendereBuddys(function (b) {
+    if (code.id === b.id) fehler = T("Das ist dein eigener Code.");
+    else if (b.liste.some(function (x) { return x.id === code.id; })) fehler = T("Diesen Buddy hast du schon.");
+    else if (b.liste.length >= BUDDYS_HOECHSTENS) fehler = T("Mehr als 20 Buddys gehen nicht.");
+    else b.liste.push({ id: code.id, schluessel: code.schluessel, name: "", stand: null, weg: false });
+  });
+  if (fehler === null) buddysAbgleich(true);
+  return fehler;
 }
 
 // Entfernt einen Buddy aus der eigenen Liste (er selbst sieht dich weiter, solange er deinen Code hat)
 function buddyEntfernen(id) {
-  daten.buddys.liste = daten.buddys.liste.filter(function (x) { return x.id !== id; });
-  speichereDaten();
+  aendereBuddys(function (b) { if (b !== null) b.liste = b.liste.filter(function (x) { return x.id !== id; }); });
 }
 
 // =====================================================================
@@ -5566,7 +5755,7 @@ const EINLADUNG = SCHLUESSEL + "_einladung";   // im Speicher: Link, der währen
 
 // Sind die Buddys eingeschaltet?
 function buddysAn() {
-  return buddysVerfuegbar() && daten.buddys !== null && daten.buddys.an;
+  return buddysVerfuegbar() && buddys !== null && buddys.an;
 }
 
 // Öffnet die Seite Buddys und holt gleich den neuesten Stand
@@ -5580,7 +5769,11 @@ function oeffneBuddys(ansicht) {
 // Ein Link mit Buddy-Code wurde geöffnet: gleich fragen. Nur im Browser auf iPhone und iPad kommt zuerst ein Hinweis,
 // weil Browser und App vom Home-Bildschirm dort getrennte Speicher haben.
 function oeffneEinladung(link) {
-  if (leseBuddyCode(link) === null) return;
+  if (leseBuddyCode(link) === null) {
+    oeffneBuddys();
+    zeigeMeldung("meldung-buddys", T("Dieser Buddy-Link ist unvollständig. Lass ihn dir noch einmal schicken."), "fehler");
+    return;
+  }
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   // iPads geben sich als Mac aus
   if (iphone && navigator.standalone !== true) { buddyEinladung = link; oeffneBuddys("einladung"); return; }
   if (!confirm(T("Diesen Buddy hinzufügen?"))) return;
@@ -5589,12 +5782,13 @@ function oeffneEinladung(link) {
   nimmEinladungAn();
 }
 
-// Steht ein Buddy-Link in der Adresse (#buddy=...)? Dann den Code herausnehmen und öffnen, bei laufendem Training oder offenem Editor erst danach
+// Steht ein Buddy-Link in der Adresse (#buddy=...)? Dann den Code herausnehmen und öffnen; ist gerade etwas offen (Training, Editor, Eingabe), erst danach
 function pruefeBuddyLink() {
   if (location.hash.indexOf("#buddy=") !== 0 || !buddysVerfuegbar()) return;
   const link = location.hash;
   history.replaceState(null, "", location.pathname + location.search);
-  if (daten.laufend || ["editor", "splitedit"].indexOf(aktiverTab()) >= 0) localStorage.setItem(EINLADUNG, link);
+  const tab = aktiverTab();
+  if (daten.laufend || auswahlCallback !== null || startGewichtOffen || !(TAB_TITEL[tab] || tab === "buddys")) localStorage.setItem(EINLADUNG, link);
   else oeffneEinladung(link);
 }
 
@@ -5613,6 +5807,7 @@ function fuegeBuddyEin(text) {
   const fehler = buddyHinzufuegen(text);
   zeigeBuddys();
   if (fehler) zeigeMeldung("meldung-buddys", fehler, "fehler");
+  else zeigeMeldung("meldung-buddys", T("Buddy hinzugefügt. Schick ihm auch deinen Code, dann sieht er dich."), "erfolg");
 }
 
 // "heute, 18:40", "gestern, 07:15" oder "Do., 17.12.2026"
@@ -5642,7 +5837,7 @@ function buddyUebung(u) {
 function buddyUebungenHtml(titel, uebungen) {
   if (uebungen.length === 0) return "";
   return '<p class="abschnitt">' + titel + '</p><div class="karte buddy-weitere">' + uebungen.map(function (u) {
-    return '<div class="buddy-zeile zwei"><span>' + escapeHtml(u.name) + '</span><span>' + escapeHtml(u.gewicht) + '</span></div>';
+    return '<div class="buddy-zeile"><span>' + escapeHtml(u.name) + '</span><span class="buddy-werte">' + escapeHtml(u.gewicht) + '</span></div>';
   }).join("") + '</div>';
 }
 
@@ -5661,7 +5856,7 @@ function buddyKarteHtml(x) {
     : '<p class="buddy-stand' + (standIstAktuell(z) ? '">' + wochenText(z) : ' gedimmt">' + T("Diese Woche noch kein Stand")) + '</p>' +
       '<p class="buddy-zeit">' + T("Stand: {zeit}", { zeit: standZeitText(z.zeit) }) + '</p>';
   return '<button class="karte buddy-karte" data-aktion="buddy" data-id="' + escapeHtml(x.id) + '">' +
-    '<div class="karte-kopf"><h3 class="karte-titel">' + escapeHtml(z === null ? T("Buddy") : z.name) + '</h3>' + icon("pfeil") + '</div>' + inhalt + '</button>';
+    '<div class="karte-kopf"><h3 class="karte-titel"><span class="buddy-titel">' + escapeHtml(x.name || T("Buddy")) + '</span></h3>' + icon("pfeil") + '</div>' + inhalt + '</button>';
 }
 
 function buddyNameFeldHtml(name) {
@@ -5671,14 +5866,16 @@ function buddyNameFeldHtml(name) {
 
 // Seite zum Einschalten: was geteilt wird, Name, Knopf
 function buddysEinschaltenHtml() {
-  return '<p class="buddy-text">' + T("Deine Buddys sehen Name, Trainings der Woche, Streak, Muskeln und Bestleistungen. Körpergewicht und einzelne Trainings bleiben bei dir.") + '</p>' +
+  return '<p class="buddy-text">' + T("Deine Buddys sehen deinen Namen, Trainings und Ziel der Woche, Streak, trainierte Muskeln und zu jeder Übung dein höchstes Gewicht. Körpergewicht und einzelne Trainings bleiben bei dir.") + '</p>' +
+    (buddysWerdenGeloescht() ? '<p class="buddy-text gedimmt">' + T("Dein Buddy-Stand wird gelöscht, sobald du online bist. Lösche GymLog erst danach.") + '</p>' : "") +
+    (buddys !== null && buddys.uebernommen ? '<p class="buddy-text gedimmt">' + T("Deine Buddys laufen jetzt auf einem anderen Gerät.") + '</p>' : "") +
     '<div class="karte einst-karte">' + buddyNameFeldHtml("") + '</div><p class="buddy-hinweis">' + T("Verschlüsselt über Google Firebase. Google sieht deine IP-Adresse.") + '</p>' +
     '<button class="btn btn-akzent" data-aktion="einschalten">' + T("Einschalten") + '</button>';
 }
 
 function buddysListeHtml() {
-  const b = daten.buddys;
-  return (buddysNetzFehler ? '<p class="buddy-text gedimmt">' + T("Gerade nicht erreichbar") + '</p>' : "") + b.liste.map(buddyKarteHtml).join("") +
+  const b = buddys;
+  return (buddysNetzFehler ? '<p class="buddy-text gedimmt">' + T("Gerade nicht erreichbar") + '</p>' : "") + (b.liste.length > 0 ? b.liste.map(buddyKarteHtml).join("") : '<p class="buddy-text">' + T("Teile deinen Code mit einem Buddy und tippe auf +, um seinen einzufügen. Jeder sieht nur, wessen Code er hat.") + '</p>') +
     '<div class="karte einst-karte">' + zeileHtml(' data-aktion="code-teilen"', null, T("Meinen Code teilen"), "", "blau", true) + zeileHtml(' data-aktion="meine"', null, T("Was meine Buddys sehen")) + '</div>' +
     '<p class="buddy-hinweis">' + (b.codeNeu ? T("Deine Buddys brauchen deinen neuen Code.") + "<br>" : "") + T("Wer den Code hat, kann deinen Stand sehen.") + '</p>';
 }
@@ -5695,9 +5892,9 @@ function buddySeiteHtml(x) {
     if (u) gemeinsam.push(u);
   });
   const gewicht = function (t) { return escapeHtml(t).replace("Körpergewicht", "Körper&shy;gewicht").replace("Bodyweight", "Body&shy;weight"); };   // zu breit für die Spalte
-  const vergleich = gemeinsam.length === 0 ? "" : '<div class="karte buddy-vergleich"><div class="buddy-zeile"><span>' + T("Gemeinsame Übungen") + '</span><span>' + T("Du") + '</span><span>' + escapeHtml(z.name) + '</span></div>' +
+  const vergleich = gemeinsam.length === 0 ? "" : '<div class="karte buddy-vergleich"><div class="buddy-zeile"><span>' + T("Gemeinsame Übungen") + '</span><span class="buddy-werte"><span>' + T("Du") + '</span><span>' + escapeHtml(z.name) + '</span></span></div>' +
     gemeinsam.map(function (u) {
-      return '<div class="buddy-zeile"><span>' + escapeHtml(nameVon(u.meine)) + '</span><span>' + gewicht(gewichtText(u.meine, bestleistungen(u.meine.id).gewicht.kg)) + '</span><span>' + gewicht(u.gewicht) + '</span></div>';
+      return '<div class="buddy-zeile"><span>' + escapeHtml(nameVon(u.meine)) + '</span><span class="buddy-werte"><span>' + gewicht(gewichtText(u.meine, bestleistungen(u.meine.id).gewicht.kg)) + '</span><span>' + gewicht(u.gewicht) + '</span></span></div>';
     }).join("") + '</div>';
   return buddyFigurHtml(z) + vergleich + buddyUebungenHtml(T("Weitere Übungen"), seine.filter(function (u) { return gemeinsam.indexOf(u) < 0; })) + weg;
 }
@@ -5705,7 +5902,7 @@ function buddySeiteHtml(x) {
 // Seite "Was meine Buddys sehen": der eigene Stand, dazu Name, neuer Code und Ausschalten
 function buddysMeineHtml() {
   const z = buddyZusammenfassung();
-  return '<div class="karte einst-karte">' + buddyNameFeldHtml(daten.buddys.name) + zeileHtml(' data-aktion="name-speichern"', null, T("Speichern"), "", "blau mittig", true) + '</div>' +
+  return '<div class="karte einst-karte">' + buddyNameFeldHtml(buddys.name) + zeileHtml(' data-aktion="name-speichern"', null, T("Speichern"), "", "blau mittig", true) + '</div>' +
     '<p class="abschnitt">' + escapeHtml(z.name) + '</p><div class="karte"><p class="buddy-stand">' + wochenText(z) + '</p></div>' + buddyFigurHtml(z) +
     buddyUebungenHtml(T("Meine Übungen"), z.uebungen.map(buddyUebung)) +
     '<div class="karte einst-karte">' + zeileHtml(' data-aktion="neuer-code"', null, T("Neuer Code"), "", "blau mittig", true) + zeileHtml(' data-aktion="ausschalten"', null, T("Buddys ausschalten"), "", "t-gefahr mittig", true) + '</div>' +
@@ -5713,32 +5910,50 @@ function buddysMeineHtml() {
 }
 
 function buddysEinladungHtml() {
-  return '<p class="buddy-text">' + T("Kopiere den Link und füge ihn in der App vom Home-Bildschirm unter Buddys ein.") + '</p>' +
+  return '<p class="buddy-text">' + T("Kopiere den Link. Öffne dann GymLog vom Home-Bildschirm, tippe unter Fortschritt auf Buddys und füge ihn mit + ein.") + '</p>' +
     '<button class="btn btn-akzent" data-aktion="link-kopieren">' + T("Link kopieren") + '</button><button class="btn" data-aktion="hier-hinzufuegen">' + T("Hier hinzufügen") + '</button>';
 }
 
-// Zeichnet die Seite Buddys in der gewählten Ansicht
-function zeigeBuddys() {
-  const buddy = buddysAn() ? daten.buddys.liste.find(function (x) { return x.id === buddysAnsicht; }) : undefined;
+// Baut die Seite Buddys in der gewählten Ansicht
+function buddysSeiteHtml() {
+  const buddy = buddysAn() ? buddys.liste.find(function (x) { return x.id === buddysAnsicht; }) : undefined;
   let titel = T("Buddys");
   let inhalt;
   let unterseite = false;   // Unterseiten führen zurück zur Liste, die Liste zum Bereich Fortschritt
   if (buddysAnsicht === "einladung") { titel = T("Buddy hinzufügen"); inhalt = buddysEinladungHtml(); }
   else if (!buddysAn()) inhalt = buddysEinschaltenHtml();
   else if (buddysAnsicht === "meine") { titel = T("Was meine Buddys sehen"); inhalt = buddysMeineHtml(); unterseite = true; }
-  else if (buddy) { titel = escapeHtml(buddy.stand === null ? T("Buddy") : buddy.stand.name); inhalt = buddySeiteHtml(buddy); unterseite = true; }
+  else if (buddy) { titel = '<span class="buddy-titel">' + escapeHtml(buddy.name || T("Buddy")) + '</span>'; inhalt = buddySeiteHtml(buddy); unterseite = true; }
   else { buddysAnsicht = "liste"; inhalt = buddysListeHtml(); }
-  const plus = buddysAn() && buddysAnsicht === "liste" ? kapselKnopfHtml("buddy-neu", "plus", T("Buddy hinzufügen")) : "";
-  document.getElementById("tab-buddys").innerHTML = '<button class="zurueck" data-aktion="' + (unterseite ? "zur-liste" : "zurueck") + '">' + icon("zurueck") + (unterseite ? T("Buddys") : T("Fortschritt")) + '</button>' +
+  const plus = !unterseite && buddysAnsicht !== "einladung" ? kapselKnopfHtml("buddy-neu", "plus", T("Buddy hinzufügen")) : "";
+  return '<button class="zurueck" data-aktion="' + (unterseite ? "zur-liste" : "zurueck") + '">' + icon("zurueck") + (unterseite ? T("Buddys") : T("Fortschritt")) + '</button>' +
     titelZeileHtml(titel, plus) + '<div id="meldung-buddys"></div>' + inhalt;
 }
 
-// Zeichnet die offene Seite mit neuem Stand; nicht, während jemand einen Namen tippt, und eine Meldung bleibt stehen
+let buddysHtml = "";   // was gerade gezeichnet ist
+
+// Zeichnet die Seite Buddys
+function zeigeBuddys() {
+  buddysHtml = buddysSeiteHtml();
+  document.getElementById("tab-buddys").innerHTML = buddysHtml;
+}
+
+// Zeichnet die offene Seite neu, wenn sich etwas geändert hat. Meldung, getippter Name und der angewählte Knopf bleiben.
 function zeichneBuddysNeu() {
-  if (document.getElementById("buddy-name")) return;
+  const html = buddysSeiteHtml();
+  if (html === buddysHtml) return;
+  const bereich = document.getElementById("tab-buddys");
   const meldung = document.getElementById("meldung-buddys").innerHTML;
+  const feld = document.getElementById("buddy-name");
+  const getippt = feld && feld.value !== feld.defaultValue ? feld.value : null;
+  const aktiv = bereich.contains(document.activeElement) ? document.activeElement : null;
+  const wahl = aktiv === null ? null : aktiv.id ? "#" + aktiv.id : aktiv.dataset.aktion ? '[data-aktion="' + aktiv.dataset.aktion + '"]' + (aktiv.dataset.id ? '[data-id="' + aktiv.dataset.id + '"]' : "") : null;
   zeigeBuddys();
   document.getElementById("meldung-buddys").innerHTML = meldung;
+  const neuesFeld = document.getElementById("buddy-name");
+  if (neuesFeld && getippt !== null) neuesFeld.value = getippt;
+  const ziel = wahl === null ? null : bereich.querySelector(wahl);
+  if (ziel) ziel.focus({ preventScroll: true });
 }
 
 // Wechselt die Ansicht und beginnt oben
@@ -5765,13 +5980,11 @@ function kopiereBuddyLink(link, danach) {
 
 // Teilt den eigenen Code über das Teilen-Menü des Handys; ohne Teilen-Menü wird der Link kopiert
 function teileBuddyCode() {
-  const id = daten.buddys.id;
-  const link = buddyLink(daten.buddys);
+  const id = buddys.id;
+  const link = buddyLink(buddys);
   // erst wenn wirklich geteilt wurde, verschwindet die Erinnerung an einen neuen Code
   const geteilt = function () {
-    if (!buddysAn() || daten.buddys.id !== id || !daten.buddys.codeNeu) return;
-    daten.buddys.codeNeu = false;
-    speichereDaten();
+    aendereBuddys(function (b) { if (b !== null && b.id === id) b.codeNeu = false; });
     if (aktiverTab() === "buddys") zeichneBuddysNeu();
   };
   if (navigator.share) navigator.share({ title: "GymLog", text: T("Mein Buddy-Code für GymLog"), url: link }).then(geteilt, function () {});
@@ -5783,6 +5996,9 @@ document.getElementById("tab-buddys").addEventListener("click", function (e) {
   const knopf = e.target.closest("[data-aktion]");
   if (!knopf) return;
   const aktion = knopf.dataset.aktion;
+  ladeBuddys();
+  // ein anderes Fenster kann inzwischen aus- oder eingeschaltet haben: dann zuerst zeigen, was jetzt gilt
+  if (buddysAn() ? aktion === "einschalten" && buddyEinladung === null : ["buddy", "meine", "code-teilen", "name-speichern", "buddy-entfernen", "neuer-code", "ausschalten"].indexOf(aktion) >= 0) { wechsleBuddysAnsicht("liste"); return; }
   if (aktion === "zurueck") zeigeTab("fortschritt");
   else if (aktion === "zur-liste") wechsleBuddysAnsicht("liste");
   else if (aktion === "buddy") wechsleBuddysAnsicht(knopf.dataset.id);
@@ -5792,7 +6008,11 @@ document.getElementById("tab-buddys").addEventListener("click", function (e) {
   else if (aktion === "hier-hinzufuegen") nimmEinladungAn();
   else if (aktion === "buddy-neu") {
     const text = window.prompt(T("Buddy-Code oder Link einfügen"));
-    if (text) fuegeBuddyEin(text);
+    if (!text) return;
+    if (buddysAn()) { fuegeBuddyEin(text); return; }
+    if (leseBuddyCode(text) === null) { zeigeMeldung("meldung-buddys", T("Das ist kein Buddy-Code."), "fehler"); return; }
+    buddyEinladung = text;   // wird nach dem Einschalten aufgenommen
+    zeigeMeldung("meldung-buddys", T("Gib noch deinen Namen ein und tippe auf Einschalten."), "erfolg");
   }
   else if (aktion === "einschalten") {
     const name = leseBuddyName();
@@ -5803,8 +6023,7 @@ document.getElementById("tab-buddys").addEventListener("click", function (e) {
   else if (aktion === "name-speichern") {
     const name = leseBuddyName();
     if (name === null) return;
-    daten.buddys.name = name;
-    speichereDaten();
+    aendereBuddys(function (b) { if (b !== null) b.name = name; });
     buddysAbgleich();
     wechsleBuddysAnsicht("meine");
   }
@@ -5818,6 +6037,7 @@ document.getElementById("tab-buddys").addEventListener("click", function (e) {
 // =====================================================================
 
 ladeDaten();
+ladeBuddys();
 wendeThemaAn(daten.einstellungen.thema);
 wendeSpracheAn();
 
@@ -5948,15 +6168,16 @@ if (daten.laufend && !confirm(T("Du hast ein laufendes Training. Fortsetzen?")))
 if (daten.laufend) zeigeTraining();
 else zeigeTab("start");
 
-// Buddys: beim Öffnen und bei jedem Zurückholen der App abgleichen
+// Beim Öffnen und bei jedem Zurückholen der App: Daten aus anderen Fenstern übernehmen, Buddys abgleichen
 buddysAbgleich();
 document.addEventListener("visibilitychange", function () {
-  if (document.visibilityState !== "visible" || !buddysVerfuegbar()) return;
+  if (document.visibilityState !== "visible") return;
   uebernimmGespeichertes();
   buddysAbgleich();
 });
 window.addEventListener("storage", function (e) {
-  if (e.key === SCHLUESSEL && buddysVerfuegbar()) uebernimmGespeichertes();
+  if (e.key === SCHLUESSEL) uebernimmGespeichertes();
+  if (e.key === BUDDYS_SCHLUESSEL) { ladeBuddys(); if (aktiverTab() === "buddys") zeichneBuddysNeu(); }
 });
 
 // Mit einem Buddy-Link geöffnet, oder er kommt dazu, während die App schon offen ist

@@ -2,7 +2,7 @@
 
 Klickwege laut Firebase-Doku, abgerufen 22.12.2026; die Konsole kann einzelne Knöpfe anders oder auf Deutsch nennen. Quellen: [Einrichten](https://firebase.google.com/docs/web/setup), [Firestore](https://firebase.google.com/docs/firestore/quickstart), [Regeln](https://firebase.google.com/docs/firestore/security/get-started), [Anonyme Anmeldung](https://firebase.google.com/docs/auth/web/anonymous-auth), [API-Schlüssel](https://firebase.google.com/docs/projects/api-keys).
 
-**Vorher:** Lehrkraft fragen, ob Firebase im Wahlkurs erlaubt ist. **Nie** ein Zahlungsmittel hinterlegen und nie auf „Blaze“ wechseln.
+**Nie** ein Zahlungsmittel hinterlegen und nie auf „Blaze“ wechseln.
 
 1. **Projekt anlegen**
    1. https://console.firebase.google.com öffnen und mit deinem Google-Konto anmelden.
@@ -25,9 +25,5 @@ Klickwege laut Firebase-Doku, abgerufen 22.12.2026; die Konsole kann einzelne Kn
 6. **API-Schlüssel beschränken**
    1. https://console.cloud.google.com/apis/credentials öffnen, oben das Projekt wählen, „Browser key (auto created by Firebase)“ öffnen.
    2. Bei „API restrictions“ muss „Restrict key“ gewählt sein. Nur diese vier stehen lassen: Identity Toolkit API, Token Service API, Google Cloud Firestore API, Cloud Datastore API. Speichern.
-7. **Datei anlegen:** im Projektordner `firebase-config.json` mit deinen zwei Werten:
-   ```json
-   { "projekt": "deine-projectId", "apiKey": "dein-apiKey" }
-   ```
-   Die Datei bleibt auf deinem PC (steht in `.gitignore`). In der gebauten App ist der Schlüssel sichtbar; das ist bei Firebase so vorgesehen, geschützt wird durch die Regeln.
-8. **Prüfen:** im Projektordner `npm run pruefe:regeln`. Alle Zeilen müssen ein ✓ haben. Erst danach wird etwas veröffentlicht.
+7. **Werte eintragen:** Schick mir `projectId` und `apiKey` in den Chat, ich trage sie ein. Oder selbst: in `gym-app.html` (Projektordner) die Zeile `const BUDDYS_FIREBASE` suchen und beide Werte zwischen die Anführungszeichen setzen. Beide dürfen öffentlich sein, das ist bei Firebase so vorgesehen; geschützt wird durch die Regeln.
+8. **Prüfen:** `npm run pruefe:regeln` im Projektordner. Alle Zeilen müssen ein ✓ haben. Erst danach wird etwas veröffentlicht.

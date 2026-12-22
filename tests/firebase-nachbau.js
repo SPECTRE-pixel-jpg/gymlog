@@ -1,11 +1,11 @@
 // Nachgebautes Firebase für die Tests: anonyme Anmeldung und die Sammlung "staende" mit denselben Regeln wie firestore.rules.
 // fb.schreibStatus = 429: nur das Hochladen wird abgelehnt
-// fb.aus = true: kein Netz; fb.status = 500: jede Firestore-Antwort ist dieser Fehler; fb.warte = Promise: Firestore antwortet erst danach
+// fb.aus = true: kein Netz; fb.status = 500: jede Firestore-Antwort ist dieser Fehler; fb.warte = Promise: Firestore antwortet auf Anfragen der Art fb.warteAuf erst danach
 const KOPF = { "access-control-allow-origin": "*" };
 const DOKUMENTE = "/v1/projects/test-projekt/databases/(default)/documents/staende/";
 
 function neuesFirebase() {
-  return { staende: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, schreibStatus: null, tokenFehler: null, warte: null };
+  return { nummer: 0, staende: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, schreibStatus: null, tokenFehler: null, warte: null, warteAuf: "PATCH" };
 }
 
 async function richteFirebaseEin(context, fb) {
@@ -21,8 +21,12 @@ async function richteFirebaseEin(context, fb) {
   };
 
   await context.route("https://identitytoolkit.googleapis.com/**", beantworte(async (route, req, url) => {
+    if (url.pathname === "/v1/accounts:delete") {
+      fb.konten.delete(req.postDataJSON().idToken.replace("tok-", ""));
+      return antwort(route, 200, { kind: "identitytoolkit#DeleteAccountResponse" });
+    }
     if (url.pathname !== "/v1/accounts:signUp" || url.searchParams.get("key") !== "test-schluessel") return fehler(route, 400, "API_KEY_INVALID");
-    const uid = "uid" + (fb.konten.size + 1);
+    const uid = "uid" + (++fb.nummer);
     fb.konten.set(uid, "ref-" + uid);
     return antwort(route, 200, { idToken: "tok-" + uid, refreshToken: "ref-" + uid, expiresIn: "3600", localId: uid });
   }));
@@ -35,10 +39,12 @@ async function richteFirebaseEin(context, fb) {
   }));
 
   await context.route("https://firestore.googleapis.com/**", beantworte(async (route, req, url) => {
-    if (fb.warte) await fb.warte;
+    if (fb.warte && fb.warteAuf === req.method()) await fb.warte;
     if (fb.status) return fehler(route, fb.status, "TEST");
     if (fb.schreibStatus && req.method() === "PATCH") return fehler(route, fb.schreibStatus, "TEST");
-    const uid = (req.headers()["authorization"] || "").replace("Bearer tok-", "");
+    const ausweis = req.headers()["authorization"] || "";
+    if (ausweis && !ausweis.startsWith("Bearer tok-")) return fehler(route, 401, "UNAUTHENTICATED");
+    const uid = ausweis.replace("Bearer tok-", "");
     const id = url.pathname.slice(DOKUMENTE.length);
     if (!url.pathname.startsWith(DOKUMENTE) || !fb.konten.has(uid) || id.length !== 22) return fehler(route, 403, "PERMISSION_DENIED");
     const da = fb.staende.get(id);
