@@ -103,7 +103,7 @@ test("buddys-feld-bleibt", async (page) => {
   await page.evaluate((b) => { aendereBuddys(() => { buddys = b; }); }, b);
   await page.reload();
   assert.deepStrictEqual(await page.evaluate(() => buddys), b);
-});
+}, { ohneFirebase: true });   // ohne Abgleich, der etwas daran ändern würde
 
 test("buddys-feld-kaputt", async (page) => {
   await trainiere(page, "a", 0, [{ uebungId: "bankdruecken", saetze: [{ wdh: 8, kg: 60 }] }]);
@@ -117,7 +117,7 @@ test("buddys-feld-kaputt", async (page) => {
   assert.deepStrictEqual(neu.liste, [gut]);
   assert.strictEqual(neu.konto, null);
   assert.strictEqual(n, 1);
-});
+}, { ohneFirebase: true });   // ohne Abgleich, der etwas daran ändern würde
 
 test("ohne-firebase-unsichtbar", async (page) => {
   assert.strictEqual(await page.evaluate(() => buddysVerfuegbar()), false);
