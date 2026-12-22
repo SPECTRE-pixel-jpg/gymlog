@@ -8,6 +8,7 @@ const { pathToFileURL } = require("node:url");
 // Die App liegt eine Ebene über dem tests-Ordner
 const URL = pathToFileURL(path.join(__dirname, "..", "gym-app.html")).href;
 const filter = process.argv[2] || "";
+const teil = (process.env.TEIL || "0/1").split("/").map(Number);   // z. B. TEIL=1/3: nur jeder dritte Test ab dem zweiten (zum gleichzeitigen Laufen)
 const tests = [];
 
 // Meldet einen Test an
@@ -35,7 +36,8 @@ return (async () => {
   // Auf Windows: das installierte Google Chrome nutzen (kein eigener Browser-Download nötig)
   const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || "chrome" });
   let fehler = 0;
-  for (const t of tests) {
+  for (const [nr, t] of tests.entries()) {
+    if (nr % teil[1] !== teil[0]) continue;
     if (filter && !t.name.includes(filter)) continue;
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: t.opts.locale || "de-DE" });   // Handysprache, entscheidet über die Sprache neuer Nutzer
     await richteCdnEin(context, t.opts.offline === true);

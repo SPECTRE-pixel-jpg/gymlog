@@ -1420,6 +1420,7 @@ function standardDaten() {
     aktiverSplitId: null,
     zyklen: [],     // Mesozyklen (Abschnitt 16b)
     gewichte: [],   // eingetragenes Körpergewicht: { datum, kg, auto? }, älteste zuerst, je Tag höchstens eins
+    buddys: null,   // Gym-Buddys (Abschnitt 19b), null = nie eingeschaltet
     einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache() },
     laufend: null
   };
@@ -1552,6 +1553,7 @@ function pruefeDaten(roh) {
   d.zyklen = Array.isArray(roh.zyklen) ? roh.zyklen.filter(zyklusGueltig) : [];
   d.gewichte = gueltigeGewichte(roh.gewichte);
   if (d.gewichte.length > 0) d.einstellungen.koerpergewicht = d.gewichte[d.gewichte.length - 1].kg;
+  d.buddys = pruefeBuddys(roh.buddys);   // unlesbar = keine Buddys, die Trainings bleiben
   // ein kaputtes laufendes Training wird verworfen, eine ungültige aktive Übung zeigt die Übersicht
   d.laufend = istObjekt(roh.laufend) && Array.isArray(roh.laufend.uebungen) ? roh.laufend : null;
   if (d.laufend && !(Number.isInteger(d.laufend.aktiveUebung) && d.laufend.aktiveUebung >= 0 && d.laufend.aktiveUebung < d.laufend.uebungen.length)) d.laufend.aktiveUebung = null;
@@ -5046,6 +5048,145 @@ document.getElementById("tab-einstellungen").addEventListener("change", function
   e.target.value = "";
   if (datei) importiereDatei(datei);
 });
+
+// =====================================================================
+// 19b. GYM-BUDDYS: Logik (Zusammenfassung, Buddy-Code, Verschlüsselung; ohne Netz und Oberfläche)
+// =====================================================================
+// Jeder legt eine kleine, verschlüsselte Zusammenfassung bei Firebase ab. Lesen kann sie nur, wer den Buddy-Code hat:
+// die ersten 22 Zeichen sagen, wo sie liegt (id), die übrigen 43 sind der Schlüssel zum Öffnen.
+// daten.buddys = { an, name, id, schluessel, konto: { uid, refreshToken } oder null, gesendet: zuletzt gesendete Zusammenfassung als Text oder null,
+//   gesendetAm, codeNeu: true = Zugang verloren, Buddys brauchen den neuen Code, loeschen: [ids], liste: [{ id, schluessel, stand, weg }] }
+
+const BUDDY_NAME_LAENGE = 20;
+const BUDDYS_HOECHSTENS = 20;
+const BUDDY_UEBUNGEN_HOECHSTENS = 500;
+const BUDDY_ID = /^[A-Za-z0-9_-]{22}$/;           // 16 zufällige Bytes
+const BUDDY_SCHLUESSEL = /^[A-Za-z0-9_-]{43}$/;   // 32 zufällige Bytes
+
+// Gibt es die Buddys in dieser Version der App? (Firebase-Angaben eingetragen, Browser kann verschlüsseln)
+function buddysVerfuegbar() {
+  return BUDDYS_FIREBASE.projekt !== "" && BUDDYS_FIREBASE.apiKey !== "" && !!(window.crypto && crypto.subtle);
+}
+
+// Farbstärke eines Muskels (0 bis 1) in groben Stufen: 0, 25, 50, 75, 100. Genauer geht es nicht raus, weil die Stärke
+// bei Klimmzügen mit wechselndem Zusatzgewicht ein wenig vom Körpergewicht abhängt.
+function muskelStufe(staerke) {
+  return staerke <= 0 ? 0 : Math.max(25, Math.round(staerke * 4) * 25);
+}
+
+// Das bekommen die Buddys zu sehen. Mit Absicht ohne Körpergewicht, Volumen und 1RM: aus den beiden letzten ließe es sich zurückrechnen.
+function buddyZusammenfassung() {
+  const woche = zeitraumKalenderwoche(datumText(new Date()));
+  const muskeln = {};
+  muskelUebersicht(woche.von, woche.bis).forEach(function (m) {
+    const stufe = muskelStufe(m.staerke);
+    if (stufe > 0) muskeln[m.muskel] = stufe;
+  });
+  const uebungen = [];
+  trainierteUebungen().forEach(function (e) {
+    const x = findeUebung(e.uebungId);
+    if (!x) return;   // gelöschte eigene Übung
+    const best = bestleistungen(x.id).gewicht;
+    const u = x.eigen ? { name: x.name, kg: best.kg, wdh: best.wdh } : { id: x.id, kg: best.kg, wdh: best.wdh };
+    if (x.eigen && x.koerpergewicht) u.koerpergewicht = true;
+    uebungen.push(u);
+  });
+  return {
+    v: 1, name: daten.buddys ? daten.buddys.name : "", woche: woche.von, trainings: trainingsDieseWoche(), ziel: einstellung("wochenZiel"),
+    streak: streak(), muskeln: muskeln, uebungen: uebungen.slice(0, BUDDY_UEBUNGEN_HOECHSTENS)
+  };
+}
+
+// Prüft eine fremde Zusammenfassung und gibt nur Bekanntes zurück, oder null. Übungen und Muskeln, die diese Version
+// nicht kennt, fallen einzeln weg (der Buddy kann eine neuere App haben).
+function pruefeZusammenfassung(roh) {
+  const ganz = function (x, min, max) { return Number.isInteger(x) && x >= min && x <= max; };
+  if (!istObjekt(roh) || roh.v !== 1 || typeof roh.name !== "string" || roh.name.trim() === "") return null;
+  if (typeof roh.woche !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(roh.woche) || !ganz(roh.zeit, 0, 8.64e15)) return null;
+  if (!ganz(roh.trainings, 0, 1000) || !ganz(roh.ziel, 1, 7) || !ganz(roh.streak, 0, 100000)) return null;
+  if (!istObjekt(roh.muskeln) || !Array.isArray(roh.uebungen)) return null;
+  const muskeln = {};
+  MUSKELN.forEach(function (m) { if ([25, 50, 75, 100].indexOf(roh.muskeln[m]) >= 0) muskeln[m] = roh.muskeln[m]; });
+  const uebungen = [];
+  for (const u of roh.uebungen.slice(0, BUDDY_UEBUNGEN_HOECHSTENS)) {
+    if (!istObjekt(u) || typeof u.kg !== "number" || !(u.kg >= 0 && u.kg <= 1000) || !ganz(u.wdh, 1, 200)) return null;
+    if (typeof u.id === "string") {
+      if (UEBUNGEN.some(function (x) { return x.id === u.id; })) uebungen.push({ id: u.id, kg: u.kg, wdh: u.wdh });
+    } else if (typeof u.name === "string" && u.name.trim() !== "") {
+      const e = { name: u.name.trim().slice(0, 40), kg: u.kg, wdh: u.wdh };
+      if (u.koerpergewicht === true) e.koerpergewicht = true;
+      uebungen.push(e);
+    }
+  }
+  return { v: 1, name: roh.name.trim().slice(0, BUDDY_NAME_LAENGE), zeit: roh.zeit, woche: roh.woche, trainings: roh.trainings, ziel: roh.ziel, streak: roh.streak, muskeln: muskeln, uebungen: uebungen };
+}
+
+// Hat x eine gültige Kennung und einen gültigen Schlüssel?
+function hatBuddyCode(x) {
+  return istObjekt(x) && typeof x.id === "string" && BUDDY_ID.test(x.id) && typeof x.schluessel === "string" && BUDDY_SCHLUESSEL.test(x.schluessel);
+}
+
+// Prüft das gespeicherte Feld daten.buddys; null, wenn es fehlt oder unlesbar ist. Ein kaputter Buddy fällt einzeln weg.
+function pruefeBuddys(roh) {
+  if (!istObjekt(roh) || typeof roh.an !== "boolean" || typeof roh.name !== "string" || roh.name.trim() === "" || !hatBuddyCode(roh)) return null;
+  const konto = istObjekt(roh.konto) && istId(roh.konto.uid) && istId(roh.konto.refreshToken) ? { uid: roh.konto.uid, refreshToken: roh.konto.refreshToken } : null;
+  return {
+    an: roh.an, name: roh.name.trim().slice(0, BUDDY_NAME_LAENGE), id: roh.id, schluessel: roh.schluessel, konto: konto,
+    gesendet: typeof roh.gesendet === "string" ? roh.gesendet : null, gesendetAm: Number.isFinite(roh.gesendetAm) ? roh.gesendetAm : 0, codeNeu: roh.codeNeu === true,
+    loeschen: Array.isArray(roh.loeschen) ? roh.loeschen.filter(function (id) { return typeof id === "string" && BUDDY_ID.test(id); }) : [],
+    liste: (Array.isArray(roh.liste) ? roh.liste.filter(hatBuddyCode) : []).slice(0, BUDDYS_HOECHSTENS).map(function (b) {
+      return { id: b.id, schluessel: b.schluessel, stand: pruefeZusammenfassung(b.stand), weg: b.weg === true };
+    })
+  };
+}
+
+// Bytes als Text für Links (Base64 ohne +, / und =) und zurück
+function bytesAlsText(bytes) {
+  let bin = "";
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function textAlsBytes(text) {
+  return Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), function (z) { return z.charCodeAt(0); });
+}
+
+// Zufälliger Text aus so vielen Bytes (nicht erratbar)
+function zufallsText(bytes) {
+  return bytesAlsText(crypto.getRandomValues(new Uint8Array(bytes)));
+}
+
+// Der Buddy-Code und der Link zum Teilen (der Teil hinter # geht nie an einen Server)
+function buddyCode(b) {
+  return b.id + b.schluessel;
+}
+function buddyLink(b) {
+  return location.href.split("#")[0] + "#buddy=" + buddyCode(b);
+}
+
+// Findet den Code in einem Link, einer ganzen Nachricht oder als reinen Code; null, wenn keiner da ist
+function leseBuddyCode(text) {
+  const treffer = String(text).match(/buddy=([A-Za-z0-9_-]{65})(?![A-Za-z0-9_-])/) || String(text).trim().match(/^([A-Za-z0-9_-]{65})$/);
+  return treffer ? { id: treffer[1].slice(0, 22), schluessel: treffer[1].slice(22) } : null;
+}
+
+// Verschlüsselt ein Objekt mit AES-GCM; iv ist ein neuer Zufallswert je Vorgang und darf offen danebenstehen
+async function verschluessele(schluessel, objekt) {
+  const k = await crypto.subtle.importKey("raw", textAlsBytes(schluessel), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const geheim = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(JSON.stringify(objekt)));
+  return { iv: bytesAlsText(iv), daten: bytesAlsText(new Uint8Array(geheim)) };
+}
+
+// Öffnet einen verschlüsselten Text; null bei falschem Schlüssel oder verändertem Text (AES-GCM merkt beides)
+async function entschluessele(schluessel, iv, text) {
+  try {
+    const k = await crypto.subtle.importKey("raw", textAlsBytes(schluessel), "AES-GCM", false, ["decrypt"]);
+    const klar = await crypto.subtle.decrypt({ name: "AES-GCM", iv: textAlsBytes(iv) }, k, textAlsBytes(text));
+    return JSON.parse(new TextDecoder().decode(klar));
+  } catch (e) {
+    return null;
+  }
+}
 
 // =====================================================================
 // 20. START (läuft als Letztes, wenn alle Funktionen und Ereignisse bereitstehen)
