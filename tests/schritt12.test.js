@@ -102,4 +102,18 @@ test("gewicht-schmal-und-englisch", async (page) => {
   assert.strictEqual(await breit(), false);
 });
 
+test("log-datum-ohne-komma-vom-browser", async (page) => {
+  // manche Browser (iPhone) schreiben "Di. 22.12.2026" ohne Komma: im Log stand dann "undefined" vor der Dauer
+  await page.evaluate(() => {
+    const alt = Date.prototype.toLocaleDateString;
+    Date.prototype.toLocaleDateString = function (...a) { return alt.apply(this, a).replace("., ", ". "); };
+    daten.trainings.push({ id: "a", datum: "2026-12-22", start: 1, ende: 2700001, uebungen: [{ uebungId: "bankdruecken", saetze: [{ wdh: 8, kg: 60 }] }] });
+    trageGewichtEin("2026-12-20", 80);
+  });
+  const lies = () => page.evaluate(() => { zeigeTab("log"); return Array.from(document.querySelectorAll(".log-datum")).map((e) => e.textContent.replace(/\u00a0/g, " ")); });
+  assert.deepStrictEqual(await lies(), ["Di., 22.12.2026 · 45 min", "So., 20.12.2026"]);
+  await page.evaluate(() => { daten.einstellungen.sprache = "en"; });
+  assert.deepStrictEqual(await lies(), ["Tue, 22 Dec 2026 · 45 min", "Sun, 20 Dec 2026"]);
+});
+
 laufeTests();

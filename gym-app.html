@@ -2995,8 +2995,10 @@ function appIstRuhig() {
 
 // Baut den Text "Mi., 16.12.2026" (auf Englisch "Wed, 16 Dec 2026") aus "2026-12-16"
 function logDatumText(datum) {
-  if (sprache() === "en") return datumAlsDate(datum).toLocaleDateString("en-US", { weekday: "short" }) + ",\u00a0" + datumKurz(datum);
-  return new Date(datum + "T00:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }).replace(", ", ",\u00a0");
+  const tag = datumAlsDate(datum);
+  // Wochentag und Datum selbst zusammensetzen: nicht jeder Browser setzt dazwischen ein Komma
+  const wochentag = sprache() === "en" ? tag.toLocaleDateString("en-US", { weekday: "short" }) : ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."][tag.getDay()];
+  return wochentag + ",\u00a0" + datumKurz(datum);
 }
 
 // Baut die Karte eines Trainings für den Log
