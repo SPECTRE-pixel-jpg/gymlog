@@ -1305,7 +1305,9 @@ const EN = {
   "Diagramme: Chart.js (MIT-Lizenz)": "Charts: Chart.js (MIT License)", "Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)": "Body figure: body-muscles by Ivan Vulović (Apache 2.0 License)", "Schrift: Inter von Rasmus Andersson (OFL-Lizenz)": "Font: Inter by Rasmus Andersson (OFL License)",
   "Einstellungen gespeichert.": "Settings saved.", "Sicherung exportiert.": "Backup exported.", "Diese Datei ist keine gültige GymLog-Sicherung.": "This file isn’t a valid GymLog backup.",
   "Ein Training läuft gerade. Es wird beim Import verworfen.": "A workout is in progress. It will be discarded by the import.", "Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})": "Replace all current data with the backup? ({anzahl})",
-  "Daten importiert.": "Data imported.", "Die Datei konnte nicht gelesen werden.": "The file couldn’t be read."
+  "Daten importiert.": "Data imported.", "Die Datei konnte nicht gelesen werden.": "The file couldn’t be read.",
+  // Buddys
+  "Das ist kein Buddy-Code.": "That’s not a buddy code.", "Das ist dein eigener Code.": "That’s your own code.", "Diesen Buddy hast du schon.": "You already have this buddy.", "Mehr als 20 Buddys gehen nicht.": "You can’t have more than 20 buddies."
 };
 
 // Die Sprachen zur Auswahl in den Einstellungen (jede in ihrer eigenen Sprache geschrieben, damit man sie immer findet)
@@ -2658,6 +2660,7 @@ function beendeTraining() {
   daten.trainings.push(training);
   daten.laufend = null;
   speichereDaten();
+  buddysAbgleich();
   zusammenfassung = {
     dauer: training.ende - training.start,
     uebungen: uebungen.length,
@@ -3125,6 +3128,7 @@ function zeigeLog() {
 function loescheTraining(id) {
   daten.trainings = daten.trainings.filter(function (t) { return t.id !== id; });
   speichereDaten();
+  buddysAbgleich();
   zeigeLog();
 }
 
@@ -3189,6 +3193,7 @@ function speichereEditor() {
     else daten.trainings.push(fertig);
   }
   speichereDaten();
+  buddysAbgleich();
   editorTraining = null;
   return null;
 }
@@ -4994,8 +4999,10 @@ function importiereDatei(datei) {
     if (!confirm(warnung + T("Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})", { anzahl: anzahl }))) return;
     neu.laufend = null;
     neu.einstellungen.sprache = sprache();   // die gerade gewählte Sprache bleibt
+    if (daten.buddys !== null) neu.buddys = daten.buddys;   // die Buddys auf diesem Gerät bleiben, sonst läge der alte Stand für immer bei Firebase
     daten = neu;
     speichereDaten();
+    buddysAbgleich(true);
     beendeAnzeige();
     zeigeEinstellungen();
     zeigeMeldung("meldung-sicherung", T("Daten importiert."), "erfolg");
@@ -5189,6 +5196,249 @@ async function entschluessele(schluessel, iv, text) {
 }
 
 // =====================================================================
+// 19c. GYM-BUDDYS: Netz (Firebase über fetch, ohne Bibliothek)
+// =====================================================================
+// Jeder hat ein anonymes Konto (ohne E-Mail und Passwort). Es sorgt nur dafür, dass niemand sonst den eigenen Stand überschreibt.
+
+const FB_ZEITLIMIT = 15000;
+let fbAusweis = null;   // { uid, token, bis }: gilt rund eine Stunde und wird nicht gespeichert
+
+// Fehler mit Art: "netz" = später nochmal versuchen, "zugang" = das Konto oder der Stand gehört uns nicht mehr
+function fbFehler(art) {
+  const e = new Error("Firebase: " + art);
+  e.art = art;
+  return e;
+}
+
+// Schickt eine Anfrage und gibt Status und Antwort zurück; ohne Netz oder nach 15 Sekunden: Fehler "netz"
+async function fbAnfrage(url, optionen) {
+  try {
+    const r = await fetch(url, Object.assign({ signal: AbortSignal.timeout(FB_ZEITLIMIT) }, optionen));
+    return { status: r.status, json: await r.json().catch(function () { return {}; }) };
+  } catch (e) {
+    throw fbFehler("netz");
+  }
+}
+
+// Gibt den Ausweis für Firestore zurück; legt beim ersten Mal das anonyme Konto an, sonst wird er mit dem refreshToken erneuert
+async function fbToken() {
+  const b = daten.buddys;
+  if (!b) throw fbFehler("netz");
+  if (b.konto && fbAusweis && fbAusweis.uid === b.konto.uid && fbAusweis.bis > Date.now() + 60000) return fbAusweis.token;
+  const key = "?key=" + BUDDYS_FIREBASE.apiKey;
+  let neu;
+  if (b.konto === null) {
+    const r = await fbAnfrage("https://identitytoolkit.googleapis.com/v1/accounts:signUp" + key, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true })
+    });
+    if (r.status !== 200) throw fbFehler("netz");
+    neu = { uid: r.json.localId, token: r.json.idToken, erneuern: r.json.refreshToken, sekunden: r.json.expiresIn };
+  } else {
+    const r = await fbAnfrage("https://securetoken.googleapis.com/v1/token" + key, {
+      method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: b.konto.refreshToken })
+    });
+    const grund = r.json.error ? String(r.json.error.message) : "";
+    if (r.status === 400 && /USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED/.test(grund)) throw fbFehler("zugang");
+    if (r.status !== 200) throw fbFehler("netz");
+    neu = { uid: r.json.user_id, token: r.json.id_token, erneuern: r.json.refresh_token, sekunden: r.json.expires_in };
+  }
+  if (daten.buddys !== b) throw fbFehler("netz");   // inzwischen wurde importiert oder ausgeschaltet
+  b.konto = { uid: neu.uid, refreshToken: neu.erneuern };
+  speichereDaten();
+  fbAusweis = { uid: neu.uid, token: neu.token, bis: Date.now() + Number(neu.sekunden) * 1000 };
+  return neu.token;
+}
+
+// Eine Anfrage an das Dokument staende/{id}
+async function fbStand(methode, id, felder) {
+  const token = await fbToken();
+  const optionen = { method: methode, headers: { "Authorization": "Bearer " + token } };
+  if (felder) {
+    optionen.headers["Content-Type"] = "application/json";
+    optionen.body = JSON.stringify({ fields: felder });
+  }
+  const r = await fbAnfrage("https://firestore.googleapis.com/v1/projects/" + BUDDYS_FIREBASE.projekt + "/databases/(default)/documents/staende/" + id, optionen);
+  if (r.status === 401) fbAusweis = null;   // abgelehnt: beim nächsten Mal einen neuen Ausweis holen
+  return r;
+}
+
+// Holt einen Stand (noch verschlüsselt); null, wenn es ihn nicht gibt
+async function fbHole(id) {
+  const r = await fbStand("GET", id);
+  if (r.status === 404) return null;
+  if (r.status !== 200) throw fbFehler("netz");
+  const f = r.json.fields || {};
+  const text = function (x) { return x && typeof x.stringValue === "string" ? x.stringValue : ""; };
+  return { iv: text(f.iv), daten: text(f.daten), besitzer: text(f.besitzer) };
+}
+
+// Legt einen verschlüsselten Stand ab oder ersetzt ihn
+async function fbSchreibe(id, paket) {
+  await fbToken();   // danach ist das Konto da
+  const uid = fbAusweis.uid;
+  const r = await fbStand("PATCH", id, { besitzer: { stringValue: uid }, iv: { stringValue: paket.iv }, daten: { stringValue: paket.daten } });
+  if (r.status === 200) return;
+  // 403 heißt nur dann "Zugang verloren", wenn der Stand wirklich jemand anderem gehört; sonst ist es eine Störung bei Firebase
+  if (r.status === 403) {
+    const da = await fbHole(id);
+    if (da !== null && da.besitzer !== uid) throw fbFehler("zugang");
+  }
+  throw fbFehler("netz");
+}
+
+// Löscht einen eigenen Stand. Einen fehlenden Stand lehnt die Regel mit 403 ab; dann nachsehen, damit eine Störung nicht als gelöscht gilt.
+async function fbLoesche(id) {
+  const r = await fbStand("DELETE", id);
+  if (r.status === 200 || r.status === 404) return;
+  if (r.status === 403) {
+    const da = await fbHole(id);
+    if (da === null || (daten.buddys && daten.buddys.konto && da.besitzer !== daten.buddys.konto.uid)) return;   // schon weg oder nicht unserer
+  }
+  throw fbFehler("netz");
+}
+
+// ---------------------------------------------------------------------
+// Abgleich: Gelöschtes bei Firebase löschen, eigenen Stand hochladen, Buddys abrufen
+// ---------------------------------------------------------------------
+
+const BUDDYS_PAUSE = 5 * 60000;        // so oft werden die Buddys höchstens von selbst abgerufen
+let buddysGeholtAm = 0;                // letzter gelungener Abruf
+let buddysNetzFehler = false;          // letzter Abgleich nicht gelungen (steht nur auf der Seite Buddys)
+let buddysKette = Promise.resolve();   // Abgleiche laufen nacheinander, nie gleichzeitig
+
+// Startet einen Abgleich, wenn es Buddys gibt. Niemand muss darauf warten; sofort = true ruft auch vor Ablauf der 5 Minuten ab.
+function buddysAbgleich(sofort) {
+  if (!buddysVerfuegbar() || daten.buddys === null) return Promise.resolve();
+  buddysKette = buddysKette.then(function () { return buddysLauf(sofort === true); });
+  return buddysKette;
+}
+
+// Ein Durchgang. Nach jedem Warten kann daten.buddys ein anderes sein (Import) oder ausgeschaltet; dann wird nichts mehr eingetragen.
+async function buddysLauf(sofort) {
+  const b = daten.buddys;
+  if (b === null) return;
+  let fehler = false;
+  try {
+    await buddysSchritte(b, sofort);
+  } catch (e) {
+    fehler = true;
+    if (e.art === "zugang" && daten.buddys === b) {
+      buddysZugangVerloren(b);
+      try { await buddysSchritte(b, sofort); fehler = false; } catch (e2) { /* nächstes Mal wieder */ }
+    }
+  }
+  if (daten.buddys !== b) return;
+  if (!b.an && b.loeschen.length === 0) daten.buddys = null;   // ausgeschaltet und bei Firebase ist nichts mehr
+  buddysNetzFehler = fehler;
+  speichereDaten();
+}
+
+async function buddysSchritte(b, sofort) {
+  for (const id of b.loeschen.slice()) {
+    await fbLoesche(id);
+    b.loeschen = b.loeschen.filter(function (x) { return x !== id; });
+    if (daten.buddys !== b) return;
+  }
+  if (b.an) await buddysHochladen(b);
+  if (b.an && daten.buddys === b && (sofort || Date.now() - buddysGeholtAm >= BUDDYS_PAUSE)) await buddysHolen(b);
+}
+
+// Lädt den eigenen Stand hoch, wenn er sich vom zuletzt gesendeten unterscheidet. So geht auch nichts verloren, was ohne Netz dazukam.
+async function buddysHochladen(b) {
+  const z = buddyZusammenfassung();
+  const text = JSON.stringify(z);
+  if (text === b.gesendet) return;
+  const id = b.id;
+  const zeit = Date.now();
+  const paket = await verschluessele(b.schluessel, Object.assign({}, z, { zeit: zeit }));
+  if (daten.buddys !== b || !b.an || b.id !== id) return;
+  await fbSchreibe(id, paket);
+  if (b.id !== id) return;   // inzwischen gibt es einen neuen Code, dort ist noch nichts oben
+  b.gesendet = text;
+  b.gesendetAm = zeit;
+}
+
+// Ruft alle Buddys ab. Ein unlesbarer Stand ersetzt den letzten guten nicht.
+async function buddysHolen(b) {
+  await fbToken();
+  await Promise.all(b.liste.map(async function (x) {
+    const paket = await fbHole(x.id);
+    if (paket === null) {
+      if (x.stand !== null) { x.stand = null; x.weg = true; }   // war da und ist weg: neuer Code oder ausgeschaltet
+      return;
+    }
+    const stand = pruefeZusammenfassung(await entschluessele(x.schluessel, paket.iv, paket.daten));
+    if (stand !== null) { x.stand = stand; x.weg = false; }
+  }));
+  buddysGeholtAm = Date.now();
+}
+
+// Das anonyme Konto gibt es nicht mehr: Der alte Stand lässt sich nicht mehr ändern, also neues Konto und neuer Code
+function buddysZugangVerloren(b) {
+  fbAusweis = null;
+  b.konto = null;
+  b.loeschen = [];
+  if (!b.an) return;
+  b.id = zufallsText(16);
+  b.schluessel = zufallsText(32);
+  b.gesendet = null;
+  b.codeNeu = true;
+}
+
+// Schaltet die Buddys ein (Konto und noch offenes Löschen von einem früheren Mal bleiben)
+function buddysEinschalten(name) {
+  const alt = daten.buddys;
+  daten.buddys = {
+    an: true, name: name, id: zufallsText(16), schluessel: zufallsText(32), konto: alt ? alt.konto : null, gesendet: null, gesendetAm: 0,
+    codeNeu: false, loeschen: alt ? alt.loeschen : [], liste: []
+  };
+  speichereDaten();
+  return buddysAbgleich(true);
+}
+
+// Neuer Code: Der alte Stand wird gelöscht, wer den alten Code hat, sieht nichts mehr
+function buddysNeuerCode() {
+  const b = daten.buddys;
+  b.loeschen.push(b.id);
+  b.id = zufallsText(16);
+  b.schluessel = zufallsText(32);
+  b.gesendet = null;
+  b.codeNeu = false;
+  speichereDaten();
+  return buddysAbgleich();
+}
+
+// Schaltet die Buddys aus; daten.buddys verschwindet, sobald der Stand bei Firebase gelöscht ist (ohne Netz beim nächsten Mal)
+function buddysAusschalten() {
+  const b = daten.buddys;
+  b.an = false;
+  b.loeschen.push(b.id);
+  b.liste = [];
+  speichereDaten();
+  return buddysAbgleich();
+}
+
+// Nimmt einen Buddy auf; gibt einen Fehlertext zurück oder null
+function buddyHinzufuegen(text) {
+  const b = daten.buddys;
+  const code = leseBuddyCode(text);
+  if (code === null) return T("Das ist kein Buddy-Code.");
+  if (code.id === b.id) return T("Das ist dein eigener Code.");
+  if (b.liste.some(function (x) { return x.id === code.id; })) return T("Diesen Buddy hast du schon.");
+  if (b.liste.length >= BUDDYS_HOECHSTENS) return T("Mehr als 20 Buddys gehen nicht.");
+  b.liste.push({ id: code.id, schluessel: code.schluessel, stand: null, weg: false });
+  speichereDaten();
+  buddysAbgleich(true);
+  return null;
+}
+
+// Entfernt einen Buddy aus der eigenen Liste (er selbst sieht dich weiter, solange er deinen Code hat)
+function buddyEntfernen(id) {
+  daten.buddys.liste = daten.buddys.liste.filter(function (x) { return x.id !== id; });
+  speichereDaten();
+}
+
+// =====================================================================
 // 20. START (läuft als Letztes, wenn alle Funktionen und Ereignisse bereitstehen)
 // =====================================================================
 
@@ -5322,6 +5572,12 @@ if (daten.laufend && !confirm(T("Du hast ein laufendes Training. Fortsetzen?")))
 }
 if (daten.laufend) zeigeTraining();
 else zeigeTab("start");
+
+// Buddys: beim Öffnen und bei jedem Zurückholen der App abgleichen
+buddysAbgleich();
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") buddysAbgleich();
+});
 
 // Mit einem geteilten Link geöffnet (#split=...): Split übernehmen und den Code aus der Adresse nehmen
 if (location.hash.indexOf("#split=") === 0) {
