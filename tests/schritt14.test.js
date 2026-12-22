@@ -27,7 +27,7 @@ test("beide-fenster-tragen-ein", async (page) => {
 
 test("loeschen-und-aendern-bleiben", async (page) => {
   await mitTrainings(page, "a", "b", "c", "d");
-  await anderesFenster(page, (d) => { d.trainings = d.trainings.filter((t) => t.id !== "a"); d.trainings.find((t) => t.id === "c").uebungen[0].saetze[0].kg = 70; });
+  await anderesFenster(page, (d) => { d.trainings = d.trainings.filter((t) => t.id !== "a"); localStorage.setItem("gymlog_geloescht", '["a"]'); d.trainings.find((t) => t.id === "c").uebungen[0].saetze[0].kg = 70; });
   await page.evaluate(() => { daten.trainings.find((t) => t.id === "d").uebungen[0].saetze[0].kg = 80; loescheTraining("b"); });
   assert.deepStrictEqual(await ids(page), ["c,d", "c,d"]);
   assert.deepStrictEqual(await page.evaluate(() => ["c", "d"].map((id) => daten.trainings.find((t) => t.id === id).uebungen[0].saetze[0].kg)), [70, 80]);
@@ -208,6 +208,41 @@ test("eigene-uebung-bleibt-im-laufenden-training", async (page) => {
   await anderesFenster(page, (d) => { d.eigeneUebungen = []; });
   await page.evaluate(() => speichereDaten());
   assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.gymlog_daten).eigeneUebungen.length), 1);
+});
+
+test("fehlt-ohne-loeschen-bleibt-erhalten", async (page) => {
+  // Speichern zwei Fenster in derselben Millisekunde, gewinnt eines, und das Training des anderen fehlt im Speicher
+  for (const wie of ["zurueckholen", "speichern"]) {
+    await mitTrainings(page, "a", "b");
+    await anderesFenster(page, (d) => { d.trainings = d.trainings.filter((t) => t.id !== "b"); });
+    if (wie === "zurueckholen") await zurueckholen(page);
+    await page.evaluate(() => speichereDaten());
+    assert.deepStrictEqual(await ids(page), ["a,b", "a,b"], wie);
+  }
+});
+
+test("import-gilt-auch-fuer-andere-fenster", async (page) => {
+  await mitTrainings(page, "a", "b");
+  const b = await page.context().newPage();
+  b.on("dialog", (d) => d.accept());
+  await b.goto(page.url());
+  await b.evaluate(() => zeigeTab("einstellungen"));
+  await b.setInputFiles("#import-datei", { name: "s.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ version: 2, trainings: [training("b"), training("s")] })) });
+  await b.waitForSelector("#meldung-sicherung .erfolg");
+  await page.waitForTimeout(200);
+  await zurueckholen(page);
+  await page.evaluate(() => { daten.einstellungen.satzZiel = 9; speichereDaten(); });
+  assert.deepStrictEqual(await ids(page), ["b,s", "b,s"]);
+});
+
+test("geloescht-und-im-editor-gespeichert-ist-wieder-da", async (page) => {
+  await mitTrainings(page, "a");
+  await page.evaluate(() => { oeffneEditor("a"); editorTraining.uebungen[0].saetze[0].kg = 77; });
+  await anderesFenster(page, (d) => { d.trainings = []; localStorage.setItem("gymlog_geloescht", '["a"]'); });
+  await page.evaluate(() => { speichereEditor(); zeigeTab("log"); });
+  await page.reload();
+  await page.evaluate(() => speichereDaten());
+  assert.deepStrictEqual(await ids(page), ["a", "a"]);
 });
 
 laufeTests();

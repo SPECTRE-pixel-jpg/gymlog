@@ -1642,6 +1642,21 @@ function liesDaten(text) {
   try { return pruefeDaten(JSON.parse(text)); } catch (e) { return null; }
 }
 
+const GELOESCHT = "gymlog_geloescht";   // im Speicher: ids gelöschter Trainings
+
+// Merkt sich gelöschte Trainings und vergisst wieder vorhandene. Nur was hier steht, darf beim Zusammenführen verschwinden;
+// fehlt ein Training aus einem anderen Grund (zwei Fenster speichern im selben Moment), bleibt es erhalten.
+function merkeGeloescht(weg, da) {
+  const liste = geloeschte().filter(function (id) { return da.indexOf(id) < 0 && weg.indexOf(id) < 0; }).concat(weg);
+  localStorage.setItem(GELOESCHT, JSON.stringify(liste.slice(-5000)));
+}
+function geloeschte() {
+  try {
+    const liste = JSON.parse(localStorage.getItem(GELOESCHT));
+    return Array.isArray(liste) ? liste.filter(istId) : [];
+  } catch (e) { return []; }
+}
+
 const ABGEBROCHEN = SCHLUESSEL + "_abgebrochen";   // im Speicher: id des zuletzt abgebrochenen Trainings, damit es kein anderes Fenster zurückholt
 
 // Ist dieses laufende Training schon beendet (steht in der Liste) oder abgebrochen?
@@ -1665,7 +1680,7 @@ function raeumeVorbeiesTraining() {
 // hier = dieses Fenster. Grundregel: Was hier seit basis geändert wurde, gilt; alles andere kommt von dort.
 function fuehreZusammen(basis, dort, hier) {
   const gleich = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-  // Listen Eintrag für Eintrag, erkannt an id oder datum: so bleiben Trainings aus beiden Fenstern, und Gelöschtes bleibt gelöscht
+  // Listen Eintrag für Eintrag, erkannt an id oder datum
   const liste = function (name, feld) {
     const suche = function (l, x) { return l.find(function (y) { return y[feld] === x[feld]; }); };
     const ausBasis = basis[name] || [];
@@ -1683,9 +1698,17 @@ function fuehreZusammen(basis, dort, hier) {
     });
     return ergebnis;
   };
+  // Trainings: alle aus beiden Fenstern, geändert gilt die hiesige Fassung, weg ist nur ausdrücklich Gelöschtes
+  const weg = geloeschte();
+  const trainings = dort.trainings.map(function (d) {
+    const h = hier.trainings.find(function (x) { return x.id === d.id; });
+    const b = (basis.trainings || []).find(function (x) { return x.id === d.id; });
+    return h && !gleich(h, b) ? h : d;
+  }).concat(hier.trainings.filter(function (h) { return !dort.trainings.some(function (x) { return x.id === h.id; }); }))
+    .filter(function (t) { return weg.indexOf(t.id) < 0; });
   const wert = function (b, d, h) { return gleich(h, b) ? d : h; };
   const neu = Object.assign({}, dort, {
-    trainings: liste("trainings", "id"), eigeneUebungen: liste("eigeneUebungen", "id"), splits: liste("splits", "id"), zyklen: liste("zyklen", "id"),
+    trainings: trainings, eigeneUebungen: liste("eigeneUebungen", "id"), splits: liste("splits", "id"), zyklen: liste("zyklen", "id"),
     gewichte: gueltigeGewichte(liste("gewichte", "datum")), aktiverSplitId: wert(basis.aktiverSplitId, dort.aktiverSplitId, hier.aktiverSplitId), einstellungen: {}
   });
   Object.keys(hier.einstellungen).forEach(function (k) { neu.einstellungen[k] = wert((basis.einstellungen || {})[k], dort.einstellungen[k], hier.einstellungen[k]); });
@@ -2840,6 +2863,7 @@ function beendeTraining() {
     return fehler;
   }
   daten.trainings = daten.trainings.filter(function (t) { return t.id !== training.id; }).concat([training]);   // nie zweimal dasselbe
+  if (geloeschte().indexOf(training.id) >= 0) merkeGeloescht([], [training.id]);
   daten.laufend = null;
   speichereDaten();
   buddysAbgleich();
@@ -3310,6 +3334,7 @@ function zeigeLog() {
 // Löscht das Training mit dieser id und zeichnet den Log neu
 function loescheTraining(id) {
   daten.trainings = daten.trainings.filter(function (t) { return t.id !== id; });
+  merkeGeloescht([id], []);
   speichereDaten();
   buddysAbgleich();
   zeigeLog();
@@ -3375,6 +3400,7 @@ function speichereEditor() {
     if (index >= 0) daten.trainings[index] = fertig;
     else daten.trainings.push(fertig);
   }
+  if (geloeschte().indexOf(fertig.id) >= 0) merkeGeloescht([], [fertig.id]);   // woanders gelöscht, hier bewusst gespeichert
   speichereDaten();
   buddysAbgleich();
   editorTraining = null;
@@ -5200,6 +5226,9 @@ function importiereDatei(datei) {
     if (!confirm(warnung + T("Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})", { anzahl: anzahl }))) return;
     neu.laufend = null;
     neu.einstellungen.sprache = sprache();   // die gerade gewählte Sprache bleibt
+    const da = neu.trainings.map(function (t) { return t.id; });
+    const bisher = daten.trainings.concat((liesDaten(localStorage.getItem(SCHLUESSEL)) || { trainings: [] }).trainings).map(function (t) { return t.id; });
+    merkeGeloescht(bisher.filter(function (id, i) { return da.indexOf(id) < 0 && bisher.indexOf(id) === i; }), da);   // auch andere Fenster sollen sie loslassen
     daten = neu;
     speichereDaten(true);
     uebernimmBuddysAusSicherung(JSON.parse(leser.result).buddys);
