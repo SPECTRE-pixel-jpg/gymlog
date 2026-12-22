@@ -1,7 +1,7 @@
 // Tests für Schritt 13 (22.12.2026): Gym-Buddys. Firebase wird nachgebaut (tests/firebase-nachbau.js), nichts geht ins Netz.
 // Aufruf: node tests/schritt13.test.js [Namensfilter]
 const assert = require("node:assert");
-const { test, laufeTests } = require("./harness");
+const { test, laufeTests, deutscheReste } = require("./harness");
 
 // Trägt ein Training ein: tag = Tagesabstand zum Montag dieser Woche
 async function trainiere(page, id, tag, uebungen) {
@@ -428,6 +428,193 @@ test("buddy-hinzufuegen-grenzen", async (page, fb) => {
     return r.concat(daten.buddys.liste.length);
   });
   assert.deepStrictEqual(r, ["Das ist kein Buddy-Code.", "Das ist dein eigener Code.", null, "Diesen Buddy hast du schon.", 20, "Mehr als 20 Buddys gehen nicht.", 19]);
+}, { buddys: true });
+
+// ===== Oberfläche =====
+
+const text = async (page, wo) => (await page.innerText(wo || "#tab-buddys")).replace(/\u00a0/g, " ").replace(/\s+/g, " ");
+const vorwoche = (page) => page.evaluate(() => datumPlusTage(wochenStart(datumText(new Date())), -7));
+// Schaltet ein, nimmt einen Buddy mit diesem Stand auf und öffnet die Seite Buddys
+async function mitBuddy(page, fb, anders) {
+  const max = await fremderStand(page, fb, anders);
+  await einschalten(page);
+  await page.evaluate((c) => { buddyHinzufuegen(c); return buddysAbgleich(true); }, max.code);
+  await page.evaluate(() => { oeffneBuddys(); return buddysKette; });
+  return max;
+}
+
+test("buddys-einstieg", async (page) => {
+  await page.click('nav.leiste button[data-tab="fortschritt"]');
+  await page.click('#tab-fortschritt [data-aktion="buddys"]');   // auch ganz ohne Trainings
+  assert.ok(await page.isVisible("#buddy-name"));
+  await page.click('#tab-buddys [data-aktion="zurueck"]');
+  assert.ok(await page.isVisible("#tab-fortschritt"));
+}, { buddys: true });
+
+test("buddys-einstieg-ohne-firebase", async (page) => {
+  await page.click('nav.leiste button[data-tab="fortschritt"]');
+  assert.strictEqual(await page.locator('[data-aktion="buddys"]').count(), 0);
+});
+
+test("buddys-einschalten-seite", async (page, fb) => {
+  await page.evaluate(() => oeffneBuddys());
+  const t = await text(page);
+  assert.ok(t.includes("Deine Buddys sehen Name, Trainings der Woche, Streak, Muskeln und Bestleistungen. Körpergewicht und einzelne Trainings bleiben bei dir."), t);
+  assert.ok(t.includes("Verschlüsselt über Google Firebase. Google sieht deine IP-Adresse."), t);
+  await page.fill("#buddy-name", "   ");
+  await page.click('[data-aktion="einschalten"]');
+  assert.ok((await text(page)).includes("Bitte gib einen Namen ein."));
+  assert.deepStrictEqual(fb.anfragen, []);
+  await page.fill("#buddy-name", " Jakob ");
+  await page.click('[data-aktion="einschalten"]');
+  await bis(page, fb, "PATCH", 1);
+  assert.strictEqual((await buddys(page)).name, "Jakob");
+  assert.ok((await text(page)).includes("Meinen Code teilen"));
+}, { buddys: true });
+
+test("buddys-liste-karte", async (page, fb) => {
+  const zeit = new Date(); zeit.setHours(0, 5, 0, 0);
+  const max = await mitBuddy(page, fb, { zeit: zeit.getTime() });
+  let t = await text(page);
+  assert.ok(t.includes("Max 2 von 3 Trainings · Streak 14 Stand: heute, 00:05"), t);
+  // Stand aus einer früheren Woche: keine alten Zahlen und keine falsche 0
+  await fremderStand(page, fb, { woche: await vorwoche(page), zeit: new Date(2026, 11, 17, 12).getTime() - 40 * 86400000 }, max);
+  await abgleich(page, true);
+  t = await text(page);
+  assert.ok(t.includes("Diese Woche noch kein Stand") && !t.includes("Streak") && !t.includes("von 3"), t);
+  assert.ok(t.includes("07.11.2026"), t);
+  fb.staende.delete(max.id);
+  await abgleich(page, true);
+  assert.ok((await text(page)).includes("Code gilt nicht mehr"));
+  await page.evaluate(() => { daten.buddys.liste[0].weg = false; zeigeBuddys(); });
+  assert.ok((await text(page)).includes("Noch kein Stand"));
+}, { buddys: true });
+
+test("buddys-vergleich", async (page, fb) => {
+  await page.evaluate(() => daten.eigeneUebungen.push({ id: "eigen-1", name: "Mein Curl", geraet: GERAETE[0], haupt: ["Bizeps"], hilfs: [], koerpergewicht: false, eigen: true }));
+  await trainiere(page, "a", -14, [{ uebungId: "eigen-1", saetze: [{ wdh: 8, kg: 12.5 }] }, { uebungId: "kniebeugen", saetze: [{ wdh: 5, kg: 100 }] }]);
+  await trainiere(page, "b", -7, [{ uebungId: "bankdruecken", saetze: [{ wdh: 5, kg: 80 }] }]);
+  await trainiere(page, "c", 0, [{ uebungId: "klimmzuege", saetze: [{ wdh: 8, kg: 10 }] }]);
+  const uebungen = [{ name: "mein curl", kg: 15, wdh: 8 }, { id: "plank", kg: 0, wdh: 60 }, { id: "bankdruecken", kg: 85, wdh: 5 }, { id: "klimmzuege", kg: 0, wdh: 12 }];
+  const max = await mitBuddy(page, fb, { uebungen });
+  await page.click('[data-aktion="buddy"]');
+  const zeilen = await page.$$eval(".buddy-vergleich .buddy-zeile", (l) => l.map((z) => [...z.children].map((c) => c.textContent.replace(/\u00a0/g, " ").replace(/\u00ad/g, ""))));
+  assert.deepStrictEqual(zeilen, [["Gemeinsame Übungen", "Du", "Max"], ["Klimmzüge", "+10 kg", "Körpergewicht"], ["Bankdrücken", "80 kg", "85 kg"], ["Mein Curl", "12,5 kg", "15 kg"]]);
+  // "Körpergewicht" passt nicht in die Spalte und wird nur an der richtigen Stelle getrennt
+  assert.ok((await page.innerHTML(".buddy-vergleich")).includes("Körper\u00adgewicht") || (await page.innerHTML(".buddy-vergleich")).includes("Körper&shy;gewicht"));
+  const farbe = (wo) => page.$eval(wo, (e) => getComputedStyle(e).color);
+  assert.strictEqual(await farbe(".buddy-weitere .buddy-zeile"), await farbe(".buddy-vergleich .buddy-zeile:nth-child(2)"), "keine graue erste Zeile");
+  assert.ok((await text(page, ".buddy-weitere")).includes("Plank"));
+  assert.ok(!(await text(page)).includes("Kniebeuge"), "nur meine Übung, der Buddy hat sie nicht");
+  assert.strictEqual(await page.locator("#tab-buddys svg.figur").count(), 2);
+  await fremderStand(page, fb, { uebungen, woche: await vorwoche(page) }, max);
+  await abgleich(page, true);
+  assert.strictEqual(await page.locator("#tab-buddys svg.figur").count(), 0, "alte Woche: keine Figur");
+  assert.strictEqual(await page.locator(".buddy-vergleich").count(), 1);
+  await page.click('[data-aktion="buddy-entfernen"]');
+  assert.deepStrictEqual((await buddys(page)).liste, []);
+}, { buddys: true });
+
+test("buddys-fremder-name-sicher", async (page, fb) => {
+  await mitBuddy(page, fb, { name: "<img src=x>", uebungen: [{ name: "<img src=y>", kg: 5, wdh: 5 }] });
+  assert.ok((await text(page)).includes("<img src=x>"));
+  await page.click('[data-aktion="buddy"]');
+  assert.ok((await text(page)).includes("<img src=y>"));
+  assert.strictEqual(await page.locator("#tab-buddys img").count(), 0);
+}, { buddys: true });
+
+test("buddys-code-teilen", async (page, fb) => {
+  await einschalten(page);
+  await page.evaluate(() => { daten.buddys.codeNeu = true; navigator.share = (x) => { window.geteilt = x; return Promise.resolve(); }; oeffneBuddys(); });
+  const t = await text(page);
+  assert.ok(t.includes("Wer den Code hat, kann deinen Stand sehen.") && t.includes("Deine Buddys brauchen deinen neuen Code."), t);
+  await page.click('[data-aktion="code-teilen"]');
+  assert.deepStrictEqual(await page.evaluate(() => leseBuddyCode(window.geteilt.url)), await page.evaluate(() => ({ id: daten.buddys.id, schluessel: daten.buddys.schluessel })));
+  assert.strictEqual((await buddys(page)).codeNeu, false);
+}, { buddys: true });
+
+test("buddys-link-im-browser", async (page, fb) => {
+  const max = await fremderStand(page, fb);
+  await page.goto(page.url() + "#buddy=" + max.code);
+  await page.reload();
+  assert.ok(!page.url().includes("buddy="), "Code steht nicht mehr in der Adresse");
+  const t = await text(page);
+  assert.ok(t.includes("Link kopieren") && t.includes("Hier hinzufügen"), t);
+  await page.click('[data-aktion="hier-hinzufuegen"]');
+  await page.fill("#buddy-name", "Jakob");   // Buddys waren aus: zuerst einschalten
+  await page.click('[data-aktion="einschalten"]');
+  await bis(page, fb, "PATCH", 1);
+  await page.evaluate(() => buddysKette);
+  assert.ok((await text(page)).includes("Max"));
+}, { buddys: true });
+
+test("buddys-link-in-der-app", async (page, fb) => {
+  const max = await fremderStand(page, fb);
+  await einschalten(page);
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.goto(page.url() + "#buddy=" + max.code);
+  await page.reload();   // die Rückfrage bestätigt das Harness
+  assert.strictEqual((await buddys(page)).liste[0].id, max.id);
+}, { buddys: true });
+
+test("buddys-nicht-erreichbar", async (page, fb) => {
+  await mitBuddy(page, fb);
+  assert.ok(!(await text(page)).includes("Gerade nicht erreichbar"));
+  fb.aus = true;
+  await abgleich(page, true);
+  const t = await text(page);
+  assert.ok(t.includes("Gerade nicht erreichbar") && t.includes("Max"), t);
+}, { buddys: true });
+
+test("buddys-meine-seite", async (page, fb) => {
+  await trainiere(page, "a", 0, BANK);
+  await einschalten(page);
+  await page.evaluate(() => oeffneBuddys());
+  await page.click('[data-aktion="meine"]');
+  let t = await text(page);
+  assert.ok(t.includes("1 von 3 Trainings · Streak 1") && t.includes("Bankdrücken") && t.includes("60 kg"), t);
+  await page.fill("#buddy-name", "Jay");
+  await page.evaluate(() => buddysAbgleich(true));
+  assert.strictEqual(await page.inputValue("#buddy-name"), "Jay", "ein Abgleich löscht nichts Getipptes");
+  await page.click('[data-aktion="name-speichern"]');
+  await bis(page, fb, "PATCH", 2);
+  const alt = await buddys(page);
+  assert.strictEqual(alt.name, "Jay");
+  await page.click('[data-aktion="neuer-code"]');
+  await page.evaluate(() => buddysKette);
+  assert.notStrictEqual((await buddys(page)).id, alt.id);
+  assert.ok((await text(page)).includes("Deine Buddys brauchen deinen neuen Code."));
+  await page.click('[data-aktion="meine"]');
+  await page.click('[data-aktion="ausschalten"]');
+  await page.evaluate(() => buddysKette);
+  assert.strictEqual(await buddys(page), null);
+  assert.strictEqual(fb.staende.size, 0);
+  assert.ok(await page.isVisible("#buddy-name"));
+}, { buddys: true });
+
+test("buddys-einstellungen-texte", async (page) => {
+  await page.click("#btn-einstellungen");
+  assert.ok((await text(page, "#tab-einstellungen")).includes("Daten bleiben nur in diesem Browser."));
+  await einschalten(page);
+  await page.evaluate(() => zeigeEinstellungen());
+  const t = await text(page, "#tab-einstellungen");
+  assert.ok(t.includes("Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.") && t.includes("Die Sicherung enthält deinen Buddy-Zugang."), t);
+  assert.ok(!t.includes("Daten bleiben nur"), t);
+}, { buddys: true });
+
+test("buddys-englisch", async (page, fb) => {
+  await trainiere(page, "a", 0, BANK);
+  await page.evaluate(() => { daten.einstellungen.sprache = "en"; speichereDaten(); });
+  await page.reload();
+  const pruefe = async (wo) => assert.deepStrictEqual(await deutscheReste(page), [], wo);
+  await page.evaluate(() => oeffneBuddys());
+  await pruefe("einschalten");
+  await mitBuddy(page, fb, { uebungen: [{ id: "bankdruecken", kg: 85, wdh: 5 }, { id: "plank", kg: 0, wdh: 60 }] });
+  await page.evaluate(() => { daten.buddys.codeNeu = true; daten.buddys.liste.push({ id: "x", schluessel: "y", stand: null, weg: true }, { id: "x", schluessel: "y", stand: null, weg: false }, { id: "x", schluessel: "y", stand: Object.assign({}, daten.buddys.liste[0].stand, { woche: "2026-01-05" }), weg: false }); buddysNetzFehler = true; zeigeBuddys(); });
+  await pruefe("liste");
+  await page.click('[data-aktion="buddy"]');
+  await pruefe("vergleich");
+  for (const a of ["meine", "einladung"]) { await page.evaluate((a) => { buddysAnsicht = a; zeigeBuddys(); }, a); await pruefe(a); }
 }, { buddys: true });
 
 laufeTests();

@@ -79,4 +79,28 @@ return (async () => {
 })();
 }
 
-module.exports = { test, laufeTests, CDN_DATEIEN, APP_DATEI: path.join(__dirname, "..", "gym-app.html") };
+// Sucht auf der Seite nach deutschen Resten: sichtbare Texte, Beschriftungen für Vorleseprogramme und Platzhalter
+const deutscheReste = (page) => page.evaluate(() => {
+  const woerter = /[äöüßÄÖÜ„“]|\b(und|oder|nicht|kein|keine|noch|Satz|Sätze|Wdh|Woche|Wochen|Tag|Tage|Training läuft|von|zuletzt|heute|gestern|vor|Mo|Di|Mi|Do|Fr|Sa|So|Dez|Dezember|Jan|KW|eigene|Muskel|Muskeln|Gewicht|Datum|Heute|Diese|Neue|Pause|starten|Abbrechen|Speichern)\b/;
+  const funde = [];
+  const pruefe = (text, wo) => {
+    const t = text.replace(/\s+/g, " ").trim();
+    if (t === "" || t === "Deutsch" || t.includes("Vulović")) return;
+    if (woerter.test(t) || (EN[t] !== undefined && EN[t] !== t)) funde.push(wo + ": " + t);
+  };
+  const gang = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (gang.nextNode()) {
+    const e = gang.currentNode.parentElement;
+    if (e.closest("script, style")) continue;
+    if (e.closest(".tab") && !e.closest(".tab.sichtbar")) continue;   // andere Bereiche werden erst beim Öffnen neu gezeichnet
+    pruefe(gang.currentNode.textContent, e.tagName);
+  }
+  document.querySelectorAll("[aria-label], [placeholder], [title]").forEach((e) => {
+    if (e.closest(".tab") && !e.closest(".tab.sichtbar")) return;
+    for (const a of ["aria-label", "placeholder", "title"]) if (e.hasAttribute(a)) pruefe(e.getAttribute(a), a);
+  });
+  document.querySelectorAll(".tab.sichtbar input[type=text]").forEach((e) => pruefe(e.value, "Feld"));
+  return funde;
+});
+
+module.exports = { test, laufeTests, deutscheReste, CDN_DATEIEN, APP_DATEI: path.join(__dirname, "..", "gym-app.html") };
