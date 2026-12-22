@@ -71,9 +71,6 @@ async function pruefe() {
     await loescheKonto(a);
     await loescheKonto(b);
   }
-  const nochDa = (await fetch("https://securetoken.googleapis.com/v1/token?key=" + apiKey, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: a.erneuern }) })).status === 200;
-  if (nochDa) fehler++;
-  console.log((nochDa ? "✗ " : "✓ ") + "anonymes Konto löschen");
   if (fehler) throw new Error(fehler + " Regeln verhalten sich anders als erwartet");
   console.log("Alle Regeln in Ordnung.");
 }

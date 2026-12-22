@@ -133,4 +133,81 @@ test("oeffnen-schreibt-nichts-neues", async (page) => {
   assert.strictEqual(await page.evaluate(() => window.geschrieben), 0);
 });
 
+test("dasselbe-training-in-zwei-fenstern-beendet", async (page) => {
+  // hier ist die Übungsauswahl offen, während das andere Fenster dasselbe Training beendet
+  const id = await page.evaluate(() => { starteTraining(["bankdruecken"]); zeigeTraining(); oeffneUebungsauswahl(uebungHinzufuegen); return daten.laufend.id; });
+  await anderesFenster(page, (d, t) => { d.laufend = null; d.trainings.push(t); }, training(id));
+  await zurueckholen(page);
+  await page.evaluate(() => { schliesseUebungsauswahl(); uebungHinzufuegen("kniebeugen"); });
+  await page.waitForFunction(() => aktiverTab() === "start");
+  assert.deepStrictEqual(await page.evaluate(() => [daten.laufend, JSON.parse(localStorage.gymlog_daten).laufend, document.getElementById("live-leiste").hidden]), [null, null, true]);
+  assert.deepStrictEqual(await ids(page), [id, id]);
+});
+
+test("doppelt-beendet-bleibt-ein-training", async (page) => {
+  await mitTrainings(page, "x");
+  const id = await page.evaluate(() => { starteTraining(["bankdruecken"]); zeigeTraining(); return daten.laufend.id; });
+  await anderesFenster(page, (d, t) => { d.laufend = null; d.trainings.push(t); }, training(id));
+  const fehler = await page.evaluate(() => { Object.assign(daten.laufend.uebungen[0].saetze[0], { wdh: 8, kg: 60, fertig: true }); return beendeTraining(); });
+  assert.strictEqual(fehler, null);
+  // und selbst wenn es hier schon in der Liste steht
+  await page.evaluate((id) => { daten.laufend = { id, datum: datumText(new Date()), start: 1, uebungen: [{ uebungId: "bankdruecken", saetze: [{ wdh: 9, kg: 60, fertig: true }] }], aktiveUebung: null }; beendeTraining(); }, id);
+  await page.reload();
+  assert.strictEqual((await ids(page))[1], [id, "x"].sort().join());
+});
+
+test("doppelte-ids-loeschen-nicht-alles", async (page) => {
+  // schon beschädigter Speicher: das letzte Training je id gilt, der Rest bleibt
+  await page.evaluate((l) => { const d = standardDaten(); d.trainings = l; d.laufend = { id: "a", datum: "2026-12-14", start: 1, uebungen: [], aktiveUebung: null }; localStorage.setItem("gymlog_daten", JSON.stringify(d)); }, [training("a", 60), training("b"), training("a", 70)]);
+  await page.reload();
+  assert.strictEqual((await ids(page))[1], "a,b");
+  assert.deepStrictEqual(await page.evaluate(() => [daten.trainings.find((t) => t.id === "a").uebungen[0].saetze[0].kg, daten.laufend]), [70, null]);
+});
+
+test("anderes-laufendes-training-bleibt", async (page) => {
+  // hier wird Training 1 beendet, das andere Fenster hat inzwischen Training 2 begonnen
+  await page.evaluate(() => { starteTraining(["bankdruecken"]); zeigeTraining(); });
+  await anderesFenster(page, (d) => { d.laufend = Object.assign({}, d.laufend, { id: "zwei" }); });
+  await page.evaluate(() => { Object.assign(daten.laufend.uebungen[0].saetze[0], { wdh: 8, kg: 60, fertig: true }); beendeTraining(); });
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.gymlog_daten).laufend.id), "zwei");
+});
+
+test("abgebrochenes-training-kommt-nicht-zurueck", async (page) => {
+  const id = await page.evaluate(() => { starteTraining(["bankdruecken"]); zeigeTraining(); return daten.laufend.id; });
+  const kopie = await page.evaluate(() => JSON.stringify(daten.laufend));
+  await page.evaluate(() => brecheTrainingAb());
+  // dieses Fenster zeigt es noch (wie ein zweites), das Abbrechen war im anderen
+  await page.evaluate((k) => { daten.laufend = JSON.parse(k); gespeicherterText = JSON.stringify(daten); zeigeTraining(); satzHinzufuegen(0); }, kopie);
+  await page.waitForFunction(() => aktiverTab() === "start");
+  assert.deepStrictEqual(await page.evaluate(() => [daten.laufend, JSON.parse(localStorage.gymlog_daten).laufend]), [null, null]);
+  assert.ok(id);
+});
+
+test("nach-dem-editor-wird-uebernommen", async (page) => {
+  await mitTrainings(page, "a");
+  await page.evaluate(() => oeffneEditor("a"));
+  await anderesFenster(page, (d, t) => d.trainings.push(t), training("b"));
+  await zurueckholen(page);
+  await page.evaluate(() => { editorTraining = null; zeigeTab("log"); });
+  assert.strictEqual((await ids(page))[1], "a,b");
+  assert.strictEqual(await page.locator('#tab-log .karte[data-datum]').count(), 2);
+});
+
+test("themen-seite-zeigt-danach-neue-werte", async (page) => {
+  await page.evaluate(() => zeigeTab("einstellungen"));
+  await page.fill("#set-wochenziel", "5");
+  await page.click('[data-aktion="themen"]');
+  await anderesFenster(page, (d) => { d.einstellungen.satzZiel = 17; });
+  await zurueckholen(page);
+  await page.click('[data-aktion="themen-zurueck"]');
+  assert.deepStrictEqual([await page.inputValue("#set-satzziel"), await page.inputValue("#set-wochenziel")], ["17", "5"]);
+});
+
+test("eigene-uebung-bleibt-im-laufenden-training", async (page) => {
+  await page.evaluate(() => { daten.eigeneUebungen.push({ id: "eigen-1", name: "Mein Curl", geraet: GERAETE[0], haupt: ["Bizeps"], hilfs: [], koerpergewicht: false, eigen: true }); speichereDaten(); starteTraining(["eigen-1"]); });
+  await anderesFenster(page, (d) => { d.eigeneUebungen = []; });
+  await page.evaluate(() => speichereDaten());
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.gymlog_daten).eigeneUebungen.length), 1);
+});
+
 laufeTests();

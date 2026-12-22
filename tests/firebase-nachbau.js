@@ -21,10 +21,6 @@ async function richteFirebaseEin(context, fb) {
   };
 
   await context.route("https://identitytoolkit.googleapis.com/**", beantworte(async (route, req, url) => {
-    if (url.pathname === "/v1/accounts:delete") {
-      fb.konten.delete(req.postDataJSON().idToken.replace("tok-", ""));
-      return antwort(route, 200, { kind: "identitytoolkit#DeleteAccountResponse" });
-    }
     if (url.pathname !== "/v1/accounts:signUp" || url.searchParams.get("key") !== "test-schluessel") return fehler(route, 400, "API_KEY_INVALID");
     const uid = "uid" + (++fb.nummer);
     fb.konten.set(uid, "ref-" + uid);

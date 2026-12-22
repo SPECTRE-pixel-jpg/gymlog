@@ -1608,7 +1608,13 @@ function ladeDaten() {
   const text = localStorage.getItem(SCHLUESSEL);
   let d = null;
   try {
-    d = pruefeDaten(JSON.parse(text));
+    const roh = JSON.parse(text);
+    // steht ein Training doppelt im Speicher, gilt das letzte; ohne das wären alle Daten ungültig
+    if (istObjekt(roh) && Array.isArray(roh.trainings)) {
+      roh.trainings = roh.trainings.filter(function (t, i) { return !istObjekt(t) || !roh.trainings.slice(i + 1).some(function (x) { return istObjekt(x) && x.id === t.id; }); });
+    }
+    d = pruefeDaten(roh);
+    if (d !== null && istVorbei(d.laufend, d.trainings)) d.laufend = null;
   } catch (e) {
     // kaputter Speicher: wir starten mit den Standardwerten
   }
@@ -1627,6 +1633,25 @@ function ladeDaten() {
 // Liest gespeicherten Text; null, wenn er fehlt oder ungültig ist
 function liesDaten(text) {
   try { return pruefeDaten(JSON.parse(text)); } catch (e) { return null; }
+}
+
+const ABGEBROCHEN = SCHLUESSEL + "_abgebrochen";   // im Speicher: id des zuletzt abgebrochenen Trainings, damit es kein anderes Fenster zurückholt
+
+// Ist dieses laufende Training schon beendet (steht in der Liste) oder abgebrochen?
+function istVorbei(l, trainings) {
+  return l !== null && (trainings.some(function (t) { return t.id === l.id; }) || (istId(l.id) && localStorage.getItem(ABGEBROCHEN) === l.id));
+}
+
+// Räumt ein Training weg, das ein anderes Fenster beendet oder abgebrochen hat, samt Anzeige und offener Übungsauswahl
+function raeumeVorbeiesTraining() {
+  if (!istVorbei(daten.laufend, daten.trainings)) return;
+  daten.laufend = null;
+  beendeAnzeige();
+  if (aktiverTab() === "training") {
+    if (auswahlCallback !== null) schliesseUebungsauswahl();
+    zeigeTab("start");
+  }
+  else zeigeLiveLeiste();
 }
 
 // Führt zusammen, was dieses und ein anderes Fenster geändert haben. basis = der letzte gemeinsame Stand, dort = jetzt im Speicher,
@@ -1659,16 +1684,18 @@ function fuehreZusammen(basis, dort, hier) {
   Object.keys(hier.einstellungen).forEach(function (k) { neu.einstellungen[k] = wert((basis.einstellungen || {})[k], dort.einstellungen[k], hier.einstellungen[k]); });
   if (neu.gewichte.length > 0) neu.einstellungen.koerpergewicht = neu.gewichte[neu.gewichte.length - 1].kg;
   // eine gelöschte eigene Übung bleibt, wenn im anderen Fenster damit trainiert wurde
+  const laufende = [dort.laufend, hier.laufend].filter(function (l) { return l !== null; });
   dort.eigeneUebungen.concat(hier.eigeneUebungen).forEach(function (x) {
     const da = neu.eigeneUebungen.some(function (y) { return y.id === x.id; });
-    if (!da && neu.trainings.some(function (t) { return t.uebungen.some(function (u) { return u.uebungId === x.id; }); })) neu.eigeneUebungen.push(x);
+    if (!da && neu.trainings.concat(laufende).some(function (t) { return t.uebungen.some(function (u) { return u.uebungId === x.id; }); })) neu.eigeneUebungen.push(x);
   });
   if (!neu.splits.some(function (sp) { return sp.id === neu.aktiverSplitId; })) neu.aktiverSplitId = null;
-  // ein laufendes Training verschwindet hier nur, wenn es woanders beendet wurde
+  // Laufendes Training: Hier beendet oder abgebrochen gilt nur für dasselbe Training, nicht für ein anderes, das woanders läuft.
+  // Umgekehrt verschwindet das hiesige nur, wenn es woanders beendet oder abgebrochen wurde.
   const l = hier.laufend;
-  if (l === null) neu.laufend = wert(basis.laufend, dort.laufend, null);
-  else if (dort.trainings.some(function (t) { return t.id === l.id; })) neu.laufend = null;
+  if (l === null) neu.laufend = basis.laufend && dort.laufend && basis.laufend.id === dort.laufend.id ? null : dort.laufend;
   else neu.laufend = dort.laufend && dort.laufend.id === l.id ? wert(basis.laufend, dort.laufend, l) : l;
+  if (istVorbei(neu.laufend, neu.trainings)) neu.laufend = null;
   return neu;
 }
 
@@ -1680,9 +1707,12 @@ function speichereDaten(ersetzen) {
     const dort = liesDaten(dortText);
     const l = daten.laufend;
     if (dort !== null) Object.assign(daten, fuehreZusammen(JSON.parse(gespeicherterText), dort, daten));
-    if (l !== null && daten.laufend === null) daten.laufend = l;   // die Anzeige braucht es noch; uebernimmGespeichertes räumt es weg
+    if (l !== null && daten.laufend === null) daten.laufend = l;   // wer gerade speichert, braucht es noch; gleich danach wird aufgeräumt
   }
-  const text = JSON.stringify(daten);
+  // ein vorbeies Training nie als laufend speichern: beide Male beendet stünde es doppelt in der Liste
+  const vorbei = istVorbei(daten.laufend, daten.trainings);
+  if (vorbei) setTimeout(raeumeVorbeiesTraining, 0);
+  const text = JSON.stringify(vorbei ? Object.assign({}, daten, { laufend: null }) : daten);
   if (text !== dortText) localStorage.setItem(SCHLUESSEL, text);   // klappt das nicht (Speicher voll), gilt es als nicht gespeichert
   gespeicherterText = text;
 }
@@ -1697,12 +1727,13 @@ function uebernimmGespeichertes() {
   if (dort === null) return;
   const lief = JSON.stringify(daten.laufend);
   const felder = tab === "einstellungen" && document.getElementById(EINSTELLUNGS_FELDER[0].id) ? getippteEinstellungen() : null;
-  const alt = EINSTELLUNGS_FELDER.map(function (f) { return einstellungsText(f); });
+  const alt = EINSTELLUNGS_FELDER.map(einstellungsText);
   Object.assign(daten, fuehreZusammen(JSON.parse(gespeicherterText), dort, daten));
   gespeicherterText = text;
   wendeThemaAn(daten.einstellungen.thema);
   wendeSpracheAn();
   if (lief !== "null" && daten.laufend === null) beendeAnzeige();
+  buddysAbgleich();   // was hier bisher nicht hochgeladen werden konnte, nachholen
   if (tab === "training") {
     if (lief === JSON.stringify(daten.laufend)) return;
     if (daten.laufend === null) zeigeTab("start");
@@ -1715,8 +1746,7 @@ function uebernimmGespeichertes() {
   else if (tab === "splits") zeigeSplits();
   else if (tab === "buddys") zeichneBuddysNeu();
   else if (felder) {   // Einstellungen: Getipptes bleibt, Unberührtes zeigt den neuen Wert
-    const jetzt = EINSTELLUNGS_FELDER.map(function (f) { return einstellungsText(f); });
-    zeichneEinstellungenNeu(felder.map(function (t, i) { return t === alt[i] ? jetzt[i] : t; }));
+    zeichneEinstellungenNeu(mitNeuenWerten(felder, alt));
   }
   zeigeLiveLeiste();
 }
@@ -2233,6 +2263,8 @@ function zeigeTab(name) {
   if (name === "buddys") zeigeBuddys();
   // der Tab Einstellungen wird jedes Mal neu gezeichnet (zeigeEinstellungen steht in Abschnitt 19)
   if (name === "einstellungen") zeigeEinstellungen();
+  // nach Editor, Mesozyklus oder Einstellungen: übernehmen, was andere Fenster inzwischen gespeichert haben
+  if (TAB_TITEL[name]) uebernimmGespeichertes();
   // ein Buddy-Link, der während eines Trainings oder einer Eingabe kam (Abschnitt 19d); nur im sichtbaren Fenster fragen
   if (TAB_TITEL[name] && !daten.laufend && document.visibilityState === "visible" && buddysVerfuegbar() && localStorage.getItem(EINLADUNG) !== null) {
     const link = localStorage.getItem(EINLADUNG);
@@ -2503,6 +2535,7 @@ function waehleAuswahlMuskel(muskel) {
 function schliesseUebungsauswahl() {
   document.getElementById("auswahl").classList.remove("offen", "formular-offen");
   auswahlCallback = null;
+  setTimeout(uebernimmGespeichertes, 0);   // was andere Fenster inzwischen gespeichert haben (erst nach der Auswahl selbst)
 }
 
 // Öffnet das Fenster; callback bekommt die ID der gewählten Übung
@@ -2799,7 +2832,7 @@ function beendeTraining() {
     window.scrollTo(0, 0);
     return fehler;
   }
-  daten.trainings.push(training);
+  daten.trainings = daten.trainings.filter(function (t) { return t.id !== training.id; }).concat([training]);   // nie zweimal dasselbe
   daten.laufend = null;
   speichereDaten();
   buddysAbgleich();
@@ -2818,6 +2851,7 @@ function beendeTraining() {
 
 // Verwirft das laufende Training und geht zur Startseite
 function brecheTrainingAb() {
+  if (daten.laufend !== null) localStorage.setItem(ABGEBROCHEN, daten.laufend.id);
   daten.laufend = null;
   speichereDaten();
   beendeAnzeige();
@@ -5010,6 +5044,11 @@ function drehStartFigur() {
 // 19. EINSTELLUNGEN und DATENSICHERUNG (Ziele speichern, Export, Import, Über)
 // =====================================================================
 
+// Getipptes bleibt; wo noch der alte Wert steht, kommt der jetzige (ein anderes Fenster kann ihn geändert haben)
+function mitNeuenWerten(getippt, alt) {
+  return getippt.map(function (t, i) { return t === alt[i] ? einstellungsText(EINSTELLUNGS_FELDER[i]) : t; });
+}
+
 // Der Wert eines Feldes, wie er dort steht
 function einstellungsText(f) {
   return daten.einstellungen[f.key] === null ? "" : dezimal(daten.einstellungen[f.key]);
@@ -5078,6 +5117,7 @@ function zeichneEinstellungenNeu(getippt) {
 }
 
 let themenGetippt = [];   // Getipptes in den Einstellungen, solange die Seite Themen offen ist
+let themenVorher = [];    // und die gespeicherten Werte, als sie geöffnet wurde
 let themenScroll = 0;     // Scrollposition der Einstellungen vor dem Öffnen der Seite Themen
 
 // Zeichnet die Unterseite Themen (im Bereich Einstellungen): eine Vorschau je Farbthema
@@ -5192,12 +5232,13 @@ document.getElementById("tab-einstellungen").addEventListener("click", function 
   }
   else if (knopf.dataset.aktion === "themen") {
     themenGetippt = getippteEinstellungen();
+    themenVorher = EINSTELLUNGS_FELDER.map(einstellungsText);
     themenScroll = window.scrollY;
     zeigeThemen();
     window.scrollTo(0, 0);
   }
   else if (knopf.dataset.aktion === "themen-zurueck") {
-    zeichneEinstellungenNeu(themenGetippt);
+    zeichneEinstellungenNeu(mitNeuenWerten(themenGetippt, themenVorher));
     window.scrollTo(0, themenScroll);
   }
   else if (knopf.dataset.aktion === "export") exportiereDaten();
@@ -5455,15 +5496,6 @@ async function fbStand(methode, id, felder, nochmal) {
   return nochmal ? r : fbStand(methode, id, felder, true);
 }
 
-// Löscht das anonyme Konto, wenn die Buddys ausgeschaltet sind. Lehnt Firebase ab, bleibt nur eine leere Kennung ohne Daten zurück.
-async function fbLoescheKonto() {
-  const token = await fbToken();
-  await fbAnfrage("https://identitytoolkit.googleapis.com/v1/accounts:delete?key=" + BUDDYS_FIREBASE.apiKey, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token })
-  });
-  fbAusweis = null;
-}
-
 // Holt einen Stand (noch verschlüsselt); null, wenn es ihn nicht gibt
 async function fbHole(id) {
   const r = await fbStand("GET", id);
@@ -5556,7 +5588,7 @@ async function buddysSchritte(sofort) {
   for (const x of buddys.loeschen.slice()) await buddysLoescheStand(x);
   if (ladeBuddys() !== null && !buddys.an) {
     if (buddys.loeschen.length > 0 || buddys.uebernommen) return;
-    if (buddys.konto !== null) await fbLoescheKonto();
+    // Das anonyme Konto bleibt bei Firebase: Es enthält nichts, und ein neues Handy mit der Sicherung braucht es vielleicht noch
     aendereBuddys(function (b) { if (b !== null && !b.an && b.loeschen.length === 0) buddys = null; });
     return;
   }
@@ -5585,7 +5617,7 @@ async function buddysLoescheStand(x) {
     if (b === null) return;
     // ein abgebrochenes Hochladen kann den Stand noch einmal anlegen: dann bleibt er vorgemerkt
     b.loeschen = b.loeschen.filter(function (y) { return y.id !== x.id || (!fremd && nochUnklar(y.bis)); });
-    if (fremd && !b.an) { b.uebernommen = true; b.konto = null; }   // das Konto braucht das andere Gerät noch
+    if (fremd && !b.an) { b.uebernommen = true; }
   });
 }
 

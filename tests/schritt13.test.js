@@ -974,6 +974,35 @@ test("handywechsel-neuer-code-sperrt-wirklich-aus", async (page, fb) => {
   await neu.context().close();
 }, { buddys: true });
 
+test("handywechsel-altes-mit-neuem-code-ausgeschaltet", async (page, fb) => {
+  // beide Handys benutzen dasselbe anonyme Konto; nichts am alten darf dem neuen den Zugang nehmen
+  await einschalten(page);
+  const neu = await neuesHandy(page, fb);
+  const ich = await buddys(neu);
+  await page.evaluate(() => buddysNeuerCode());
+  await page.evaluate(() => buddysAusschalten());
+  await neu.evaluate(() => { fbAusweis = null; });
+  await beende(neu, 60);
+  await neu.evaluate(() => buddysKette);
+  assert.strictEqual((await buddys(neu)).id, ich.id, "gleicher Code");
+  assert.deepStrictEqual([...fb.staende.keys()], [ich.id]);
+  await neu.context().close();
+}, { buddys: true });
+
+test("sichern-ausschalten-einspielen-behaelt-code", async (page, fb) => {
+  await einschalten(page);
+  const alt = await buddys(page);
+  const sicherung = await page.evaluate(() => JSON.stringify(Object.assign({}, daten, { buddys })));
+  await page.evaluate(() => buddysAusschalten());
+  await page.evaluate(() => { fbAusweis = null; zeigeTab("einstellungen"); });
+  await page.setInputFiles("#import-datei", { name: "s.json", mimeType: "application/json", buffer: Buffer.from(sicherung) });
+  await page.waitForSelector("#meldung-sicherung .erfolg");
+  await page.evaluate(() => buddysKette);
+  const jetzt = await buddys(page);
+  assert.deepStrictEqual([jetzt.id, jetzt.codeNeu], [alt.id, false]);
+  assert.ok(fb.staende.has(alt.id));
+}, { buddys: true });
+
 test("ausschalten-ohne-netz-sagt-bescheid", async (page, fb) => {
   await einschalten(page);
   fb.aus = true;
@@ -985,7 +1014,6 @@ test("ausschalten-ohne-netz-sagt-bescheid", async (page, fb) => {
   fb.aus = false;
   await abgleich(page);
   assert.ok((await text(page, "#tab-einstellungen")).includes("Daten bleiben nur in diesem Browser."));
-  assert.strictEqual(fb.konten.size, 0, "auch das anonyme Konto ist weg");
 }, { buddys: true });
 
 test("falsche-uhr-keine-dauerschleife", async (page, fb) => {
@@ -1149,6 +1177,17 @@ test("schmales-handy-lange-namen", async (page, fb) => {
     });
     assert.deepStrictEqual(funde.map((f) => ansicht + (gross ? " groß " : " ") + f), []);
   }
+}, { buddys: true });
+
+test("nach-dem-editor-wird-hochgeladen", async (page, fb) => {
+  await einschalten(page);
+  const b = await zweitesFenster(page);
+  await trainiere(page, "a", 0, BANK);
+  await page.evaluate(() => oeffneEditor("a"));
+  await b.evaluate(() => { daten.trainings.push(Object.assign({}, daten.trainings[0] || {}, { id: "b", datum: datumText(new Date()), start: null, ende: null, uebungen: [{ uebungId: "bankdruecken", saetze: [{ wdh: 8, kg: 60 }] }] })); speichereDaten(); });   // ohne eigenen Abgleich
+  await zurueckholen(page);
+  await page.evaluate(() => { editorTraining = null; zeigeTab("log"); return buddysKette; });
+  assert.strictEqual((await oeffneStand(page, fb, await buddys(page))).trainings, 2);
 }, { buddys: true });
 
 laufeTests();
