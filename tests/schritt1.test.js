@@ -785,4 +785,24 @@ test("buttons-touch-action", async (page) => {
   assert.strictEqual(await page.$eval("#btn-start-training", (e) => getComputedStyle(e).touchAction), "manipulation");
 });
 
+test("katalog-gross-und-sauber", async (page) => {
+  const r = await page.evaluate(() => {
+    const vergeben = {};   // Name (deutsch oder englisch, klein) und die Übungen, die ihn tragen
+    UEBUNGEN.forEach((u) => new Set(suchNamen(u)).forEach((n) => { (vergeben[n] = vergeben[n] || []).push(u.id); }));
+    return {
+      n: UEBUNGEN.length,
+      doppelteNamen: Object.entries(vergeben).filter((e) => e[1].length > 1),
+      zuLang: UEBUNGEN.filter((u) => u.name.length > 40 || EN[u.name].length > 40).map((u) => u.id),
+      geraetFalsch: UEBUNGEN.filter((u) => !GERAETE.includes(u.geraet)).map((u) => u.id),
+      ohneHaupt: UEBUNGEN.filter((u) => u.haupt.length === 0).map((u) => u.id),
+      muskelDoppelt: UEBUNGEN.filter((u) => new Set(u.haupt.concat(u.hilfs)).size !== u.haupt.length + u.hilfs.length).map((u) => u.id),
+      kgFalsch: UEBUNGEN.filter((u) => u.koerpergewicht !== (u.geraet === "Körpergewicht")).map((u) => u.id),
+      wenigJeMuskel: MUSKELN.filter((m) => UEBUNGEN.filter((u) => u.haupt.includes(m)).length < 5)
+    };
+  });
+  assert.ok(r.n >= 200, "nur " + r.n);
+  delete r.n;
+  Object.entries(r).forEach(([was, liste]) => assert.deepStrictEqual(liste, [], was));
+});
+
 laufeTests();
