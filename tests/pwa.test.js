@@ -64,6 +64,17 @@ test("pwa-offline-voll-nutzbar", async (page, url, context) => {
   assert.deepStrictEqual(fremd, [], "keine Anfragen an fremde Server");
 });
 
+test("pwa-fremder-offline-speicher-bleibt", async (page, url) => {
+  // Kurs- und Buddy-Version liegen unter derselben Adresse und teilen sich die Liste der Offline-Speicher
+  await page.goto(url + "icons/icon-192.png");
+  await page.evaluate(() => Promise.all(["gymlog-buddys-0123456789ab", "gymlog-0123456789ab", "andere-app"].map((n) => caches.open(n))));
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => !(await caches.keys()).includes("gymlog-0123456789ab"));
+  const namen = await page.evaluate(() => caches.keys());
+  assert.ok(namen.includes("gymlog-buddys-0123456789ab") && namen.includes("andere-app"), namen.join());
+});
+
 // Legt eine Kopie von docs/ an, die der Server ausliefert; gibt eine Funktion zurück, die dort eine neue Version veröffentlicht
 function kopieMitUpdate() {
   const kopie = fs.mkdtempSync(path.join(os.tmpdir(), "gymlog-update-"));

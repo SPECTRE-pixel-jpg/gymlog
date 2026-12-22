@@ -145,10 +145,11 @@ function swText(version, liste) {
     "  const frisch = DATEIEN.map(function (d) { return new Request(d, { cache: \"reload\" }); });\n" +
     "  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(frisch); }).then(function () { return self.skipWaiting(); }));\n" +
     "});\n\n" +
-    "// alte Versionen löschen und sofort übernehmen\n" +
+    "// eigene alte Versionen löschen und sofort übernehmen; Speicher anderer Apps unter derselben Adresse bleiben\n" +
+    "const EIGENE = /^gymlog-[0-9a-f]{12}/;\n" +
     "self.addEventListener(\"activate\", function (e) {\n" +
     "  e.waitUntil(caches.keys().then(function (namen) {\n" +
-    "    return Promise.all(namen.filter(function (n) { return n !== VERSION; }).map(function (n) { return caches.delete(n); }));\n" +
+    "    return Promise.all(namen.filter(function (n) { return EIGENE.test(n) && n !== VERSION; }).map(function (n) { return caches.delete(n); }));\n" +
     "  }).then(function () { return self.clients.claim(); }));\n" +
     "});\n\n" +
     "// zuerst aus dem Speicher, sonst aus dem Netz; Seitenaufrufe bekommen immer index.html\n" +
