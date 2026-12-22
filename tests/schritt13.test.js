@@ -623,13 +623,14 @@ test("buddys-englisch", async (page, fb) => {
 
 // Öffnet die App in einem zweiten Fenster mit demselben Speicher
 async function zweitesFenster(page) {
+  await page.waitForTimeout(300);   // Chrome gibt Gespeichertes erst einen Moment später an andere Fenster weiter
   const b = await page.context().newPage();
   b.on("dialog", (d) => d.accept());
   await b.goto(page.url());
   await b.evaluate(() => buddysKette);
   return b;
 }
-const zurueckholen = (page) => page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); return buddysKette; });
+const zurueckholen = (page) => page.waitForTimeout(300).then(() => page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); return buddysKette; }));
 const gespeichert = (page) => page.evaluate(() => JSON.parse(localStorage.gymlog_daten));
 
 test("fenster-ueberschreibt-kein-training", async (page, fb) => {
@@ -644,6 +645,22 @@ test("fenster-ueberschreibt-kein-training", async (page, fb) => {
   const f = fb.staende.get(ich.id);
   const z = await page.evaluate(([k, iv, d]) => entschluessele(k, iv, d), [ich.schluessel, f.iv.stringValue, f.daten.stringValue]);
   assert.strictEqual(z.trainings, 1, "kein veralteter Stand hochgeladen");
+}, { buddys: true });
+
+test("abgleich-ohne-aenderung-speichert-nicht", async (page, fb) => {
+  // jedes unnötige Speichern könnte in denselben Millisekunden eine Änderung aus einem anderen Fenster überschreiben
+  const max = await fremderStand(page, fb);
+  await einschalten(page);
+  await page.evaluate((c) => { buddyHinzufuegen(c); return buddysKette; }, max.code);
+  const n = await page.evaluate(async () => {
+    let n = 0;
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { n++; return setItem.call(this, k, v); };
+    fbAusweis = null;   // auch das Erneuern der Anmeldung ändert nichts
+    await buddysAbgleich(true);
+    return n;
+  });
+  assert.strictEqual(n, 0);
 }, { buddys: true });
 
 test("fenster-training-waehrend-anfrage", async (page, fb) => {

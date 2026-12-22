@@ -5386,6 +5386,7 @@ function uebernimmGespeichertes() {
 // und auch das nur, wenn das andere Fenster es nicht selbst geändert hat. So kann ein Abgleich nie Trainings überschreiben.
 function speichereBuddys(b) {
   if (daten.buddys !== b && daten.buddys !== null) return;
+  if (JSON.stringify(daten) === gespeicherterText) return;   // nichts Neues: nicht schreiben, das könnte ein anderes Fenster gerade tun
   const text = localStorage.getItem(SCHLUESSEL);
   if (text === null || text === gespeicherterText) { speichereDaten(); return; }
   const dort = JSON.parse(text);
