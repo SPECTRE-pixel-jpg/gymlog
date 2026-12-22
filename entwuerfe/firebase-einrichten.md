@@ -1,5 +1,7 @@
 # Firebase für die Gym-Buddys einrichten
 
+**Erledigt am 22.12.2026** (Projekt `gymlog-buddys`). Die Schritte bleiben hier, falls es einmal neu angelegt werden muss.
+
 Klickwege laut Firebase-Doku, abgerufen 22.12.2026; die Konsole kann einzelne Knöpfe anders oder auf Deutsch nennen. Quellen: [Einrichten](https://firebase.google.com/docs/web/setup), [Firestore](https://firebase.google.com/docs/firestore/quickstart), [Regeln](https://firebase.google.com/docs/firestore/security/get-started), [Anonyme Anmeldung](https://firebase.google.com/docs/auth/web/anonymous-auth), [API-Schlüssel](https://firebase.google.com/docs/projects/api-keys).
 
 **Nie** ein Zahlungsmittel hinterlegen und nie auf „Blaze“ wechseln.
@@ -18,7 +20,7 @@ Klickwege laut Firebase-Doku, abgerufen 22.12.2026; die Konsole kann einzelne Kn
    2. Alles löschen, den ganzen Inhalt von `firestore.rules` (Projektordner) einfügen, „Publish“.
 4. **Anonyme Anmeldung einschalten**
    1. Links „Security“ > „Authentication“, Reiter „Sign-in method“.
-   2. „Anonymous“ einschalten und speichern. Alle anderen bleiben aus. Kein Upgrade auf „Identity Platform“.
+   2. „Anonymous“ einschalten und speichern. Alle anderen bleiben aus. Kein Upgrade auf „Identity Platform“. „Automatische Bereinigung“ muss aus bleiben, sonst werden Konten nach 30 Tagen gelöscht und alle Buddys brauchen neue Codes.
 5. **App anmelden**
    1. Projektübersicht, Web-Symbol (`</>`), Name „GymLog“, „Register app“. „Firebase Hosting“ nicht ankreuzen.
    2. Angezeigt wird ein Block `firebaseConfig`. Gebraucht werden nur `projectId` und `apiKey`. Später wieder zu finden unter Settings > „General“ > „Your apps“ > „Config“.
