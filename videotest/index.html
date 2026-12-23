@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Videotest">
+<title>GymLog Videotest</title>
+<style>
+  body { margin: 0; padding: calc(24px + env(safe-area-inset-top)) 16px 24px; font: 17px/1.4 -apple-system, "Segoe UI", sans-serif; color: #111114; background: #efedf0; }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { margin: 0 4px 16px; font-size: 28px; }
+  video { display: block; width: 100%; aspect-ratio: 1; background: #dfdfe1; border-radius: 22px; }
+  #stand { margin: 18px 4px 8px; font-weight: 600; }
+  #technik { margin: 0 4px; font-size: 13px; color: #6e6e76; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Videotest</h1>
+  <video muted loop playsinline autoplay></video>
+  <p id="stand" role="status">Lädt …</p>
+  <p id="technik"></p>
+</main>
+<script>
+const video = document.querySelector("video");
+
+// Schreibt den Stand unter das Video (name steht zusätzlich als data-stand da, für die Tests)
+function zeige(name, text) {
+  const s = document.getElementById("stand");
+  s.dataset.stand = name;
+  s.textContent = text;
+}
+
+// Wartet, bis der Service Worker die Seite steuert
+async function warteAufSteuerung() {
+  await navigator.serviceWorker.register("sw.js");
+  if (!navigator.serviceWorker.controller) await new Promise(ok => navigator.serviceWorker.addEventListener("controllerchange", ok, { once: true }));
+}
+
+async function starte() {
+  document.getElementById("technik").textContent = `H.265: ${video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"') || "nein"} · ${matchMedia("(display-mode: standalone)").matches ? "Home-Bildschirm" : "Browser"}`;
+  try {
+    await warteAufSteuerung();
+    const antwort = await fetch("video.mp4");
+    if (!antwort.ok) throw new Error("Server " + antwort.status);
+    await antwort.arrayBuffer();
+  } catch (e) { zeige("fehler", "Laden hat nicht geklappt: " + e.message); return; }
+  video.src = "video.mp4";
+  video.play().catch(e => { if (e.name === "NotAllowedError") { video.controls = true; zeige("tippen", "Bitte auf Abspielen tippen."); } });
+}
+
+video.addEventListener("error", () => zeige("fehler", `Video läuft nicht (Fehler ${video.error ? video.error.code : "?"}, ${navigator.onLine ? "mit" : "ohne"} Internet)`));
+video.addEventListener("timeupdate", () => {
+  if (video.currentTime < 0.5) return;
+  if (navigator.onLine) zeige("gespeichert", "Gespeichert. Jetzt Flugmodus an und Seite neu laden.");
+  else zeige("offline", "Läuft ohne Internet ✓");
+});
+starte();
+</script>
+</body>
+</html>
