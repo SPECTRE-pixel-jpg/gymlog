@@ -48,48 +48,49 @@ async function baue() {
   html = ersetze(html, '<script defer src="https://unpkg.com/body-muscles@1.0.0/dist/umd/body-muscles.umd.min.js"></script>', '<script defer src="lib/body-muscles.umd.min.js"></script>');
   html = ersetze(html, '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n', "");
   html = ersetze(html, 'href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/opsz.css"', 'href="lib/inter/inter.css"');
-  html = ersetze(html, '<title>GymLog</title>', '<title>GymLog</title>\n' +
-    '<!-- Offline-App: Name, Symbol und Vollbild auf dem Home-Bildschirm -->\n' +
-    '<link rel="manifest" href="manifest.webmanifest">\n' +
-    '<link rel="apple-touch-icon" href="icons/icon-180.png">\n' +
-    '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n' +
-    '<meta name="apple-mobile-web-app-capable" content="yes">\n' +
-    '<meta name="mobile-web-app-capable" content="yes">\n' +
-    '<meta name="apple-mobile-web-app-title" content="GymLog">\n' +
-    '<meta name="apple-mobile-web-app-status-bar-style" content="default">');
-  html = ersetze(html, "</body>", '<script>\n' +
-    '// Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)\n' +
-    'if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {\n' +
-    '  // Updates (seit v0.4): Beim Öffnen und bei jedem Zurückholen der App fragt sie nach einer neuen Version (iOS lässt die App oft\n' +
-    '  // im Hintergrund weiterlaufen, dann gäbe es sonst keine Prüfung). Hat eine neue Version übernommen, lädt die App sie sofort,\n' +
-    '  // wenn sie gerade geöffnet oder zurückgeholt wurde und nichts offen ist (appIstRuhig); sonst beim nächsten Zurückholen.\n' +
-    '  let hatteVersion = !!navigator.serviceWorker.controller;   // false = erste Installation, dann nichts neu laden\n' +
-    '  let updateWartet = false;\n' +
-    '  let sichtbarSeit = Date.now();\n' +
-    '  const ladeUpdate = function () {\n' +
-    '    if (updateWartet && Date.now() - sichtbarSeit < 15000 && appIstRuhig()) { updateWartet = false; location.reload(); }\n' +
-    '  };\n' +
-    '  navigator.serviceWorker.addEventListener("controllerchange", function () {\n' +
-    '    if (!hatteVersion) { hatteVersion = true; return; }\n' +
-    '    updateWartet = true;\n' +
-    '    ladeUpdate();\n' +
-    '  });\n' +
-    '  // klappt es nicht (manche eingebauten Browser erlauben es nicht), läuft die App trotzdem, nur eben nicht offline\n' +
-    '  window.addEventListener("load", function () {\n' +
-    '    // updateViaCache "none": sw.js immer frisch vom Server holen (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)\n' +
-    '    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {\n' +
-    '      document.addEventListener("visibilitychange", function () {\n' +
-    '        if (document.visibilityState !== "visible") return;\n' +
-    '        sichtbarSeit = Date.now();\n' +
-    '        ladeUpdate();\n' +
-    '        reg.update().catch(function () {});\n' +
-    '      });\n' +
-    '    }).catch(function () {});\n' +
-    '  });\n' +
-    '}\n' +
-    '// bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen\n' +
-    'if (navigator.storage && navigator.storage.persist) navigator.storage.persist();\n' +
-    '</script>\n</body>');
+  html = ersetze(html, '<title>GymLog</title>', `<title>GymLog</title>
+<!-- Offline-App: Name, Symbol und Vollbild auf dem Home-Bildschirm -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GymLog">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">`);
+  html = ersetze(html, "</body>", `<script>
+// Offline-App: der Service Worker legt alle Dateien auf dem Gerät ab (nur über https oder localhost, nicht beim Öffnen als Datei)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  // Updates (seit v0.4): Beim Öffnen und bei jedem Zurückholen der App fragt sie nach einer neuen Version (iOS lässt die App oft
+  // im Hintergrund weiterlaufen, dann gäbe es sonst keine Prüfung). Hat eine neue Version übernommen, lädt die App sie sofort,
+  // wenn sie gerade geöffnet oder zurückgeholt wurde und nichts offen ist (appIstRuhig); sonst beim nächsten Zurückholen.
+  let hatteVersion = !!navigator.serviceWorker.controller;   // false = erste Installation, dann nichts neu laden
+  let updateWartet = false;
+  let sichtbarSeit = Date.now();
+  const ladeUpdate = function () {
+    if (updateWartet && Date.now() - sichtbarSeit < 15000 && appIstRuhig()) { updateWartet = false; location.reload(); }
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!hatteVersion) { hatteVersion = true; return; }
+    updateWartet = true;
+    ladeUpdate();
+  });
+  // klappt es nicht (manche eingebauten Browser erlauben es nicht), läuft die App trotzdem, nur eben nicht offline
+  window.addEventListener("load", function () {
+    // updateViaCache "none": sw.js immer frisch vom Server holen (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        sichtbarSeit = Date.now();
+        ladeUpdate();
+        reg.update().catch(function () {});
+      });
+    }).catch(function () {});
+  });
+}
+// bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>`);
   fs.writeFileSync(path.join(ZIEL, "index.html"), html);
 
   // 4. Manifest
@@ -123,7 +124,7 @@ async function baue() {
   const version = "gymlog-" + hash.digest("hex").slice(0, 12);
   fs.writeFileSync(path.join(ZIEL, "sw.js"), swText(version, liste));
   fs.writeFileSync(path.join(ZIEL, ".nojekyll"), "");
-  console.log("Offline-App gebaut: docs/ (" + liste.length + " Dateien, Version " + version + ")");
+  console.log(`Offline-App gebaut: docs/ (${liste.length} Dateien, Version ${version})`);
 }
 
 // Alle Dateien eines Ordners (rekursiv)
@@ -136,28 +137,32 @@ function alleDateien(ordner) {
 
 // Text des Service Workers: beim Installieren alles speichern, danach immer zuerst aus dem Speicher laden
 function swText(version, liste) {
-  return "// Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)\n" +
-    "// Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.\n" +
-    "const VERSION = " + JSON.stringify(version) + ";\n" +
-    "const DATEIEN = " + JSON.stringify(liste, null, 2) + ";\n\n" +
-    "// cache: \"reload\" holt jede Datei frisch vom Server (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)\n" +
-    "self.addEventListener(\"install\", function (e) {\n" +
-    "  const frisch = DATEIEN.map(function (d) { return new Request(d, { cache: \"reload\" }); });\n" +
-    "  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(frisch); }).then(function () { return self.skipWaiting(); }));\n" +
-    "});\n\n" +
-    "// eigene alte Versionen löschen und sofort übernehmen; Speicher anderer Apps unter derselben Adresse bleiben\n" +
-    "const EIGENE = /^gymlog-[0-9a-f]{12}/;\n" +
-    "self.addEventListener(\"activate\", function (e) {\n" +
-    "  e.waitUntil(caches.keys().then(function (namen) {\n" +
-    "    return Promise.all(namen.filter(function (n) { return EIGENE.test(n) && n !== VERSION; }).map(function (n) { return caches.delete(n); }));\n" +
-    "  }).then(function () { return self.clients.claim(); }));\n" +
-    "});\n\n" +
-    "// zuerst aus dem Speicher, sonst aus dem Netz; Seitenaufrufe bekommen immer index.html\n" +
-    "self.addEventListener(\"fetch\", function (e) {\n" +
-    "  if (e.request.method !== \"GET\" || new URL(e.request.url).origin !== self.location.origin) return;\n" +
-    "  const anfrage = e.request.mode === \"navigate\" ? \"./index.html\" : e.request;\n" +
-    "  e.respondWith(caches.match(anfrage, { ignoreSearch: true }).then(function (treffer) { return treffer || fetch(e.request); }));\n" +
-    "});\n";
+  return `// Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)
+// Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.
+const VERSION = ${JSON.stringify(version)};
+const DATEIEN = ${JSON.stringify(liste, null, 2)};
+
+// cache: "reload" holt jede Datei frisch vom Server (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
+self.addEventListener("install", function (e) {
+  const frisch = DATEIEN.map(function (d) { return new Request(d, { cache: "reload" }); });
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(frisch); }).then(function () { return self.skipWaiting(); }));
+});
+
+// eigene alte Versionen löschen und sofort übernehmen; Speicher anderer Apps unter derselben Adresse bleiben
+const EIGENE = /^gymlog-[0-9a-f]{12}/;
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (namen) {
+    return Promise.all(namen.filter(function (n) { return EIGENE.test(n) && n !== VERSION; }).map(function (n) { return caches.delete(n); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+// zuerst aus dem Speicher, sonst aus dem Netz; Seitenaufrufe bekommen immer index.html
+self.addEventListener("fetch", function (e) {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
+  const anfrage = e.request.mode === "navigate" ? "./index.html" : e.request;
+  e.respondWith(caches.match(anfrage, { ignoreSearch: true }).then(function (treffer) { return treffer || fetch(e.request); }));
+});
+`;
 }
 
 // App-Symbol: Jakobs Vorlage assets/app-icon.png (1024 x 1024, Glas-Kachel mit Hantel auf grauem Grund, 17.12.2026)
@@ -169,7 +174,7 @@ const KACHEL = { x: 145, y: 137, groesse: 734 };   // Lage der Kachel in der Vor
 // Verkleinert die Vorlage mit Chrome (Playwright) auf die nötigen PNG-Größen
 async function baueSymbole(ordner) {
   const { chromium } = require("playwright");
-  if (!fs.existsSync(SYMBOL_VORLAGE)) throw new Error("Build: " + SYMBOL_VORLAGE + " fehlt");
+  if (!fs.existsSync(SYMBOL_VORLAGE)) throw new Error(`Build: ${SYMBOL_VORLAGE} fehlt`);
   fs.mkdirSync(ordner, { recursive: true });
   const vorlage = "data:image/png;base64," + fs.readFileSync(SYMBOL_VORLAGE).toString("base64");
   const ganz = { x: 0, y: 0, groesse: 1024 };
