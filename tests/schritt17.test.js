@@ -53,6 +53,13 @@ test("uebung-fest-anzeigen", async (page) => {
   assert.deepStrictEqual(await punkte(page, "chart-graph"), [60, 65, 70]);
 });
 
+test("fokus-uebung-vor-der-auswahl", async (page) => {
+  await fuelle(page);
+  assert.strictEqual((await page.innerText('[data-aktion="graph-waehlen"]')).trim(), "Fokus-Übung");
+  await page.click('[data-aktion="graph-waehlen"]');
+  assert.ok(await page.isVisible("#auswahl"));
+});
+
 test("uebung-graph-umschalten", async (page) => {
   await fuelle(page);
   await waehle(page, "bankdruecken");

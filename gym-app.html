@@ -1404,7 +1404,7 @@ const EN = {
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Übungsvideos und Detailseite
-  "Letzte Trainings": "Recent Workouts", "Alle {n} anzeigen": "Show all {n}", "Übung als Diagramm anzeigen": "Show an exercise as a chart", "Andere Übung": "Change exercise", "{kg} seit {datum}": "{kg} since {datum}", "Ab 2 Einträgen siehst du hier eine Kurve.": "After 2 entries you’ll see a curve here.",
+  "Letzte Trainings": "Recent Workouts", "Alle {n} anzeigen": "Show all {n}", "Fokus-Übung": "Focus exercise", "Andere Übung": "Change exercise", "{kg} seit {datum}": "{kg} since {datum}", "Ab 2 Einträgen siehst du hier eine Kurve.": "After 2 entries you’ll see a curve here.",
   "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
   "Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)": "Exercise videos (CC BY-SA 4.0): adapted from Écorché by Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0)",
   "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
@@ -4497,7 +4497,7 @@ let graphArt = "gewicht";   // Art des Diagramms der festen Übung: "gewicht", "
 // Karte der Übung, deren Diagramm immer im Fortschritt steht; ohne gewählte Übung eine Zeile zum Auswählen
 function graphKarteHtml() {
   const x = findeUebung(daten.einstellungen.graphUebung);
-  if (!x) return `<div class="karte liste">${zeileHtml(' data-aktion="graph-waehlen"', "fortschritt", T("Übung als Diagramm anzeigen"))}</div>`;
+  if (!x) return `<div class="karte liste">${zeileHtml(' data-aktion="graph-waehlen"', "fortschritt", T("Fokus-Übung"))}</div>`;
   const werte = fortschrittsReihe(x.id, graphArt).werte;
   const kurve = werte.length < 2 ? `<p class="chart-hinweis">${T("Ab 2 Trainings siehst du hier eine Kurve.")}</p>`
     : `<p class="best-gross"><span class="wert-gross">${dezimal(letztes(werte))}</span> <span class="einheit">${graphArt === "volumen" ? T("kg Volumen") : "kg"}</span></p>` +
