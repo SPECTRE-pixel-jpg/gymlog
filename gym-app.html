@@ -814,6 +814,9 @@
 // 1. KONSTANTEN: Muskeln und Übungen
 // =====================================================================
 
+// Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
+const APP_VERSION = "0.16";
+
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
 
@@ -4574,7 +4577,7 @@ function zeigeEinstellungen() {
     gruppe(T("Datensicherung"), aktionsZeileHtml("export", "export", T("Daten exportieren"), "blau") + aktionsZeileHtml("import", "import", T("Daten importieren"), "blau") +
       '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div>') +
     `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
-    `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
+    `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
     `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li></ul></details>`;
 }
 

@@ -5,6 +5,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { spawnSync } = require("node:child_process");
 
 const WURZEL = __dirname;
 const ZIEL = path.join(WURZEL, "docs");
@@ -21,7 +22,18 @@ function kopiere(von, nach) {
   fs.copyFileSync(von, nach);
 }
 
+// Bricht ab, wenn die App geändert wurde, ihre Versionsnummer aber schon veröffentlicht ist (Git-Tag v0.x), damit "Über GymLog" immer stimmt
+function pruefeVersion() {
+  const treffer = fs.readFileSync(path.join(WURZEL, "gym-app.html"), "utf8").match(/const APP_VERSION = "([\d.]+)";/);
+  if (!treffer) throw new Error("Build: APP_VERSION fehlt in gym-app.html");
+  const git = (...args) => spawnSync("git", args, { cwd: WURZEL }).status;
+  const tag = "v" + treffer[1];
+  if (git("rev-parse", "--verify", "--quiet", "refs/tags/" + tag) !== 0) return;   // Nummer ist noch frei
+  if (git("diff", "--quiet", tag, "--", "gym-app.html", "build.js", "assets") === 1) throw new Error(`Build: ${tag} ist schon veröffentlicht. Bitte APP_VERSION in gym-app.html erhöhen.`);
+}
+
 async function baue() {
+  pruefeVersion();
   fs.rmSync(ZIEL, { recursive: true, force: true });
   fs.mkdirSync(ZIEL, { recursive: true });
 

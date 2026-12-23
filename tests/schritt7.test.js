@@ -157,6 +157,14 @@ test("import-laufendes-training", async (page) => {
   assert.strictEqual(await page.evaluate(() => daten.laufend), null);
 });
 
+test("version-in-einstellungen", async (page) => {
+  await oeffne(page);
+  const version = await page.evaluate(() => APP_VERSION);
+  assert.ok(/^0\.\d+$/.test(version), version);
+  // steht ohne Aufklappen neben "Über GymLog"
+  assert.strictEqual(await page.locator(".lizenzen summary .zeile-wert").innerText(), "Version " + version);
+});
+
 test("ueber-lizenzen", async (page) => {
   await oeffne(page);
   const text = await page.textContent("#tab-einstellungen");
