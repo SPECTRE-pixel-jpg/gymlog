@@ -100,7 +100,7 @@
   body.auf-start::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 200vh; background: var(--grad); pointer-events: none; }
   button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.35s var(--feder), background-color 0.25s var(--sanft), color 0.25s var(--sanft), opacity 0.25s var(--sanft); }
   button:active:not(:disabled) { transform: scale(0.97); opacity: 0.75; transition-duration: 0.1s; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
   input, select { font-family: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; }
   .icon { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .icon.voll, .voll .icon { fill: currentColor; stroke: none; }
@@ -386,6 +386,7 @@
   /* Fortschrittsbalken: graue Spur, orange Füllung (Kacheln und Muskeln) */
   .balken { display: block; height: 4px; background: var(--balken-grau); border-radius: var(--r-pille); overflow: hidden; }
   .balken-fuell { display: block; height: 100%; border-radius: var(--r-pille); background: var(--orange); transition: width 0.6s var(--sanft); }
+  .feld.notiz { display: block; min-height: 44px; margin: 8px 0 14px; padding: 11px 16px; line-height: 22px; font-family: inherit; resize: none; overflow: hidden; }
   #training-letzte { margin: 0 4px 18px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .satz { margin-bottom: 12px; padding: 14px 16px 16px; background: var(--karte); border-radius: var(--r-karte); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.3s var(--sanft); }
   .satz.aktiv { box-shadow: inset 0 0 0 2px var(--akzent); }
@@ -462,6 +463,9 @@
   .log-gewicht .log-datum, .log-gewicht .log-datum .gedimmt { color: var(--gewicht); }
   .log-gewicht-wert { margin: 2px 0 0; font-size: calc(17 * var(--pt)); font-variant-numeric: tabular-nums; }
   .log-gewicht .btn-text { flex-shrink: 0; font-size: calc(17 * var(--pt)); }
+  .sicherung-stand { margin: 0; padding: 10px 16px 12px; font-size: calc(15 * var(--pt)); }
+  #start-sicherung .karte-kopf .icon { fill: none; stroke: currentColor; }
+  .sicherung-text { margin: 0 0 12px; }
   .start-gewicht { padding: 0 16px 14px 52px; }
   .start-gewicht form { display: flex; align-items: center; gap: 10px; margin: 0; }
   .start-gewicht .feld { flex: 1; min-width: 0; min-height: 44px; margin: 0; text-align: right; }
@@ -870,7 +874,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.21";
+const APP_VERSION = "0.22";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -912,7 +916,9 @@ const MUSKELN = [
 const GERAETE = ["Langhantel", "Kurzhantel", "Kabel", "Maschine", "Körpergewicht"];
 
 // Kurzschreibweise: baut ein Übungs-Objekt (Hilfsmuskeln dürfen fehlen)
-const u = (id, name, geraet, haupt, hilfs = []) => ({ id, name, haupt, hilfs, geraet, koerpergewicht: geraet === "Körpergewicht" });
+// Halteübungen: Bei ihnen steht im Feld wdh eines Satzes die Zeit in Sekunden (x.halten), alles andere bleibt gleich gespeichert.
+const HALTEUEBUNGEN = ["plank", "seitstuetz", "copenhagen-plank", "hollow-hold", "l-sit", "dead-hang", "wandsitzen"];
+const u = (id, name, geraet, haupt, hilfs = []) => ({ id, name, haupt, hilfs, geraet, koerpergewicht: geraet === "Körpergewicht", halten: HALTEUEBUNGEN.includes(id) });
 
 // Alle vorgefertigten Übungen (haupt = Hauptmuskeln, hilfs = Hilfsmuskeln)
 const UEBUNGEN = [
@@ -1438,7 +1444,13 @@ const EN = {
   "Neuen Code erstellen? Alle Buddys sehen dich erst wieder, wenn sie den neuen Code haben.": "Create a new code? Your buddies won’t see you again until they have the new code.", "Buddys ausschalten": "Turn off buddies",
   "Buddys ausschalten? Dein Stand wird gelöscht und deine Buddy-Liste geleert.": "Turn off buddies? Your shared progress will be deleted and your buddy list cleared.", "Schalte Buddys aus, bevor du GymLog löschst. Sonst bleibt dein Stand verschlüsselt bei Google liegen.": "Turn off buddies before you delete GymLog. Otherwise your encrypted progress stays with Google.", "Link kopieren": "Copy link", "Hier hinzufügen": "Add here",
   "Kopiere den Link. Öffne dann GymLog vom Home-Bildschirm, tippe unter Fortschritt auf Buddys und füge ihn mit + ein.": "Copy the link. Then open GymLog from your Home Screen, tap Buddies under Progress and paste it with +.", "Diesen Buddy hinzufügen?": "Add this buddy?",
-  "Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.": "Workouts stay on this device. Your buddies only see your summary.", "Die Sicherung enthält deinen Buddy-Zugang.": "The backup includes your buddy access."
+  "Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.": "Workouts stay on this device. Your buddies only see your summary.", "Die Sicherung enthält deinen Buddy-Zugang.": "The backup includes your buddy access.",
+  // Halteübungen, Notiz je Übung und Erinnerung an die Sicherung
+  "Sekunden": "Seconds", "Längste Zeit: ": "Longest time: ", "Sekunden je Gewicht": "Seconds per weight", "Die Zeit muss eine ganze Zahl von 1 bis 600 Sekunden sein.": "Time must be a whole number from 1 to 600 seconds.",
+  "Halte so lange, wie du es sauber schaffst.": "Hold for as long as you can with good form.", "5 Sekunden länger als letztes Mal": "5 seconds longer than last time", "So lange wie letztes Mal": "As long as last time",
+  "Halteübung (Sekunden statt Wiederholungen)": "Static hold (seconds instead of reps)", "Notiz zur Übung": "Exercise note", "Notiz, z. B. Sitzhöhe oder Griff": "Note, e.g. seat height or grip",
+  "Sicherung": "Backup", "{n} Trainings sind noch nicht gesichert. Sie liegen nur auf diesem Gerät.": "{n} workouts aren’t backed up yet. They’re only stored on this device.", "Jetzt sichern": "Back up now",
+  "Letzte Sicherung: {datum}": "Last backup: {datum}", "Noch nie gesichert": "Never backed up"
 };
 
 // Die Sprachen zur Auswahl in den Einstellungen (jede in ihrer eigenen Sprache geschrieben, damit man sie immer findet)
@@ -1536,6 +1548,7 @@ function standardDaten() {
     splits: [],
     aktiverSplitId: null,
     zyklen: [],     // Mesozyklen (Abschnitt 16b)
+    notizen: {},    // feste Notiz je Übung: { uebungId: Text }
     gewichte: [],   // eingetragenes Körpergewicht: { datum, kg, auto? }, älteste zuerst, je Tag höchstens eins
     einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache(), graphUebung: null },
     laufend: null
@@ -1594,6 +1607,7 @@ function pruefeEinstellungen(roh, version) {
   if (FARBTHEMEN[roh.thema]) e.thema = roh.thema;
   if (FIGUREN[roh.figur]) e.figur = roh.figur;
   if (SPRACHEN[roh.sprache]) e.sprache = roh.sprache;
+  if (Number.isFinite(roh.gesichert) && roh.gesichert > 0) e.gesichert = roh.gesichert;   // Zeitpunkt der letzten Sicherung (ms); fehlt, wenn es keine gibt
   if (typeof roh.graphUebung === "string") e.graphUebung = roh.graphUebung;   // Übung, deren Diagramm immer im Fortschritt steht
   // Daten von vor Version 2 hatten die Standardwerte fest eingetragen: wer nie etwas geändert hat, bekommt leere Felder
   const unveraendert = EINSTELLUNGS_FELDER.every(f => e[f.key] === null || e[f.key] === STANDARD_EINSTELLUNGEN[f.key]);
@@ -1623,6 +1637,11 @@ function trainingGueltig(t, gesehen, eigene) {
   return pruefeTraining(t, eigene) === null;
 }
 
+// Nur Notizen, in denen etwas steht, höchstens NOTIZ_LAENGE Zeichen
+const NOTIZ_LAENGE = 200;
+const gueltigeNotizen = roh => !istObjekt(roh) ? {} :
+  Object.fromEntries(Object.entries(roh).filter(([, t]) => typeof t === "string" && t.trim() !== "").map(([id, t]) => [id, t.slice(0, NOTIZ_LAENGE)]));
+
 // Die EINE Prüfung für geladene und importierte Daten: gibt saubere Daten zurück oder null, wenn irgendetwas ungültig ist
 function pruefeDaten(roh) {
   if (!istObjekt(roh) || !Array.isArray(roh.trainings)) return null;
@@ -1644,6 +1663,7 @@ function pruefeDaten(roh) {
   // Zyklen und Körpergewicht gibt es seit v0.6. Ein unlesbarer Eintrag wird weggelassen, damit er nicht alle Trainings ungültig macht.
   d.zyklen = Array.isArray(zyklen) ? zyklen.filter(zyklusGueltig) : [];
   d.gewichte = gueltigeGewichte(roh.gewichte);
+  d.notizen = gueltigeNotizen(roh.notizen);
   if (d.gewichte.length > 0) d.einstellungen.koerpergewicht = letztes(d.gewichte).kg;
   // ein kaputtes laufendes Training wird verworfen, eine ungültige aktive Übung zeigt die Übersicht
   d.laufend = istObjekt(laufend) && Array.isArray(laufend.uebungen) ? laufend : null;
@@ -1746,6 +1766,7 @@ function fuehreZusammen(basis, dort, hier) {
   const neu = { ...dort, trainings, eigeneUebungen: liste("eigeneUebungen", "id"), splits: liste("splits", "id"), zyklen: liste("zyklen", "id"), gewichte: gueltigeGewichte(liste("gewichte", "datum")), aktiverSplitId: wert(basis.aktiverSplitId, dort.aktiverSplitId, hier.aktiverSplitId), einstellungen: {} };
   Object.keys(hier.einstellungen).forEach(k => { neu.einstellungen[k] = wert((basis.einstellungen || {})[k], dort.einstellungen[k], hier.einstellungen[k]); });
   if (neu.gewichte.length > 0) neu.einstellungen.koerpergewicht = letztes(neu.gewichte).kg;
+  neu.notizen = gueltigeNotizen(Object.fromEntries(Object.keys({ ...dort.notizen, ...hier.notizen }).map(id => [id, wert(basis.notizen?.[id], dort.notizen[id], hier.notizen[id])])));
   // eine gelöschte eigene Übung bleibt, wenn im anderen Fenster damit trainiert wurde
   const laufende = [dort.laufend, hier.laufend].filter(l => l !== null);
   dort.eigeneUebungen.concat(hier.eigeneUebungen).forEach(x => {
@@ -1817,16 +1838,22 @@ const alleUebungen = eigene => UEBUNGEN.concat(eigene || daten.eigeneUebungen);
 // Sucht eine Übung anhand ihrer ID
 const findeUebung = (id, eigene) => mitId(alleUebungen(eigene), id);
 
+// Wird diese Übung gehalten (Sekunden statt Wiederholungen)?
+const istHalten = id => findeUebung(id)?.halten === true;
+
 // Wandelt Text in eine Zahl um (Komma oder Punkt); leer oder ungültig ergibt NaN
 function parseZahl(text) {
   const t = String(text).trim().replace(",", ".");
   return t !== "" && Number.isFinite(Number(t)) ? Number(t) : NaN;
 }
 
+// Fehlertext für ungültige Wiederholungen oder (bei Halteübungen) Sekunden
+const wdhFehler = x => x?.halten ? T("Die Zeit muss eine ganze Zahl von 1 bis 600 Sekunden sein.") : T("Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.");
+
 // Prüft einen neu eingegebenen Satz auf die Regel "0 kg nur bei Körpergewichtsübungen"; gibt einen Fehlertext oder null zurück
 // (gilt nur für Eingaben im Training und im Editor, nicht für gespeicherte oder importierte Daten, damit alte Trainings gültig bleiben)
 function satzFehler(s, x) {
-  if (!wertGueltig("wdh", s.wdh)) return T("Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.");
+  if (!wertGueltig("wdh", s.wdh, x)) return wdhFehler(x);
   if (s.kg === 0 && x && !x.koerpergewicht) return T("Bitte ein Gewicht eintragen. 0 kg geht nur bei Körpergewichtsübungen.");
   return null;
 }
@@ -1841,7 +1868,7 @@ function pruefeTraining(t, eigene, neu) {
     const name = uebung ? nameVon(uebung) : ue.uebungId;
     if (!ue.saetze?.length) return T("{name}: Bitte mindestens einen Satz eintragen.", { name });
     for (const [i, s] of ue.saetze.entries()) {
-      const fehler = !wertGueltig("wdh", s.wdh) ? T("Wiederholungen müssen eine ganze Zahl von 1 bis 200 sein.")
+      const fehler = !wertGueltig("wdh", s.wdh, uebung) ? wdhFehler(uebung)
         : typeof s.kg !== "number" || Number.isNaN(s.kg) ? T("Das Gewicht ist keine Zahl.")
         : s.kg < 0 ? T("Das Gewicht darf nicht negativ sein.")
         : s.kg > 1000 ? T("Das Gewicht darf höchstens 1000 kg sein.")
@@ -1873,8 +1900,8 @@ const uebungsIds = training => ohneDoppelte(training.uebungen.map(ue => ue.uebun
 // Übungs-IDs der zuletzt trainierten Übungen, neueste zuerst, ohne Doppelte
 const zuletztBenutzt = (anzahl = 5) => ohneDoppelte(trainingsChronologisch().reverse().flatMap(uebungsIds)).slice(0, anzahl);
 
-// Volumen = Summe aus Wiederholungen mal Gewicht (bei Körpergewichtsübungen plus Körpergewicht)
-const berechneVolumen = training => summe(training.uebungen.flatMap(ue => ue.saetze.map(s => s.wdh * kgEffektiv(ue.uebungId, s.kg, training.datum))));
+// Volumen = Summe aus Wiederholungen mal Gewicht (bei Körpergewichtsübungen plus Körpergewicht); Halteübungen haben keine Wiederholungen und zählen nicht
+const berechneVolumen = training => summe(training.uebungen.filter(ue => !istHalten(ue.uebungId)).flatMap(ue => ue.saetze.map(s => s.wdh * kgEffektiv(ue.uebungId, s.kg, training.datum))));
 
 // =====================================================================
 // 4. FORTSCHRITT und REKORDE: Logik (ohne Oberfläche, alles aus den Trainings berechnet)
@@ -1999,12 +2026,12 @@ function rekordeGegenStand(stand, training) {
     // 1RM: verglichen wird der gerundete Wert, damit nie "≈ 80 kg (vorher ≈ 80 kg)" dasteht
     const eins = Math.round(Math.max(...jetzt.map(s => schaetze1RM(id, s))));
     const altEins = Math.round(alt.eins);
-    if (eins > altEins) rekorde.push({ uebungId: id, art: "1rm", neu: `≈ ${eins}\u00a0kg`, vorher: `≈ ${altEins}\u00a0kg` });
+    if (eins > altEins && !x?.halten) rekorde.push({ uebungId: id, art: "1rm", neu: `≈ ${eins}\u00a0kg`, vorher: `≈ ${altEins}\u00a0kg` });
     // Wdh: nur wenn genau dieses Gewicht früher schon vorkam; der Satz mit dem höchsten Gewicht gewinnt
     const s = jetzt.filter(s => s.wdh > alt.wdhJeKg[s.kg]).sort((a, b) => b.kg - a.kg || b.wdh - a.wdh)[0];
-    if (s) rekorde.push({ uebungId: id, art: "wdh", neu: T("{n} Wdh bei {gewicht}", { n: s.wdh, gewicht: gewichtText(x, s.kg) }), vorher: T("{n} Wdh", { n: alt.wdhJeKg[s.kg] }),
+    if (s) rekorde.push({ uebungId: id, art: "wdh", neu: x?.halten ? satzChipText(x, s) : T("{n} Wdh bei {gewicht}", { n: s.wdh, gewicht: gewichtText(x, s.kg) }), vorher: wdhText(x, alt.wdhJeKg[s.kg]),
       // kurze Fassung für die Startseite: ohne Zusatzgewicht reicht "12 Wdh"
-      kurz: x?.koerpergewicht && s.kg === 0 ? T("{n} Wdh", { n: s.wdh }) : null });
+      kurz: x?.koerpergewicht && s.kg === 0 ? wdhText(x, s.wdh) : null });
   });
   return rekorde;
 }
@@ -2056,6 +2083,7 @@ function bestgewichteBis(training) {
 
 // Reiz eines Satzes für einen Muskel: Muskelfaktor mal Wdh-Faktor mal Gewichtsfaktor (rolle: "haupt" oder "hilfs", best: Bestgewicht der Übung, datum: Tag des Trainings)
 function reizFuerSatz(uebungId, satz, rolle, best, datum) {
+  if (istHalten(uebungId)) return (rolle === "haupt" ? 1 : 0.5) * (satz.wdh >= 20 ? 1 : 0.5);   // Halteübungen: ab 20 Sekunden voll, darunter halb
   const faktor = wdhFaktor(satz.wdh);
   const gewichtFaktor = faktor === 1 && best > 0 ? Math.min(1, kgEffektiv(uebungId, satz.kg, datum) / best) : 1;   // das Gewicht zählt nur bei 5 bis 10 Wdh
   return (rolle === "haupt" ? 1 : 0.5) * faktor * gewichtFaktor;
@@ -2378,10 +2406,25 @@ function wochenKartenHtml() {
     karte(' data-aktion="zum-fortschritt"', "fortschritt-voll", T("Volumen"), kw, "start-volumen", zahlText(volumenDieseWoche()), "kg", miniBalkenHtml(reihe.map(w => w.volumen)));
 }
 
+// Trainings, die seit der letzten Sicherung dazukamen (die ID eines Trainings ist "t" plus Uhrzeit in Millisekunden)
+const SICHERUNG_NACH = 5;
+function ungesicherteTrainings() {
+  const seit = daten.einstellungen.gesichert;
+  return seit ? daten.trainings.filter(t => Number(t.id.slice(1)) > seit).length : daten.trainings.length;
+}
+
+// Karte auf der Startseite, die nach SICHERUNG_NACH neuen Trainings an die Sicherung erinnert (nicht während eines Trainings)
+function sicherungHinweisHtml() {
+  const n = ungesicherteTrainings();
+  if (daten.laufend || n < SICHERUNG_NACH) return "";
+  return `<div class="karte" id="start-sicherung">${karteKopfHtml("export", T("Sicherung"))}<p class="sicherung-text">${T("{n} Trainings sind noch nicht gesichert. Sie liegen nur auf diesem Gerät.", { n })}</p>` +
+    `<button class="pille" data-aktion="sichern">${T("Jetzt sichern")}</button></div>`;
+}
+
 // Zeichnet die Startseite wie die Health-Übersicht: Heute-Karte, Liste, Muskeln, "Diese Woche" und "Highlights"
 function zeigeStart() {
   $("tab-start").innerHTML =
-    `${titelZeileHtml(T("Start"))}<div id="meldung-start"></div>${zyklusHinweisHtml()}` +
+    `${titelZeileHtml(T("Start"))}<div id="meldung-start"></div>${sicherungHinweisHtml()}${zyklusHinweisHtml()}` +
     `<div class="karte held">${heldInhaltHtml()}</div>${startListeHtml()}` +
     `<div class="karte" id="start-figur-karte">${startFigurInhaltHtml()}</div>` +
     `<p class="abschnitt"><span>${T("Diese Woche")}</span><button class="abschnitt-link" data-aktion="ziele">${T("Ziele")}</button></p>${wochenKartenHtml()}` +
@@ -2545,8 +2588,9 @@ function oeffneUebungsInfo(id) {
   const vorher = document.activeElement;
   infoVorher = vorher.matches(".vorschau") ? vorher : null;   // nie zurück ins Suchfeld, sonst klappt die Tastatur auf
   $("uebung-info").innerHTML = `<button class="zurueck" id="info-zurueck" data-aktion="zurueck">${icon("zurueck")}${T("Zurück")}</button><h2 class="detail-titel" id="info-titel" tabindex="-1">${escapeHtml(nameVon(x))}</h2>` +
-    uebungsVideoHtml(x) + infoMuskelnHtml(x) + verlaufHtml(id) + (bestleistungen(id) === null ? "" : bestleistungenHtml(id));
+    uebungsVideoHtml(x) + notizHtml(id) + infoMuskelnHtml(x) + verlaufHtml(id) + (bestleistungen(id) === null ? "" : bestleistungenHtml(id));
   $("uebung-info").classList.add("offen");
+  passeNotizAn($("uebung-info").querySelector(".notiz"));
   $("uebung-info").scrollTop = 0;
   $("info-titel").focus({ preventScroll: true });   // Vorlesehilfen beginnen beim Namen
   richteVideoEin($("uebung-info"));
@@ -2646,6 +2690,7 @@ function loescheEigeneUebung(id) {
   if (uebungWirdVerwendet(id)) return T("Diese Übung wird in Trainings oder Splits verwendet und kann nicht gelöscht werden.");
   if (!confirm(T("Eigene Übung „{name}“ löschen?", { name: x.name }))) return null;
   daten.eigeneUebungen = daten.eigeneUebungen.filter(a => a.id !== id);
+  delete daten.notizen[id];
   speichereDaten();
   return null;
 }
@@ -2668,7 +2713,8 @@ function zeigeEigenesFormular() {
     `<select id="eigen-geraet" class="feld">${GERAETE.map(g => `<option value="${g}">${T(g)}</option>`).join("")}</select>` +
     `<p class="feld-label">${T("Hauptmuskeln")}</p>${muskelAuswahlHtml("eigen-haupt")}` +
     `<p class="feld-label">${T("Hilfsmuskeln")}</p>${muskelAuswahlHtml("eigen-hilfs")}` +
-    `<label class="schalter"><input id="eigen-kg" type="checkbox"> ${T("Körpergewichtsübung (nur Zusatzgewicht eintragen)")}</label>`;
+    `<label class="schalter"><input id="eigen-kg" type="checkbox"> ${T("Körpergewichtsübung (nur Zusatzgewicht eintragen)")}</label>` +
+    `<label class="schalter"><input id="eigen-halten" type="checkbox"> ${T("Halteübung (Sekunden statt Wiederholungen)")}</label>`;
   $("auswahl").classList.add("formular-offen");
   $("auswahl-formular").scrollTop = 0;
 }
@@ -2678,7 +2724,7 @@ function speichereEigenesFormular() {
   const gewaehlt = id => Array.from(document.querySelectorAll(`#${id} .muskel-chip.aktiv`), c => c.dataset.muskel);
   const x = {
     id: neueEigeneId(), name: $("eigen-name").value, geraet: $("eigen-geraet").value,
-    haupt: gewaehlt("eigen-haupt"), hilfs: gewaehlt("eigen-hilfs"), koerpergewicht: $("eigen-kg").checked, eigen: true
+    haupt: gewaehlt("eigen-haupt"), hilfs: gewaehlt("eigen-hilfs"), koerpergewicht: $("eigen-kg").checked, ...($("eigen-halten").checked && { halten: true }), eigen: true
   };
   const fehler = speichereEigeneUebung(x);
   if (fehler) zeigeMeldung("eigen-meldung", fehler, "fehler");
@@ -2711,10 +2757,13 @@ let timerEnde = null;         // Zeitpunkt (ms), an dem die Pause endet; null = 
 let timerVorbei = false;      // true, wenn die Pause abgelaufen ist
 let trainingIntervall = null; // der eine setInterval, der jede Sekunde Dauer und Timer aktualisiert
 
-// Gibt die Sätze für eine neue Übung zurück: wie letztes Mal, sonst 3 × 10 Wdh mit 0 kg (ausserId: dieses Training zählt nicht als "letztes Mal")
+// Startwerte, wenn es noch keinen Satz gibt: 10 Wdh, bei Halteübungen 30 Sekunden
+const ersterSatz = uebungId => ({ wdh: istHalten(uebungId) ? 30 : 10, kg: 0 });
+
+// Gibt die Sätze für eine neue Übung zurück: wie letztes Mal, sonst drei mit den Startwerten (ausserId: dieses Training zählt nicht als "letztes Mal")
 function neueSaetze(uebungId, ausserId) {
   const letzte = letzteSaetze(uebungId, ausserId);
-  return (letzte.length > 0 ? letzte : Array(3).fill({ wdh: 10, kg: 0 })).map(offenerSatz);
+  return (letzte.length > 0 ? letzte : Array(3).fill(ersterSatz(uebungId))).map(offenerSatz);
 }
 
 // Ein Satz mit denselben Werten, noch nicht abgehakt
@@ -2746,16 +2795,19 @@ function oeffneUebung(index) {
   speichereTraining();
 }
 
-// Rundet einen Wert auf 2 Stellen und hält ihn in den Grenzen (Wdh 1–200, kg 0–1000); Live-Training und Editor nutzen sie
-function begrenzeWert(feld, wert) {
+// Höchstens 200 Wiederholungen, bei Halteübungen 600 Sekunden
+const hoechsteWdh = x => x?.halten ? 600 : 200;
+
+// Rundet einen Wert auf 2 Stellen und hält ihn in den Grenzen (Wdh 1–200, Sekunden 1–600, kg 0–1000); Live-Training und Editor nutzen sie
+function begrenzeWert(feld, wert, x) {
   const min = feld === "wdh" ? 1 : 0;
-  const max = feld === "wdh" ? 200 : 1000;
+  const max = feld === "wdh" ? hoechsteWdh(x) : 1000;
   return Math.min(max, Math.max(min, Math.round(wert * 100) / 100));
 }
 
 // Sagt, ob ein Wert erlaubt ist (Wdh: ganze Zahl 1–200, kg: 0–1000; 0 kg nur bei Körpergewichtsübungen, x = die Übung)
 function wertGueltig(feld, zahl, x) {
-  if (feld === "wdh") return Number.isInteger(zahl) && zahl >= 1 && zahl <= 200;
+  if (feld === "wdh") return Number.isInteger(zahl) && zahl >= 1 && zahl <= hoechsteWdh(x);
   if (zahl === 0 && x && !x.koerpergewicht) return false;
   return zahl >= 0 && zahl <= 1000;
 }
@@ -2763,7 +2815,7 @@ function wertGueltig(feld, zahl, x) {
 // Ändert Wdh oder kg um delta (kg: Schritt 2,5)
 function aendereWert(ueb, satz, feld, delta) {
   const s = daten.laufend.uebungen[ueb].saetze[satz];
-  s[feld] = begrenzeWert(feld, s[feld] + delta);
+  s[feld] = begrenzeWert(feld, s[feld] + delta, findeUebung(daten.laufend.uebungen[ueb].uebungId));
   speichereTraining();
 }
 
@@ -2790,16 +2842,16 @@ function satzFertig(ueb, satz) {
   speichereTraining();
 }
 
-// Hängt an die Sätze einen neuen an; er kopiert die Werte des letzten Satzes (Live-Training und Editor nutzen sie)
-function haengeSatzAn(saetze) {
-  saetze.push(nurWerte(letztes(saetze) || { wdh: 10, kg: 0 }));
+// Hängt an die Sätze einer Übung einen neuen an; er kopiert die Werte des letzten Satzes (Live-Training und Editor nutzen sie)
+function haengeSatzAn({ saetze, uebungId }) {
+  saetze.push(nurWerte(letztes(saetze) || ersterSatz(uebungId)));
 }
 
 // Fügt der Übung im Live-Training einen Satz hinzu
 function satzHinzufuegen(ueb) {
-  const saetze = daten.laufend.uebungen[ueb].saetze;
-  haengeSatzAn(saetze);
-  letztes(saetze).fertig = false;
+  const ue = daten.laufend.uebungen[ueb];
+  haengeSatzAn(ue);
+  letztes(ue.saetze).fertig = false;
   speichereTraining();
 }
 
@@ -2955,8 +3007,14 @@ function gewichtText(x, kg) {
   return `${kgText(kg)}\u00a0kg`;
 }
 
+// "12 Wdh", bei Halteübungen "60 s"
+const wdhText = (x, n) => x?.halten ? `${n}\u00a0s` : T("{n} Wdh", { n });
+
+// Halteübungen: "60 s", mit Gewicht "60 s (+10 kg)"
+const haltenText = (x, s) => wdhText(x, s.wdh) + (s.kg === 0 ? "" : ` (${gewichtText(x, s.kg)})`);
+
 // Baut den Text für einen Satz "8 × 62,5 kg" (Körpergewicht: "10 × +10 kg", ohne Zusatz "10 × Körpergewicht")
-const satzChipText = (x, s) => `${s.wdh} × ${gewichtText(x, s.kg)}`;
+const satzChipText = (x, s) => x?.halten ? haltenText(x, s) : `${s.wdh} × ${gewichtText(x, s.kg)}`;
 
 // Baut den Text "Letztes Mal: 8 × 60 kg · 8 × 60 kg" für die Sätze vom letzten Mal
 function letztesMalText(uebungId) {
@@ -3016,8 +3074,30 @@ function stepperHtml(ueb, satz, feld, label, wert, delta, x) {
 
 // Die zwei Wert-Blöcke eines Satzes: Wiederholungen und Gewicht (Live-Training und Editor nutzen sie)
 function satzWerteHtml(ueb, satz, s, x) {
-  return `<div class="satz-werte">${stepperHtml(ueb, satz, "wdh", T("Wdh"), s.wdh, 1)}${stepperHtml(ueb, satz, "kg", x?.koerpergewicht ? "+ kg" : "kg", s.kg, 2.5, x)}</div>`;
+  return `<div class="satz-werte">${x?.halten ? stepperHtml(ueb, satz, "wdh", T("Sekunden"), s.wdh, 5, x) : stepperHtml(ueb, satz, "wdh", T("Wdh"), s.wdh, 1)}${stepperHtml(ueb, satz, "kg", x?.koerpergewicht ? "+ kg" : "kg", s.kg, 2.5, x)}</div>`;
 }
+
+// Feste Notiz einer Übung (Sitzhöhe, Griff): ein Feld, das beim Tippen speichert; steht im Training und auf der Detailseite
+const notizHtml = uebungId => `<textarea class="feld notiz" rows="1" maxlength="${NOTIZ_LAENGE}" data-notiz="${escapeHtml(uebungId)}" aria-label="${T("Notiz zur Übung")}" placeholder="${T("Notiz, z. B. Sitzhöhe oder Griff")}">${escapeHtml(daten.notizen[uebungId] || "")}</textarea>`;
+
+// Macht das Notizfeld so hoch wie seinen Text
+function passeNotizAn(feld) {
+  if (!feld) return;
+  feld.style.height = "auto";
+  feld.style.height = `${feld.scrollHeight}px`;
+}
+
+// Speichert die Notiz; ein leeres Feld löscht sie
+function setzeNotiz(uebungId, text) {
+  if (text.trim() === "") delete daten.notizen[uebungId];
+  else daten.notizen[uebungId] = text;
+  speichereDaten();
+}
+document.addEventListener("input", e => {
+  if (!e.target.dataset.notiz) return;
+  setzeNotiz(e.target.dataset.notiz, e.target.value);
+  passeNotizAn(e.target);
+});
 
 // Detailansicht einer Übung mit allen Sätzen
 function detailHtml(i) {
@@ -3025,7 +3105,7 @@ function detailHtml(i) {
   const x = findeUebung(ue.uebungId);
   const aktiv = ue.saetze.findIndex(s => !s.fertig);   // erster offener Satz
   const v = vorschlag(ue.uebungId, daten.laufend.datum);   // Vorschlag des Mesozyklus oder null
-  return `<h2 class="uebung-titel">${escapeHtml(uebungsName(ue.uebungId))}</h2>` +
+  return `<h2 class="uebung-titel">${escapeHtml(uebungsName(ue.uebungId))}</h2>${notizHtml(ue.uebungId)}` +
     (v === null ? "" : `<p id="training-vorschlag">${escapeHtml(vorschlagText(ue.uebungId, v))}<small>${T(VORSCHLAG_GRUND[v.grund])}</small></p>`) +
     `<p id="training-letzte" class="gedimmt">${escapeHtml(letztesMalText(ue.uebungId))}</p>` +
     ue.saetze.map((s, n) => {
@@ -3113,6 +3193,7 @@ function zeigeTraining() {
   } else {
     const i = daten.laufend.aktiveUebung;
     inhalt.innerHTML = trainingKopfHtml(i !== null) + (i === null ? uebersichtHtml() : detailHtml(i));
+    passeNotizAn(inhalt.querySelector(".notiz"));
     starteTakt();
   }
   zeigeTimer();
@@ -3364,11 +3445,12 @@ beiKlick("tab-editor", {
     zeigeEditor();
   },
   "aendern": d => {
-    const s = editorTraining.uebungen[d.ueb].saetze[d.satz];
-    s[d.feld] = begrenzeWert(d.feld, s[d.feld] + Number(d.delta));
+    const ue = editorTraining.uebungen[d.ueb];
+    const s = ue.saetze[d.satz];
+    s[d.feld] = begrenzeWert(d.feld, s[d.feld] + Number(d.delta), findeUebung(ue.uebungId));
     zeigeEditor();
   },
-  "satz-plus": d => { haengeSatzAn(editorTraining.uebungen[d.ueb].saetze); zeigeEditor(); },
+  "satz-plus": d => { haengeSatzAn(editorTraining.uebungen[d.ueb]); zeigeEditor(); },
   "satz-entfernen": d => { editorTraining.uebungen[d.ueb].saetze.splice(Number(d.satz), 1); zeigeEditor(); }
 }, () => editorTraining !== null);
 
@@ -3412,6 +3494,7 @@ function uebungsName(uebungId) {
 function besteLeistungText(uebungId) {
   const b = bestleistungen(uebungId);
   const x = findeUebung(uebungId);
+  if (x?.halten) return wdhText(x, Math.max(...b.wdhJeGewicht.map(g => g.wdh)));
   return x?.koerpergewicht && b.gewicht.kg === 0 ? T("{n} Wdh", { n: Math.max(...b.wdhJeGewicht.map(g => g.wdh)) }) : gewichtText(x, b.gewicht.kg);
 }
 
@@ -3442,6 +3525,16 @@ function zeigeFortschrittUebersicht() {
 // Text für das höchste Gewicht: bei Körpergewichtsübungen das effektive Gewicht wie im Diagramm, dazu in Klammern das Zusatzgewicht
 const hoechstesGewichtText = (x, kg, datum) => x?.koerpergewicht ? `${dezimal(kgEffektiv(x.id, kg, datum))}\u00a0kg (${gewichtText(x, kg)})` : gewichtText(x, kg);
 
+// Die Reihe "80 kg: 8 Wdh", bei Halteübungen "+10 kg: 30 s"
+const wdhJeGewichtHtml = (x, b) => `<div class="best-chips">${b.wdhJeGewicht.map(g => `<span class="log-chip">${gewichtText(x, g.kg)}: ${wdhText(x, g.wdh)}</span>`).join("")}</div>`;
+
+// Bestleistungen einer Halteübung: die längste Zeit; je Gewicht nur, wenn es Sätze mit Gewicht gibt
+function haltenBestHtml(x, b, zeile) {
+  const lang = besterSatz(b.wdhJeGewicht, s => s.wdh);
+  return zeile(T("Längste Zeit: "), `${haltenText(x, lang)} · ${logDatumText(lang.datum)}`) +
+    (b.gewicht.kg === 0 ? "" : `<p class="best-zeile gedimmt">${T("Sekunden je Gewicht")}</p>${wdhJeGewichtHtml(x, b)}`);
+}
+
 // Baut die Karte "Bestleistungen" (oder nichts, wenn es noch keine gibt)
 function bestleistungenHtml(uebungId) {
   const b = bestleistungen(uebungId);
@@ -3451,10 +3544,9 @@ function bestleistungenHtml(uebungId) {
   const [, zahl, einheit] = besteLeistungText(uebungId).match(/^(.*?)(?:\s(\S*))?$/);
   const zeile = (titel, text) => `<p class="best-zeile"><span class="gedimmt">${titel}</span>${text}</p>`;
   return `<div class="karte">${karteKopfHtml("pokal-voll", T("Bestleistungen"))}<p class="best-gross"><span class="wert-gross">${zahl}</span>${einheit ? ` <span class="einheit">${einheit}</span>` : ""}</p>` +
-    zeile(T("Höchstes Gewicht: "), `${hoechstesGewichtText(x, b.gewicht.kg, b.gewicht.datum)} × ${b.gewicht.wdh} · ${logDatumText(b.gewicht.datum)}`) +
+    (x?.halten ? haltenBestHtml(x, b, zeile) : zeile(T("Höchstes Gewicht: "), `${hoechstesGewichtText(x, b.gewicht.kg, b.gewicht.datum)} × ${b.gewicht.wdh} · ${logDatumText(b.gewicht.datum)}`) +
     zeile(T("Bestes 1RM: "), `≈ ${Math.round(b.einsRM.wert)}\u00a0kg (${gewichtText(x, b.einsRM.kg)} × ${b.einsRM.wdh}) · ${logDatumText(b.einsRM.datum)}`) +
-    `<p class="best-zeile gedimmt">${T("Wiederholungen je Gewicht")}</p>` +
-    `<div class="best-chips">${b.wdhJeGewicht.map(g => `<span class="log-chip">${gewichtText(x, g.kg)}: ${T("{n} Wdh", { n: g.wdh })}</span>`).join("")}</div></div>`;
+    `<p class="best-zeile gedimmt">${T("Wiederholungen je Gewicht")}</p>${wdhJeGewichtHtml(x, b)}`) + '</div>';
 }
 
 // Baut die Karte "Letzte Trainings": die drei neuesten, der Rest auf Knopfdruck; ein Eintrag je Training, mit Pokal-Symbol und "Rekord", wenn dort ein Rekord fiel
@@ -3640,7 +3732,7 @@ function vorlageUebernehmen(index) {
 // Macht aus einem Split einen kurzen Code (JSON, UTF-8, Base64 für Links)
 function splitCode(sp) {
   const eigene = ohneDoppelte(sp.tage.flatMap(t => t.uebungen)).map(id => findeUebung(id)).filter(x => x?.eigen)
-    .map(({ id, name, geraet, haupt, hilfs, koerpergewicht }) => ({ id, name, geraet, haupt, hilfs, koerpergewicht: koerpergewicht === true }));
+    .map(({ id, name, geraet, haupt, hilfs, koerpergewicht, halten }) => ({ id, name, geraet, haupt, hilfs, koerpergewicht: koerpergewicht === true, ...(halten === true && { halten }) }));
   const paket = { v: 1, name: sp.name, tage: sp.tage.map(({ name, uebungen }) => ({ name, uebungen })), eigene };
   return bytesAlsText(new TextEncoder().encode(JSON.stringify(paket)));
 }
@@ -3670,7 +3762,7 @@ function uebernimmGeteiltenSplit(paket) {
     if (!x) {
       x = {
         id: neueEigeneId(), name, geraet: GERAETE.includes(e.geraet) ? e.geraet : GERAETE[0],
-        haupt: e.haupt.slice(), hilfs: e.hilfs.filter(m => !e.haupt.includes(m)), koerpergewicht: e.koerpergewicht === true, eigen: true
+        haupt: e.haupt.slice(), hilfs: e.hilfs.filter(m => !e.haupt.includes(m)), koerpergewicht: e.koerpergewicht === true, ...(e.halten === true && { halten: true }), eigen: true
       };
       daten.eigeneUebungen.push(x);
     }
@@ -3931,6 +4023,9 @@ const KG_SCHRITT = 2.5;           // um so viel wird gesteigert oder gesenkt
 // Kurze Begründung zu jedem Vorschlag
 const VORSCHLAG_GRUND = {
   neu: "Wähle ein Gewicht, mit dem du 10 Wiederholungen gerade so schaffst.",
+  neuHalten: "Halte so lange, wie du es sauber schaffst.",
+  laenger: "5 Sekunden länger als letztes Mal",
+  zeitHalten: "So lange wie letztes Mal",
   neuKraft: "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.",
   mehr: "Letztes Mal gut geschafft: 2,5 kg mehr",
   gleich: "Gleiches Gewicht, mehr Wiederholungen",
@@ -4032,6 +4127,13 @@ function vorschlag(uebungId, datum) {
   const ergebnis = (grund, saetze) => ({ saetze, von, bis, grund });
   // jeder Satz vom letzten Mal, mit neuen Wiederholungen und neuem Gewicht
   const wieLetztesMal = (grund, neueWdh, neueKg) => ergebnis(grund, letzte.map(s => ({ wdh: neueWdh(s), kg: neueKg(s) })));
+  // Halteübungen: 5 Sekunden mehr statt mehr Gewicht, in der Erholungswoche halb so viele Sätze und kürzer
+  if (x?.halten) {
+    if (letzte.length === 0) return ergebnis("neuHalten", [1, 2, 3].map(() => ersterSatz(uebungId)));
+    if (woche.erholung) return ergebnis("erholung", letzte.slice(0, Math.ceil(letzte.length / 2)).map(s => ({ wdh: Math.max(1, Math.round(s.wdh * 0.8)), kg: s.kg })));
+    if (z.ziel === "abnahme") return ergebnis("zeitHalten", letzte.map(nurWerte));
+    return wieLetztesMal("laenger", s => Math.min(hoechsteWdh(x), s.wdh + 5), s => s.kg);
+  }
   // noch nie gemacht (oder nur alte Einträge mit 0 kg): 3 Sätze, das Gewicht wählt man selbst
   if (letzte.length === 0 || (ohneGewicht && !x?.koerpergewicht)) return ergebnis(schwer ? "neuKraft" : "neu", [1, 2, 3].map(() => ({ wdh: bis, kg: 0 })));
   // Erholungswoche: halb so viele Sätze, rund 10 % leichter
@@ -4071,8 +4173,8 @@ function vorschlagText(uebungId, v) {
   const wdh = v.saetze.map(s => s.wdh);
   const min = Math.min(...v.saetze.map(s => s.kg));
   const max = Math.max(...v.saetze.map(s => s.kg));
-  const feste = ["wiederholung", "halten"].includes(v.grund) || (v.grund === "erholung" && max === 0);
-  const saetze = !feste ? `${wdh.length} × ${v.von}–${v.bis}` : wdh.every(w => w === wdh[0]) ? `${wdh.length} × ${wdh[0]}` : wdh.join(" · ");
+  const feste = x?.halten || ["wiederholung", "halten"].includes(v.grund) || (v.grund === "erholung" && max === 0);
+  const saetze = (!feste ? `${wdh.length} × ${v.von}–${v.bis}` : wdh.every(w => w === wdh[0]) ? `${wdh.length} × ${wdh[0]}` : wdh.join(" · ")) + (x?.halten ? "\u00a0s" : "");
   if (max === 0) return T("Heute: {saetze}", { saetze });
   return T("Heute: {saetze} mit {gewicht}", { saetze, gewicht: min === max ? gewichtText(x, min) : `${gewichtText(x, min)} – ${gewichtText(x, max)}` });
 }
@@ -4092,12 +4194,12 @@ function zyklusUebungen(z) {
 }
 
 // Kraft einer Übung im Zyklus: { anfang, jetzt, prozent, inWdh } oder null ohne Training. Gemessen wird das geschätzte 1RM,
-// bei Körpergewichtsübungen ohne Zusatz die meisten Wiederholungen (inWdh). Anfang ist das erste Training im Zyklus,
+// bei Körpergewichtsübungen ohne Zusatz die meisten Wiederholungen und bei Halteübungen die längste Zeit (inWdh). Anfang ist das erste Training im Zyklus,
 // jetzt der bessere Wert der letzten zwei; nach nur einem Training sind jetzt und prozent null.
 function zyklusKraft(z, uebungId) {
   const einheiten = zyklusMessTrainings(z).map(t => saetzeAus([t], uebungId)).filter(s => s.length > 0);
   if (einheiten.length === 0) return null;
-  const inWdh = !!findeUebung(uebungId)?.koerpergewicht && einheiten.flat().every(s => s.kg === 0);
+  const inWdh = istHalten(uebungId) || !!findeUebung(uebungId)?.koerpergewicht && einheiten.flat().every(s => s.kg === 0);
   const werte = einheiten.map(saetze => Math.max(...saetze.map(s => inWdh ? s.wdh : schaetze1RM(uebungId, s))));
   const anfang = werte[0];
   const jetzt = werte.length === 1 ? null : Math.max(...werte.slice(1).slice(-2));
@@ -4177,7 +4279,7 @@ function zyklusKraftZeilenHtml(z) {
     let wert = T("noch kein Training");
     if (k !== null) {
       const zahlen = Math.round(k.anfang) + (k.jetzt === null ? "" : ` → ${Math.round(k.jetzt)}`);
-      wert = k.inWdh ? T("{n} Wdh", { n: zahlen }) : `${zahlen}\u00a0kg`;
+      wert = k.inWdh ? wdhText(findeUebung(id), zahlen) : `${zahlen}\u00a0kg`;
       if (k.prozent !== null) wert += `<span class="zyklus-prozent">${prozentText(k.prozent)}</span>`;
     }
     return `<p class="zyklus-kraft"><span>${escapeHtml(uebungsName(id))}</span><span class="gedimmt">${wert}</span></p>`;
@@ -4392,10 +4494,10 @@ $("tab-zyklus").addEventListener("change", e => {
 
 const charts = {};   // je Diagramm-Name genau eine Chart.js-Instanz (vor dem Neuzeichnen wird die alte zerstört)
 
-// Verlauf einer Übung für das Diagramm: je Training ein Wert, älteste zuerst (art: "gewicht", "1rm" oder "volumen")
+// Verlauf einer Übung für das Diagramm: je Training ein Wert, älteste zuerst (art: "gewicht", "1rm" oder "volumen"; Halteübungen immer die längste Zeit)
 function fortschrittsReihe(uebungId, art) {
   const kg = s => kgEffektiv(uebungId, s.kg, s.datum);
-  const rechne = {
+  const rechne = istHalten(uebungId) ? saetze => Math.max(...saetze.map(s => s.wdh)) : {
     "gewicht": saetze => Math.max(...saetze.map(kg)),
     "1rm": saetze => Math.round(Math.max(...saetze.map(s => schaetze1RM(uebungId, s))) * 2) / 2,
     "volumen": saetze => Math.round(summe(saetze, s => s.wdh * kg(s)))
@@ -4471,11 +4573,15 @@ function verlaufChartInhaltHtml(uebungId) {
   const anzahl = fortschrittsReihe(uebungId, "gewicht").werte.length;
   let html = karteKopfHtml("fortschritt-voll", T("Entwicklung"));
   if (anzahl < 2) return `${html}<p class="chart-hinweis">${T("Ab 2 Trainings siehst du hier eine Kurve.")}</p>`;
-  return html + chartArtHtml("chart-art", fortschrittArt) + chartBoxHtml("chart-verlauf", 220);
+  return html + chartArtHtml("chart-art", fortschrittArt, uebungId) + chartBoxHtml("chart-verlauf", 220);
 }
 
-// Umschalter Gewicht, 1RM, Volumen über einem Diagramm (aktiv = die gewählte Art)
-function chartArtHtml(aktion, aktiv) {
+// Einheit der Werte im Diagramm einer Übung
+const diagrammEinheit = (uebungId, art) => istHalten(uebungId) ? "s" : art === "volumen" ? T("kg Volumen") : "kg";
+
+// Umschalter Gewicht, 1RM, Volumen über einem Diagramm (aktiv = die gewählte Art); Halteübungen haben nur die Zeit
+function chartArtHtml(aktion, aktiv, uebungId) {
+  if (istHalten(uebungId)) return "";
   const knopf = (art, text) => `<button data-aktion="${aktion}" data-art="${art}" class="${aktiv === art ? "aktiv" : ""}">${text}</button>`;
   return `<div class="segment">${knopf("gewicht", T("Gewicht"))}${knopf("1rm", T("1RM"))}${knopf("volumen", T("Volumen"))}</div>`;
 }
@@ -4490,7 +4596,7 @@ const zeichneVerlaufChart = uebungId => zeichneUebungsLinie("verlauf", "chart-ve
 function zeichneUebungsLinie(name, canvasId, uebungId, art) {
   if (!$(canvasId)) return;
   const r = fortschrittsReihe(uebungId, art);
-  zeichneChart(name, canvasId, { type: "line", data: { labels: r.labels, datasets: [liniePunkte(r.werte)] }, options: chartOptionen(art === "volumen" ? T("kg Volumen") : "kg") });
+  zeichneChart(name, canvasId, { type: "line", data: { labels: r.labels, datasets: [liniePunkte(r.werte)] }, options: chartOptionen(diagrammEinheit(uebungId, art)) });
 }
 
 // Aussehen einer Linie mit Fläche; bei vielen Werten ohne einzelne Punkte
@@ -4507,8 +4613,8 @@ function graphKarteHtml() {
   if (!x) return `<div class="karte liste">${zeileHtml(' data-aktion="graph-waehlen"', "fortschritt", T("Fokus-Übung"))}</div>`;
   const werte = fortschrittsReihe(x.id, graphArt).werte;
   const kurve = werte.length < 2 ? `<p class="chart-hinweis">${T("Ab 2 Trainings siehst du hier eine Kurve.")}</p>`
-    : `<p class="best-gross"><span class="wert-gross">${dezimal(letztes(werte))}</span> <span class="einheit">${graphArt === "volumen" ? T("kg Volumen") : "kg"}</span></p>` +
-      chartArtHtml("graph-art", graphArt) + chartBoxHtml("chart-graph", 180);
+    : `<p class="best-gross"><span class="wert-gross">${dezimal(letztes(werte))}</span> <span class="einheit">${diagrammEinheit(x.id, graphArt)}</span></p>` +
+      chartArtHtml("graph-art", graphArt, x.id) + chartBoxHtml("chart-graph", 180);
   return `<div class="karte" id="graph-karte"><button class="graph-kopf" data-aktion="detail" data-id="${escapeHtml(x.id)}">${karteKopfHtml("fortschritt-voll", escapeHtml(nameVon(x)), "", true, "span")}</button>${kurve}` +
     `<div class="graph-aktionen"><button class="btn-klein" data-aktion="graph-waehlen">${T("Andere Übung")}</button><button class="btn-klein t-gefahr" data-aktion="graph-weg">${T("Entfernen")}</button></div></div>`;
 }
@@ -4853,6 +4959,9 @@ function einstellungsWahlHtml(label, knoepfe, gewaehlt) {
     }).join("") + '</div></div>';
 }
 
+// "Letzte Sicherung: 23.12.2026" oder "Noch nie gesichert"
+const letzteSicherungText = () => daten.einstellungen.gesichert ? T("Letzte Sicherung: {datum}", { datum: datumKurz(datumText(new Date(daten.einstellungen.gesichert))) }) : T("Noch nie gesichert");
+
 // Der Satz unter der Datensicherung: wo die Daten liegen
 function einstellungsFussHtml() {
   return buddysAn() ? `${T("Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.")}<br>${T("Die Sicherung enthält deinen Buddy-Zugang.")}`
@@ -4872,7 +4981,7 @@ function zeigeEinstellungen() {
       einstellungsWahlHtml(T("Muskelfigur"), Object.entries(FIGUREN).map(([id, name]) => ({ id, name: T(name), attr: ` data-aktion="figur" data-figur="${id}"` })), daten.einstellungen.figur) +
       zeileHtml(' data-aktion="themen"', null, T("Themen"), T(FARBTHEMEN[daten.einstellungen.thema]))) +
     gruppe(T("Datensicherung"), aktionsZeileHtml("export", "export", T("Daten exportieren"), "blau") + aktionsZeileHtml("import", "import", T("Daten importieren"), "blau") +
-      '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div>') +
+      '<input type="file" id="import-datei" accept=".json,application/json" hidden>' + `<p class="sicherung-stand gedimmt" id="letzte-sicherung">${letzteSicherungText()}</p>` + '<div id="meldung-sicherung"></div>') +
     `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
     `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
     `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)")}<br><a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener">Écorché</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li></ul></details>`;
@@ -4947,7 +5056,7 @@ function exportiereDaten() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  zeigeMeldung("meldung-sicherung", T("Sicherung exportiert."), "erfolg");
+  waehleEinstellung("gesichert", Date.now());
 }
 
 // Liest die gewählte Sicherungsdatei, prüft sie (alles oder nichts), fragt nach und ersetzt dann die Daten
@@ -4961,6 +5070,7 @@ function importiereDatei(datei) {
     const anzahl = mehrzahl(neu.trainings.length, "{n} Training", "{n} Trainings");
     if (!confirm(warnung + T("Alle aktuellen Daten durch die Sicherung ersetzen? ({anzahl})", { anzahl }))) return;
     neu.laufend = null;
+    neu.einstellungen.gesichert = Date.now();   // die Datei gibt es ja: alles darin ist gesichert
     neu.einstellungen.sprache = sprache();   // die gerade gewählte Sprache bleibt
     const da = neu.trainings.map(t => t.id);
     const bisher = daten.trainings.concat(liesDaten(localStorage.getItem(SCHLUESSEL))?.trainings || []).map(t => t.id);
@@ -5004,7 +5114,11 @@ beiKlick("tab-einstellungen", {
     window.scrollTo(0, 0);
   },
   "themen-zurueck": () => { zeichneEinstellungenNeu(mitNeuenWerten(themenGetippt, themenVorher)); window.scrollTo(0, themenScroll); },
-  "export": exportiereDaten,
+  "export": () => {
+    exportiereDaten();
+    zeichneEinstellungenNeu(getippteEinstellungen());
+    zeigeMeldung("meldung-sicherung", T("Sicherung exportiert."), "erfolg");
+  },
   "import": () => $("import-datei").click()
 });
 $("tab-einstellungen").addEventListener("change", e => {
@@ -5905,6 +6019,7 @@ beiKlick("tab-start", {
   "figur-drehen": drehStartFigur,
   "zum-log": () => zeigeTab("log"),
   "zum-fortschritt": () => zeigeTab("fortschritt"),
+  "sichern": () => { exportiereDaten(); zeigeStart(); zeigeMeldung("meldung-start", T("Sicherung exportiert."), "erfolg"); },
   "ziele": () => zeigeTab("einstellungen"),
   "zyklus-oeffnen": d => oeffneZyklus(d.id),
   "zyklus-nachholen": () => { klickOffeneWochen(true); zeigeStart(); },
