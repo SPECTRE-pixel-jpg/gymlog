@@ -16,6 +16,7 @@ const tests = [];
 
 // Meldet einen Test an
 // opts.buddys = true lädt die App mit nachgebautem Firebase; der Test bekommt es als zweiten Wert: fn(page, fb)
+// opts.nutzung = true (zusammen mit buddys) schaltet die Nutzungszählung ein, die sonst nur unter https läuft
 // opts.ohneFirebase = true lädt sie mit leeren Firebase-Angaben. An das echte Firebase geht in keinem Test eine Anfrage.
 // opts.offline = true blockiert die CDN-Bibliotheken (für Offline-Tests); sonst werden sie auf lokale Kopien umgeleitet
 function test(name, fn, opts) { tests.push({ name, fn, opts: opts || {} }); }
@@ -41,11 +42,14 @@ function appKopien() {
   const html = fs.readFileSync(path.join(__dirname, "..", "gym-app.html"), "utf8");
   assert.ok(zeile.test(html), "Zeile BUDDYS_FIREBASE fehlt");
   const ordner = fs.mkdtempSync(path.join(os.tmpdir(), "gymlog-buddys-"));
-  const schreibe = (datei, projekt, apiKey) => {
-    fs.writeFileSync(path.join(ordner, datei), html.replace(zeile, 'const BUDDYS_FIREBASE = { projekt: "' + projekt + '", apiKey: "' + apiKey + '" };'));
+  const hier = 'const NUTZUNG_HIER = location.protocol === "https:";';
+  assert.ok(html.includes(hier), "Zeile NUTZUNG_HIER fehlt");
+  const schreibe = (datei, projekt, apiKey, quelle = html) => {
+    fs.writeFileSync(path.join(ordner, datei), quelle.replace(zeile, 'const BUDDYS_FIREBASE = { projekt: "' + projekt + '", apiKey: "' + apiKey + '" };'));
     return pathToFileURL(path.join(ordner, datei)).href;
   };
-  return { ordner, mit: schreibe("mit.html", "test-projekt", "test-schluessel"), ohne: schreibe("ohne.html", "", "") };
+  return { ordner, mit: schreibe("mit.html", "test-projekt", "test-schluessel"), ohne: schreibe("ohne.html", "", ""),
+    nutzung: schreibe("nutzung.html", "test-projekt", "test-schluessel", html.replace(hier, "const NUTZUNG_HIER = true;")) };
 }
 
 // Führt alle angemeldeten Tests aus (frischer Context je Test, 390x844)
@@ -68,7 +72,7 @@ return (async () => {
       const fb = t.opts.buddys ? neuesFirebase() : null;
       if (fb) await richteFirebaseEin(context, fb);
       else await context.route(/^https:\/\/[a-z]+\.googleapis\.com\//, (route) => route.abort());
-      await page.goto(fb ? kopien.mit : t.opts.ohneFirebase ? kopien.ohne : URL);
+      await page.goto(fb && t.opts.nutzung ? kopien.nutzung : fb ? kopien.mit : t.opts.ohneFirebase ? kopien.ohne : URL);
       await t.fn(page, fb);
       assert.deepStrictEqual(seitenFehler, [], "pageerror: " + seitenFehler.join("; "));
       console.log("✓ " + t.name);

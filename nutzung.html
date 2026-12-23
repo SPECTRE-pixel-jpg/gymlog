@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Liste der Geräte, die GymLog benutzen (nur für Jakob, wird nicht mit der App veröffentlicht). Doppelklick öffnet sie im Browser.
+     Lesen darf nur ein Browser, dessen Kennung in Firestore unter "leser" angelegt ist (firestore.rules). -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymLog Nutzung</title>
+<style>
+  :root { --grund: #f2f1f6; --karte: #ffffff; --text: #000000; --gedimmt: #6b6b70; --linie: #e3e3e8; --akzent: #0066cc; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 20px; font: 16px/1.4 -apple-system, "Inter", "Segoe UI", sans-serif; color: var(--text); background: var(--grund); }
+  main { max-width: 980px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
+  button { font: inherit; color: var(--akzent); background: none; border: none; cursor: pointer; }
+  #neu, #kopieren { min-height: 44px; padding: 0 18px; font-weight: 600; background: var(--karte); border-radius: 22px; }
+  .karte { background: var(--karte); border-radius: 16px; }
+  #zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  #zahlen .karte { padding: 14px 16px; color: var(--gedimmt); }
+  #zahlen strong { display: block; font-size: 30px; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+  #tabelle { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { padding: 12px 16px; text-align: left; font-variant-numeric: tabular-nums; }
+  th { font-weight: 400; }
+  th button { padding: 0; font-size: 14px; color: var(--gedimmt); }
+  th[aria-sort] button { font-weight: 600; color: var(--text); }
+  th[aria-sort="ascending"] button::after { content: " ↑"; }
+  th[aria-sort="descending"] button::after { content: " ↓"; }
+  tbody td { border-top: 1px solid var(--linie); }
+  td:first-child { font-family: ui-monospace, Consolas, monospace; font-size: 14px; color: var(--gedimmt); }
+  #meldung { margin: 0; padding: 20px; color: var(--gedimmt); }
+  #freischalten { padding: 20px; }
+  #freischalten h2 { margin: 0 0 8px; font-size: 20px; }
+  #freischalten ol { margin: 0 0 14px; padding-left: 22px; }
+  #leser-id { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  #kopieren { background: var(--grund); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>GymLog Nutzung</h1><button id="neu">Aktualisieren</button></header>
+  <section id="zahlen" hidden></section>
+  <section id="tabelle" class="karte" hidden><table><thead><tr></tr></thead><tbody></tbody></table></section>
+  <section id="freischalten" class="karte" hidden>
+    <h2>Diesen Browser freischalten</h2>
+    <ol>
+      <li>Firebase-Konsole öffnen, Projekt gymlog-buddys, Firestore.</li>
+      <li>Sammlung <b>leser</b> anlegen (oder öffnen) und ein Dokument hinzufügen.</li>
+      <li>Als Dokument-ID diese Kennung einsetzen, ein beliebiges Feld eintragen, z. B. <b>name</b> = <b>PC</b>, speichern.</li>
+      <li>Hier auf Aktualisieren klicken.</li>
+    </ol>
+    <p id="leser-id"></p>
+    <button id="kopieren">Kennung kopieren</button>
+  </section>
+  <p id="meldung" class="karte">Lädt …</p>
+</main>
+<script>
+"use strict";
+const FIREBASE = { projekt: "gymlog-buddys", apiKey: "AIzaSyCaDzCn-Jp2HilK6QDRvcJUygNrbapEWM8" };   // wie BUDDYS_FIREBASE in gym-app.html
+const SPEICHER = "gymlog_nutzung_leser";   // Anmeldung dieses Browsers (anonymes Konto)
+const SPALTEN = [["id", "Gerät"], ["zuerst", "Zuerst gesehen"], ["zuletzt", "Zuletzt gesehen"], ["system", "System"], ["browser", "Browser"], ["modus", "Läuft als"], ["version", "Version"]];
+const $ = id => document.getElementById(id);
+let geraete = [];
+let sortierung = { spalte: "zuletzt", auf: false };
+
+const post = (url, optionen) => fetch(`${url}?key=${FIREBASE.apiKey}`, { method: "POST", ...optionen });
+
+// Meldet diesen Browser an; beim ersten Mal entsteht ein anonymes Konto, danach wird es erneuert
+async function anmelden() {
+  const alt = localStorage.getItem(SPEICHER);
+  const r = alt === null
+    ? await post("https://identitytoolkit.googleapis.com/v1/accounts:signUp", { headers: { "Content-Type": "application/json" }, body: '{"returnSecureToken":true}' })
+    : await post("https://securetoken.googleapis.com/v1/token", { body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: alt }) });
+  if (!r.ok) throw new Error(`Anmeldung klappt nicht (${r.status}).`);
+  const j = await r.json();
+  localStorage.setItem(SPEICHER, j.refreshToken || j.refresh_token);
+  return { uid: j.localId || j.user_id, token: j.idToken || j.id_token };
+}
+
+// Holt alle Einträge, je 300 auf einmal; null = dieser Browser ist nicht freigeschaltet
+async function holeGeraete(token) {
+  const liste = [];
+  let marke = "";
+  do {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE.projekt}/databases/(default)/documents/nutzung?pageSize=300${marke && `&pageToken=${encodeURIComponent(marke)}`}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (r.status === 403) return null;
+    if (!r.ok) throw new Error(`Firebase antwortet mit Fehler ${r.status}.`);
+    const j = await r.json();
+    for (const d of j.documents || []) {
+      const g = { id: d.name.split("/").pop() };
+      for (const [k] of SPALTEN.slice(1)) g[k] = d.fields?.[k]?.stringValue || "";
+      liste.push(g);
+    }
+    marke = j.nextPageToken || "";
+  } while (marke);
+  return liste;
+}
+
+// Datum vor n Tagen als JJJJ-MM-TT (Ortszeit)
+function vorTagen(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const datumDeutsch = t => t.split("-").reverse().join(".");
+
+function element(name, text) {
+  const e = document.createElement(name);
+  if (text !== undefined) e.textContent = text;   // nie innerHTML: die Einträge kommen aus dem Netz
+  return e;
+}
+
+function zeichne() {
+  const seit = (feld, tage) => geraete.filter(g => g[feld] >= vorTagen(tage)).length;
+  $("zahlen").replaceChildren(...[["Geräte", geraete.length], ["heute aktiv", seit("zuletzt", 0)], ["aktiv in 7 Tagen", seit("zuletzt", 6)], ["aktiv in 30 Tagen", seit("zuletzt", 29)], ["neu in 7 Tagen", seit("zuerst", 6)]].map(([text, zahl]) => {
+    const k = element("div");
+    k.className = "karte";
+    k.append(element("strong", zahl), text);
+    return k;
+  }));
+  document.querySelector("thead tr").replaceChildren(...SPALTEN.map(([k, name]) => {
+    const th = element("th");
+    const b = element("button", name);
+    b.dataset.spalte = k;
+    if (sortierung.spalte === k) th.setAttribute("aria-sort", sortierung.auf ? "ascending" : "descending");
+    th.append(b);
+    return th;
+  }));
+  const { spalte, auf } = sortierung;
+  const sortiert = [...geraete].sort((a, b) => (auf ? 1 : -1) * a[spalte].localeCompare(b[spalte], "de", { numeric: true }) || b.zuletzt.localeCompare(a.zuletzt));
+  document.querySelector("tbody").replaceChildren(...sortiert.map(g => {
+    const tr = element("tr");
+    tr.append(...SPALTEN.map(([k]) => element("td", k === "id" ? g.id.slice(0, 6) : k.startsWith("zu") ? datumDeutsch(g[k]) : g[k])));
+    return tr;
+  }));
+}
+
+async function lade() {
+  const zeige = (...ids) => ["zahlen", "tabelle", "freischalten", "meldung"].forEach(id => { $(id).hidden = !ids.includes(id); });
+  try {
+    const { uid, token } = await anmelden();
+    const liste = await holeGeraete(token);
+    if (liste === null) { $("leser-id").textContent = uid; zeige("freischalten"); return; }
+    geraete = liste;
+    zeichne();
+    $("meldung").textContent = "Noch keine Geräte.";
+    zeige("zahlen", geraete.length ? "tabelle" : "meldung");
+  } catch (e) {
+    $("meldung").textContent = `${e.message} Bist du online?`;
+    zeige("meldung");
+  }
+}
+
+document.querySelector("thead").addEventListener("click", e => {
+  const spalte = e.target.dataset.spalte;
+  if (!spalte) return;
+  sortierung = { spalte, auf: sortierung.spalte === spalte ? !sortierung.auf : !spalte.startsWith("zu") };
+  zeichne();
+});
+$("neu").addEventListener("click", lade);
+$("kopieren").addEventListener("click", () => navigator.clipboard.writeText($("leser-id").textContent).then(() => { $("kopieren").textContent = "Kopiert"; }));
+lade();
+</script>
+</body>
+</html>

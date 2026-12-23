@@ -874,7 +874,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.25";
+const APP_VERSION = "0.26";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -1450,7 +1450,11 @@ const EN = {
   "Halte so lange, wie du es sauber schaffst.": "Hold for as long as you can with good form.", "5 Sekunden länger als letztes Mal": "5 seconds longer than last time", "So lange wie letztes Mal": "As long as last time",
   "Halteübung (Sekunden statt Wiederholungen)": "Static hold (seconds instead of reps)", "Notiz zur Übung": "Exercise note", "Notiz, z. B. Sitzhöhe oder Griff": "Note, e.g. seat height or grip",
   "Sicherung": "Backup", "{n} Trainings sind noch nicht gesichert. Sie liegen nur auf diesem Gerät.": "{n} workouts aren’t backed up yet. They’re only stored on this device.", "Jetzt sichern": "Back up now",
-  "Letzte Sicherung: {datum}": "Last backup: {datum}", "Noch nie gesichert": "Never backed up"
+  "Letzte Sicherung: {datum}": "Last backup: {datum}", "Noch nie gesichert": "Never backed up",
+  // Nutzung zählen
+  "Nutzung": "Usage", "Mitzählen": "Count me", "An": "On", "Aus": "Off",
+  "Gezählt werden nur eine zufällige Kennung, erste und letzte Nutzung, Betriebssystem, Browser, ob GymLog als App läuft, und die Version. Keine Trainings, kein Name. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.": "This only records a random ID, first and last use, operating system, browser, whether GymLog runs as an app, and the version. No workouts, no name. Stored with Google Firebase; Google sees your IP address.",
+  "Trainings bleiben auf diesem Gerät.": "Workouts stay on this device."
 };
 
 // Die Sprachen zur Auswahl in den Einstellungen (jede in ihrer eigenen Sprache geschrieben, damit man sie immer findet)
@@ -4965,7 +4969,7 @@ const letzteSicherungText = () => daten.einstellungen.gesichert ? T("Letzte Sich
 // Der Satz unter der Datensicherung: wo die Daten liegen
 function einstellungsFussHtml() {
   return buddysAn() ? `${T("Trainings bleiben auf diesem Gerät. Deine Buddys sehen nur deine Zusammenfassung.")}<br>${T("Die Sicherung enthält deinen Buddy-Zugang.")}`
-    : buddysWerdenGeloescht() ? T("Dein Buddy-Stand wird gelöscht, sobald du online bist. Lösche GymLog erst danach.") : T("Daten bleiben nur in diesem Browser.");
+    : buddysWerdenGeloescht() ? T("Dein Buddy-Stand wird gelöscht, sobald du online bist. Lösche GymLog erst danach.") : nutzungAn() ? T("Trainings bleiben auf diesem Gerät.") : T("Daten bleiben nur in diesem Browser.");
 }
 
 // Zeichnet den Tab Einstellungen: Ziele, Darstellung, Datensicherung und Lizenzen
@@ -4982,7 +4986,7 @@ function zeigeEinstellungen() {
       zeileHtml(' data-aktion="themen"', null, T("Themen"), T(FARBTHEMEN[daten.einstellungen.thema]))) +
     gruppe(T("Datensicherung"), aktionsZeileHtml("export", "export", T("Daten exportieren"), "blau") + aktionsZeileHtml("import", "import", T("Daten importieren"), "blau") +
       '<input type="file" id="import-datei" accept=".json,application/json" hidden>' + `<p class="sicherung-stand gedimmt" id="letzte-sicherung">${letzteSicherungText()}</p>` + '<div id="meldung-sicherung"></div>') +
-    `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
+    `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>${nutzungEinstellungHtml()}` +
     `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
     `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)")}<br><a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener">Écorché</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li></ul></details>`;
 }
@@ -5105,6 +5109,7 @@ beiKlick("tab-einstellungen", {
     zeigeLiveLeiste();
   },
   "figur": d => { waehleEinstellung("figur", d.figur); zeichneEinstellungenNeu(getippteEinstellungen()); },
+  "nutzung": d => { setzeNutzung(d.nutzung === "an"); zeichneEinstellungenNeu(getippteEinstellungen()); },
   "thema": d => { waehleEinstellung("thema", d.themaWahl); wendeThemaAn(d.themaWahl); zeigeThemen(); },
   "themen": () => {
     themenGetippt = getippteEinstellungen();
@@ -5907,6 +5912,90 @@ beiKlick("tab-buddys", {
 });
 
 // =====================================================================
+// 19e. NUTZUNG ZÄHLEN (ohne Namen und Trainings, abschaltbar in den Einstellungen)
+// =====================================================================
+// Beim ersten Öffnen bekommt das Gerät eine zufällige Kennung. Höchstens einmal am Tag (oder nach einem Update) geht ein Eintrag an nutzung/{id}
+// bei Firebase: zuerst und zuletzt gesehen, System, Browser, App oder Browser, Version. Ohne Konto und ohne Verbindung zu den Buddys.
+// Im Speicher: { erlaubt: true/false, id, zuerst, gesendet: zuletzt angekommener Eintrag als Text, loeschen: [ids] }; fehlt = zum ersten Mal geöffnet
+
+const NUTZUNG_SCHLUESSEL = "gymlog_nutzung";
+const NUTZUNG_HIER = location.protocol === "https:";   // Vorschau und Tests auf dem PC zählen nicht mit
+let nutzungKette = Promise.resolve();                  // Anfragen laufen nacheinander, damit ein Löschen nie ein Schreiben überholt
+
+const nutzungVerfuegbar = () => NUTZUNG_HIER && BUDDYS_FIREBASE.projekt !== "" && !!window.crypto;
+
+// Liest den gespeicherten Stand; null beim ersten Öffnen
+function ladeNutzung() {
+  let n = null;
+  try { n = JSON.parse(localStorage.getItem(NUTZUNG_SCHLUESSEL)); } catch (e) { /* unlesbar: neu anfangen */ }
+  if (!istObjekt(n) || typeof n.erlaubt !== "boolean") return null;
+  const loeschen = Array.isArray(n.loeschen) ? n.loeschen.filter(id => BUDDY_ID.test(id)) : [];
+  if (!n.erlaubt) return { erlaubt: false, loeschen };
+  if (!BUDDY_ID.test(n.id) || !DATUM.test(n.zuerst)) return null;
+  return { erlaubt: true, id: n.id, zuerst: n.zuerst, gesendet: typeof n.gesendet === "string" ? n.gesendet : null, loeschen };
+}
+const speichereNutzung = n => localStorage.setItem(NUTZUNG_SCHLUESSEL, JSON.stringify(n));
+
+const nutzungAn = () => nutzungVerfuegbar() && ladeNutzung()?.erlaubt === true;
+
+// Betriebssystem und Browser, nur grob und ohne Version
+function geraeteAngaben() {
+  const ua = navigator.userAgent;
+  const erster = liste => (liste.find(([, muster]) => muster.test(ua)) || ["Andere"])[0];
+  const ipad = /iPad/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);   // iPads geben sich als Mac aus
+  const system = ipad ? "iPad" : erster([["iPhone", /iPhone|iPod/], ["Android", /Android/], ["Windows", /Windows/], ["Mac", /Macintosh/], ["Linux", /Linux|CrOS/]]);
+  const browser = erster([["Samsung", /SamsungBrowser/], ["Edge", /Edg(e|A|iOS)?\//], ["Opera", /OPR\/|OPT\//], ["Firefox", /Firefox|FxiOS/], ["Chrome", /Chrome|CriOS/], ["Safari", /Safari|iPhone|iPad|iPod/]]);
+  const alsApp = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  return { system, browser, modus: alsApp ? "App" : "Browser" };
+}
+
+// Schaltet das Zählen an oder aus; beim Ausschalten wird ein vorhandener Eintrag bei Firebase gelöscht
+function setzeNutzung(erlaubt) {
+  const n = ladeNutzung();
+  if (n !== null && n.erlaubt === erlaubt) return;
+  const loeschen = n === null ? [] : n.erlaubt ? n.loeschen.concat(n.id) : n.loeschen;
+  speichereNutzung(erlaubt ? { erlaubt, id: zufallsText(16), zuerst: heuteDatum(), gesendet: null, loeschen } : { erlaubt, loeschen });
+  nutzungAbgleich();
+}
+
+// Startet einen Durchgang; klappt er nicht, kommt der nächste beim nächsten Öffnen
+function nutzungAbgleich() {
+  if (!nutzungVerfuegbar()) return nutzungKette;
+  if (ladeNutzung() === null) setzeNutzung(true);   // zum ersten Mal geöffnet; ruft den Abgleich selbst auf
+  else nutzungKette = nutzungKette.then(nutzungLauf).catch(() => {});
+  return nutzungKette;
+}
+
+async function nutzungLauf() {
+  const adresse = id => `https://firestore.googleapis.com/v1/projects/${BUDDYS_FIREBASE.projekt}/databases/(default)/documents/nutzung/${id}`;
+  for (const id of ladeNutzung()?.loeschen || []) {
+    const r = await fbAnfrage(adresse(id), { method: "DELETE" });
+    if (r.status !== 200 && r.status !== 404) continue;
+    const da = ladeNutzung();
+    if (da !== null) speichereNutzung({ ...da, loeschen: da.loeschen.filter(x => x !== id) });
+  }
+  const n = ladeNutzung();
+  if (n === null || !n.erlaubt) return;
+  const eintrag = { zuerst: n.zuerst, zuletzt: heuteDatum(), ...geraeteAngaben(), version: APP_VERSION };
+  const text = JSON.stringify(eintrag);
+  if (text === n.gesendet) return;
+  const fields = Object.fromEntries(Object.entries(eintrag).map(([k, w]) => [k, { stringValue: w }]));
+  const r = await fbAnfrage(adresse(n.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  const da = ladeNutzung();
+  if (r.status === 200 && da !== null && da.id === n.id) speichereNutzung({ ...da, gesendet: text });
+}
+
+const nutzungText = () => T("Gezählt werden nur eine zufällige Kennung, erste und letzte Nutzung, Betriebssystem, Browser, ob GymLog als App läuft, und die Version. Keine Trainings, kein Name. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.");
+
+// Umschalter in den Einstellungen
+function nutzungEinstellungHtml() {
+  if (!nutzungVerfuegbar()) return "";
+  const knopf = (id, name) => ({ id, name, attr: ` data-aktion="nutzung" data-nutzung="${id}"` });
+  return `<h3 class="einst-gruppe">${T("Nutzung")}</h3><div class="karte einst-karte">${einstellungsWahlHtml(T("Mitzählen"), [knopf("an", T("An")), knopf("aus", T("Aus"))], nutzungAn() ? "an" : "aus")}</div>` +
+    `<p class="einst-fuss">${nutzungText()}</p>`;
+}
+
+// =====================================================================
 // 20. START (läuft als Letztes, wenn alle Funktionen und Ereignisse bereitstehen)
 // =====================================================================
 
@@ -6044,10 +6133,12 @@ else zeigeTab("start");
 
 // Beim Öffnen und bei jedem Zurückholen der App: Daten aus anderen Fenstern übernehmen, Buddys abgleichen
 buddysAbgleich();
+nutzungAbgleich();
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   uebernimmGespeichertes();
   buddysAbgleich();
+  nutzungAbgleich();
 });
 window.addEventListener("storage", e => {
   if (e.key === SCHLUESSEL) uebernimmGespeichertes();

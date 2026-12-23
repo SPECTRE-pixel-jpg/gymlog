@@ -42,6 +42,8 @@ async function pruefe() {
   const id = zufall();
   const meiner = "staende/" + id;
   const gut = { besitzer: a.uid, iv: "aXY", daten: "ZGF0ZW4" };
+  const geraet = "nutzung/" + zufall();
+  const besuch = { zuerst: "2026-12-01", zuletzt: "2026-12-23", system: "iPhone", browser: "Safari", modus: "App", version: "0.24" };
   let fehler = 0;
   async function erwarte(name, soll, ...anfrage) {
     const ist = await status(...anfrage);
@@ -66,8 +68,18 @@ async function pruefe() {
     await erwarte("andere Sammlung", 403, "PATCH", "anderes/" + id, a, gut);
     await erwarte("fehlenden Stand holen", 404, "GET", "staende/" + zufall(), a);
     await erwarte("eigenen Stand löschen", 200, "DELETE", meiner, a);
+    await erwarte("Nutzung: Gerät anlegen", 200, "PATCH", geraet, null, besuch);
+    await erwarte("Nutzung: neuer Tag", 200, "PATCH", geraet, null, Object.assign({}, besuch, { zuletzt: "2026-12-24" }));
+    await erwarte("Nutzung: zuerst ändern", 403, "PATCH", geraet, null, Object.assign({}, besuch, { zuerst: "2026-12-02" }));
+    await erwarte("Nutzung: zusätzliches Feld", 403, "PATCH", geraet, null, Object.assign({}, besuch, { name: "x" }));
+    await erwarte("Nutzung: unbekanntes System", 403, "PATCH", geraet, null, Object.assign({}, besuch, { system: "<b>" }));
+    await erwarte("Nutzung: Eintrag lesen", 403, "GET", geraet, a);
+    await erwarte("Nutzung: Liste ohne Freischaltung", 403, "GET", "nutzung", a);
+    await erwarte("Nutzung: sich selbst freischalten", 403, "PATCH", "leser/" + a.uid, a, { name: "x" });
+    await erwarte("Nutzung: Gerät löschen", 200, "DELETE", geraet, null);
   } finally {
     await status("DELETE", meiner, a);   // falls vorher etwas schiefging
+    await status("DELETE", geraet, null);
     await loescheKonto(a);
     await loescheKonto(b);
   }

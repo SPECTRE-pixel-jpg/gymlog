@@ -3,9 +3,10 @@
 // fb.aus = true: kein Netz; fb.status = 500: jede Firestore-Antwort ist dieser Fehler; fb.warte = Promise: Firestore antwortet auf Anfragen der Art fb.warteAuf erst danach
 const KOPF = { "access-control-allow-origin": "*" };
 const DOKUMENTE = "/v1/projects/test-projekt/databases/(default)/documents/staende/";
+const NUTZUNG = DOKUMENTE.replace("staende", "nutzung");
 
 function neuesFirebase() {
-  return { nummer: 0, staende: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, schreibStatus: null, tokenFehler: null, warte: null, warteAuf: "PATCH" };
+  return { nummer: 0, staende: new Map(), nutzung: new Map(), anfragen: [], konten: new Map(), aus: false, status: null, schreibStatus: null, tokenFehler: null, warte: null, warteAuf: "PATCH" };
 }
 
 async function richteFirebaseEin(context, fb) {
@@ -38,6 +39,15 @@ async function richteFirebaseEin(context, fb) {
     if (fb.warte && fb.warteAuf === req.method()) await fb.warte;
     if (fb.status) return fehler(route, fb.status, "TEST");
     if (fb.schreibStatus && req.method() === "PATCH") return fehler(route, fb.schreibStatus, "TEST");
+    if (url.pathname.startsWith(NUTZUNG)) {   // ohne Anmeldung schreiben und löschen, nie lesen
+      const nr = url.pathname.slice(NUTZUNG.length);
+      if (req.method() === "DELETE") { fb.nutzung.delete(nr); return antwort(route, 200, {}); }
+      if (req.method() !== "PATCH" || nr.length !== 22) return fehler(route, 403, "PERMISSION_DENIED");
+      const neu = req.postDataJSON().fields;
+      if (Object.keys(neu).sort().join() !== "browser,modus,system,version,zuerst,zuletzt") return fehler(route, 403, "PERMISSION_DENIED");
+      fb.nutzung.set(nr, neu);
+      return antwort(route, 200, { fields: neu });
+    }
     const ausweis = req.headers()["authorization"] || "";
     if (ausweis && !ausweis.startsWith("Bearer tok-")) return fehler(route, 401, "UNAUTHENTICATED");
     const uid = ausweis.replace("Bearer tok-", "");
