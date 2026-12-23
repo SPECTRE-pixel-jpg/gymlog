@@ -510,6 +510,7 @@
   .fortschritt-info { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
   .fortschritt-gewicht { flex-shrink: 0; font-size: calc(17 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .fortschritt-karte > .icon { width: 14px; height: 14px; color: var(--pfeil); stroke-width: 2.8; }
+  .fortschritt-muskeln { margin: -14px 4px 20px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .best-gross { margin: 0 0 12px; }
   .best-zeile { margin: 0; padding: 10px 0; font-size: calc(15 * var(--pt)); border-top: var(--linie) solid var(--rand); font-variant-numeric: tabular-nums; }
   .best-zeile.gedimmt { padding-bottom: 6px; }
@@ -619,6 +620,12 @@
   .chart-box { position: relative; height: 220px; }
   .chart-box canvas { max-width: 100%; }
   .chart-titel { margin: 16px 0 8px; padding-top: 14px; font-size: calc(15 * var(--pt)); font-weight: 600; border-top: var(--linie) solid var(--rand); }
+  #koerper-karte .best-gross, #graph-karte .best-gross { margin-bottom: 10px; }
+  .graph-wert { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .graph-wert .zyklus-klein { margin: 0; }
+  .graph-kopf { display: block; width: 100%; padding: 0; text-align: left; background: none; border: none; }
+  .graph-aktionen { display: flex; flex-wrap: wrap; justify-content: space-between; margin: 6px 0 -10px; }
+  .graph-aktionen .btn-klein { font-size: calc(15 * var(--pt)); }
   .chart-hinweis { margin: 0; padding: 16px 12px; text-align: center; font-size: calc(15 * var(--pt)); color: var(--gedimmt); background: var(--bg); border-radius: var(--r-klein); }
   .stat-ziel { display: block; margin-top: 4px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); text-wrap: balance; }
   .stat-plus { color: #248a3d; font-weight: 600; }
@@ -856,7 +863,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.20";
+const APP_VERSION = "0.21";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -1397,7 +1404,8 @@ const EN = {
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Übungsvideos und Detailseite
-  "Letzte Trainings": "Recent Workouts", "Alle {n} anzeigen": "Show all {n}", "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
+  "Letzte Trainings": "Recent Workouts", "Alle {n} anzeigen": "Show all {n}", "Übung als Diagramm anzeigen": "Show an exercise as a chart", "Andere Übung": "Change exercise", "{kg} seit {datum}": "{kg} since {datum}", "Ab 2 Einträgen siehst du hier eine Kurve.": "After 2 entries you’ll see a curve here.",
+  "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
   "Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)": "Exercise videos (CC BY-SA 4.0): adapted from Écorché by Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0)",
   "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
   // Einstellungen
@@ -1522,7 +1530,7 @@ function standardDaten() {
     aktiverSplitId: null,
     zyklen: [],     // Mesozyklen (Abschnitt 16b)
     gewichte: [],   // eingetragenes Körpergewicht: { datum, kg, auto? }, älteste zuerst, je Tag höchstens eins
-    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache() },
+    einstellungen: { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: handySprache(), graphUebung: null },
     laufend: null
   };
 }
@@ -1579,6 +1587,7 @@ function pruefeEinstellungen(roh, version) {
   if (FARBTHEMEN[roh.thema]) e.thema = roh.thema;
   if (FIGUREN[roh.figur]) e.figur = roh.figur;
   if (SPRACHEN[roh.sprache]) e.sprache = roh.sprache;
+  if (typeof roh.graphUebung === "string") e.graphUebung = roh.graphUebung;   // Übung, deren Diagramm immer im Fortschritt steht
   // Daten von vor Version 2 hatten die Standardwerte fest eingetragen: wer nie etwas geändert hat, bekommt leere Felder
   const unveraendert = EINSTELLUNGS_FELDER.every(f => e[f.key] === null || e[f.key] === STANDARD_EINSTELLUNGEN[f.key]);
   if (!(version >= 2) && unveraendert) EINSTELLUNGS_FELDER.forEach(f => { e[f.key] = null; });
@@ -3409,15 +3418,18 @@ function zeilenBildHtml(uebungId) {
 function zeigeFortschrittUebersicht() {
   const liste = trainierteUebungen();
   zerstoereChart("verlauf");
+  zerstoereChart("koerper");
+  zerstoereChart("graph");
   $("tab-fortschritt").innerHTML = `${titelZeileHtml(T("Fortschritt"))}<button class="btn-suche" data-aktion="suchen">${icon("suche")}${T("Übung suchen")}</button>` +
     (buddysVerfuegbar() ? `<div class="karte liste">${zeileHtml(' data-aktion="buddys"', "buddys", T("Buddys"), buddysAn() && buddys.liste.length > 0 ? String(buddys.liste.length) : "")}</div>` : "") +
-    (liste.length === 0 ? leerHtml("fortschritt", T("Noch keine Trainings. Trage dein erstes Training ein!"), `<button class="btn btn-akzent" data-aktion="nachtragen">${T("Training nachtragen")}</button>`)
+    (liste.length === 0 ? koerperKarteHtml() + leerHtml("fortschritt", T("Noch keine Trainings. Trage dein erstes Training ein!"), `<button class="btn btn-akzent" data-aktion="nachtragen">${T("Training nachtragen")}</button>`)
       // eine Liste wie in der Music-Mediathek: Name, darunter grau wie oft und wann, rechts die Bestleistung
-      : `${statistikKarteHtml()}<p class="abschnitt">${T("Deine Übungen")}</p><div class="karte liste">${liste.map(e =>
+      : `${statistikKarteHtml()}${koerperKarteHtml()}<div id="graph-platz">${graphKarteHtml()}</div><p class="abschnitt">${T("Deine Übungen")}</p><div class="karte liste">${liste.map(e =>
         `<button class="fortschritt-karte" data-aktion="detail" data-id="${escapeHtml(e.uebungId)}">${zeilenBildHtml(e.uebungId)}<span class="fortschritt-text"><span class="fortschritt-name">${escapeHtml(uebungsName(e.uebungId))}</span>` +
         `<span class="fortschritt-info">${T("{n}× trainiert · {datum}", { n: e.anzahl, datum: logDatumText(e.zuletzt) })}</span></span>` +
         `<span class="fortschritt-gewicht">${besteLeistungText(e.uebungId)}</span>${icon("pfeil")}</button>`).join("")}</div>`);
-  if (liste.length > 0) zeichneWochenChart();
+  if (liste.length > 0) { zeichneWochenChart(); zeichneGraphChart(); }
+  zeichneKoerperChart();
 }
 
 // Text für das höchste Gewicht: bei Körpergewichtsübungen das effektive Gewicht wie im Diagramm, dazu in Klammern das Zusatzgewicht
@@ -3461,6 +3473,8 @@ function zeigeUebungsFortschritt(uebungId) {
   fortschrittUebung = uebungId;
   fortschrittArt = "gewicht";
   zerstoereChart("wochen");
+  zerstoereChart("koerper");
+  zerstoereChart("graph");
   window.scrollTo(0, 0);
   const x = findeUebung(uebungId);
   $("tab-fortschritt").innerHTML = `<button class="zurueck" data-aktion="alle">${icon("zurueck")}${T("Fortschritt")}</button>` +
@@ -3483,6 +3497,9 @@ beiKlick("tab-fortschritt", {
   "buddys": () => oeffneBuddys(),
   "detail": d => zeigeUebungsFortschritt(d.id),
   "chart-art": d => { fortschrittArt = d.art; aktualisiereVerlaufChart(); },
+  "graph-waehlen": () => oeffneUebungsauswahl(setzeGraphUebung),
+  "graph-weg": () => setzeGraphUebung(null),
+  "graph-art": d => { graphArt = d.art; zeigeGraphKarte(); },
   "verlauf-alle": () => zeigeAlleTrainings("tab-fortschritt"),
   "alle": () => { fortschrittUebung = null; zeigeFortschritt(); window.scrollTo(0, 0); }
 });
@@ -4447,26 +4464,87 @@ function verlaufChartInhaltHtml(uebungId) {
   const anzahl = fortschrittsReihe(uebungId, "gewicht").werte.length;
   let html = karteKopfHtml("fortschritt-voll", T("Entwicklung"));
   if (anzahl < 2) return `${html}<p class="chart-hinweis">${T("Ab 2 Trainings siehst du hier eine Kurve.")}</p>`;
-  // baut einen Umschalt-Knopf (der aktive bekommt die Klasse aktiv)
-  const knopf = (art, text) => `<button data-aktion="chart-art" data-art="${art}" class="${fortschrittArt === art ? "aktiv" : ""}">${text}</button>`;
-  return `${html}<div class="segment">${knopf("gewicht", T("Gewicht"))}${knopf("1rm", T("1RM"))}${knopf("volumen", T("Volumen"))}</div>` +
-    chartBoxHtml("chart-verlauf", 220);
+  return html + chartArtHtml("chart-art", fortschrittArt) + chartBoxHtml("chart-verlauf", 220);
+}
+
+// Umschalter Gewicht, 1RM, Volumen über einem Diagramm (aktiv = die gewählte Art)
+function chartArtHtml(aktion, aktiv) {
+  const knopf = (art, text) => `<button data-aktion="${aktion}" data-art="${art}" class="${aktiv === art ? "aktiv" : ""}">${text}</button>`;
+  return `<div class="segment">${knopf("gewicht", T("Gewicht"))}${knopf("1rm", T("1RM"))}${knopf("volumen", T("Volumen"))}</div>`;
 }
 
 // Baut die Karte "Entwicklung"
 const verlaufChartKarteHtml = uebungId => `<div class="karte" id="chart-verlauf-karte">${verlaufChartInhaltHtml(uebungId)}</div>`;
 
 // Zeichnet das Liniendiagramm der offenen Übung
-function zeichneVerlaufChart(uebungId) {
-  if (!$("chart-verlauf")) return;
-  const r = fortschrittsReihe(uebungId, fortschrittArt);
+const zeichneVerlaufChart = uebungId => zeichneUebungsLinie("verlauf", "chart-verlauf", uebungId, fortschrittArt);
+
+// Zeichnet den Verlauf einer Übung als Linie in ein Canvas
+function zeichneUebungsLinie(name, canvasId, uebungId, art) {
+  if (!$(canvasId)) return;
+  const r = fortschrittsReihe(uebungId, art);
+  zeichneChart(name, canvasId, { type: "line", data: { labels: r.labels, datasets: [liniePunkte(r.werte)] }, options: chartOptionen(art === "volumen" ? T("kg Volumen") : "kg") });
+}
+
+// Aussehen einer Linie mit Fläche; bei vielen Werten ohne einzelne Punkte
+function liniePunkte(werte) {
   const orange = cssFarbe("--orange");
-  const einheit = fortschrittArt === "volumen" ? T("kg Volumen") : "kg";
-  zeichneChart("verlauf", "chart-verlauf", {
-    type: "line",
-    data: { labels: r.labels, datasets: [{ data: r.werte, borderColor: orange, backgroundColor: cssFarbe("--orange-weich"), fill: true, borderWidth: 2.5, tension: 0.3, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: orange, pointBorderColor: cssFarbe("--karte"), pointBorderWidth: 1.5 }] },
-    options: chartOptionen(einheit)
-  });
+  return { data: werte, clip: 6, borderColor: orange, backgroundColor: cssFarbe("--orange-weich"), fill: true, borderWidth: 2.5, tension: 0.3, pointRadius: werte.length > 40 ? 0 : 3.5, pointHoverRadius: 6, pointBackgroundColor: orange, pointBorderColor: cssFarbe("--karte"), pointBorderWidth: 1.5 };
+}
+
+let graphArt = "gewicht";   // Art des Diagramms der festen Übung: "gewicht", "1rm" oder "volumen"
+
+// Karte der Übung, deren Diagramm immer im Fortschritt steht; ohne gewählte Übung eine Zeile zum Auswählen
+function graphKarteHtml() {
+  const x = findeUebung(daten.einstellungen.graphUebung);
+  if (!x) return `<div class="karte liste">${zeileHtml(' data-aktion="graph-waehlen"', "fortschritt", T("Übung als Diagramm anzeigen"))}</div>`;
+  const werte = fortschrittsReihe(x.id, graphArt).werte;
+  const kurve = werte.length < 2 ? `<p class="chart-hinweis">${T("Ab 2 Trainings siehst du hier eine Kurve.")}</p>`
+    : `<p class="best-gross"><span class="wert-gross">${dezimal(letztes(werte))}</span> <span class="einheit">${graphArt === "volumen" ? T("kg Volumen") : "kg"}</span></p>` +
+      chartArtHtml("graph-art", graphArt) + chartBoxHtml("chart-graph", 180);
+  return `<div class="karte" id="graph-karte"><button class="graph-kopf" data-aktion="detail" data-id="${escapeHtml(x.id)}">${karteKopfHtml("fortschritt-voll", escapeHtml(nameVon(x)), "", true, "span")}</button>${kurve}` +
+    `<div class="graph-aktionen"><button class="btn-klein" data-aktion="graph-waehlen">${T("Andere Übung")}</button><button class="btn-klein t-gefahr" data-aktion="graph-weg">${T("Entfernen")}</button></div></div>`;
+}
+
+const zeichneGraphChart = () => zeichneUebungsLinie("graph", "chart-graph", daten.einstellungen.graphUebung, graphArt);
+
+// Zeichnet nur diese Karte neu, der Rest der Seite bleibt stehen
+function zeigeGraphKarte() {
+  zerstoereChart("graph");
+  $("graph-platz").innerHTML = graphKarteHtml();
+  zeichneGraphChart();
+}
+
+// Merkt sich die feste Übung (null = keine)
+function setzeGraphUebung(id) {
+  waehleEinstellung("graphUebung", id);
+  zeigeGraphKarte();
+}
+
+// Karte "Körpergewicht" im Fortschritt: aktuelles Gewicht, Veränderung seit dem ersten Eintrag und Kurve
+function koerperKarteHtml() {
+  const g = eigeneGewichte();
+  const kopf = karteKopfHtml("muskeln-voll", T("Körpergewicht"), g.length > 0 ? relativDatumText(letztes(g).datum) : "");
+  if (g.length < 2) return `<div class="karte" id="koerper-karte">${kopf}<p class="chart-hinweis">${T("Ab 2 Einträgen siehst du hier eine Kurve.")}</p></div>`;
+  const diff = Math.round((letztes(g).kg - g[0].kg) * 10) / 10;
+  const text = T("{kg} seit {datum}", { kg: `${diff > 0 ? "+" : diff < 0 ? "−" : "±"}${dezimal(Math.abs(diff))}\u00a0kg`, datum: datumKurz(g[0].datum) });
+  return `<div class="karte" id="koerper-karte">${kopf}<p class="best-gross graph-wert"><span><span class="wert-gross">${dezimal(letztes(g).kg)}</span> <span class="einheit">kg</span></span><span class="gedimmt zyklus-klein">${text}</span></p>` +
+    `${chartBoxHtml("chart-koerper", 170)}</div>`;
+}
+
+// Zeichnet die Gewichtskurve; die Abstände entsprechen den Tagen zwischen den Einträgen
+function zeichneKoerperChart() {
+  if (!$("chart-koerper")) return;
+  const g = eigeneGewichte();
+  const tag = datum => Math.round((datumAlsDate(datum) - datumAlsDate(g[0].datum)) / 86400000);
+  const text = n => datumOhneJahr(datumPlusTage(g[0].datum, n));
+  const optionen = chartOptionen("kg");
+  Object.assign(optionen.scales.x, { type: "linear", min: 0, max: tag(letztes(g).datum) });
+  optionen.scales.x.ticks.callback = n => Number.isInteger(n) ? text(n) : "";
+  optionen.scales.x.ticks.maxTicksLimit = 6;
+  optionen.scales.y.ticks.precision = undefined;   // hier sind halbe Kilo wichtig
+  optionen.plugins.tooltip.callbacks.title = k => text(k[0].parsed.x);
+  zeichneChart("koerper", "chart-koerper", { type: "line", data: { datasets: [liniePunkte(g.map(e => ({ x: tag(e.datum), y: e.kg })))] }, options: optionen });
 }
 
 // Zeichnet die Karte nach dem Umschalten (Gewicht, 1RM, Volumen) neu, ohne den Rest der Seite anzufassen

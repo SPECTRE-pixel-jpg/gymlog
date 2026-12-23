@@ -39,13 +39,13 @@ test("einstellungen-leer-neu", async (page) => {
 test("einstellungen-migration-alt", async (page) => {
   // alte Daten mit den fest eingetragenen Standardwerten: werden leer
   await ladeMit(page, { version: 1, trainings: [], einstellungen: { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90 } });
-  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: "de" });
+  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: null, satzZiel: null, wochenZiel: null, pauseSek: null, thema: "original", figur: "mann", sprache: "de", graphUebung: null });
   // wer etwas geändert hat, behält alles
   await ladeMit(page, { version: 1, trainings: [], einstellungen: { koerpergewicht: 80, satzZiel: 10, wochenZiel: 3, pauseSek: 90 } });
-  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: 80, satzZiel: 10, wochenZiel: 3, pauseSek: 90, thema: "original", figur: "mann", sprache: "de" });
+  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: 80, satzZiel: 10, wochenZiel: 3, pauseSek: 90, thema: "original", figur: "mann", sprache: "de", graphUebung: null });
   // ab Version 2 sind eingetragene Standardwerte bewusst gesetzt und bleiben
   await ladeMit(page, { version: 2, trainings: [], einstellungen: { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90, thema: "salbei" } });
-  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90, thema: "salbei", figur: "mann", sprache: "de" });
+  assert.deepStrictEqual(await page.evaluate(() => daten.einstellungen), { koerpergewicht: 75, satzZiel: 10, wochenZiel: 3, pauseSek: 90, thema: "salbei", figur: "mann", sprache: "de", graphUebung: null });
 });
 
 test("einstellungen-teilweise-leer", async (page) => {
