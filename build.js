@@ -170,18 +170,24 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   console.log(`Offline-App gebaut: docs/ (${liste.length} Dateien, ${videos.length} Videos, Version ${version})`);
 }
 
-// Kopiert die Übungsvideos und Vorschaubilder mit einer Prüfsumme im Namen (geändertes Video = neuer Name) und trägt die Namen in die App ein
+// Kopiert Übungsvideos, Vorschaubilder und Muskelbilder mit einer Prüfsumme im Namen (geänderte Datei = neuer Name) und trägt die Namen in die App ein
 function setzeMedienEin(html) {
-  const zeile = html.match(/^const MEDIEN = (.*);$/m);
-  if (!zeile) throw new Error("Build: Zeile const MEDIEN fehlt in gym-app.html");
-  const medien = Object.entries(JSON.parse(zeile[1])).map(([id, dateien]) => [id, dateien.map((d) => {
-    const inhalt = fs.readFileSync(path.join(WURZEL, d));
-    const endung = path.extname(d);
-    const neu = `uebungen/${path.basename(d, endung)}-${crypto.createHash("sha256").update(inhalt).digest("hex").slice(0, 8)}${endung}`;
-    kopiere(path.join(WURZEL, d), path.join(ZIEL, neu));
-    return neu;
-  })]);
-  return ersetze(html, zeile[0], `const MEDIEN = ${JSON.stringify(Object.fromEntries(medien))};`);
+  for (const name of ["MEDIEN", "MUSKEL_BILDER"]) {
+    const zeile = html.match(new RegExp(`^const ${name} = (.*);$`, "m"));
+    if (!zeile) throw new Error(`Build: Zeile const ${name} fehlt in gym-app.html`);
+    const neu = Object.entries(JSON.parse(zeile[1])).map(([id, dateien]) => [id, dateien.map(kopiereMitPruefsumme)]);
+    html = ersetze(html, zeile[0], `const ${name} = ${JSON.stringify(Object.fromEntries(neu))};`);
+  }
+  return html;
+}
+
+// Kopiert eine Datei aus medien/ nach docs/uebungen/ und gibt ihren neuen Pfad zurück
+function kopiereMitPruefsumme(datei) {
+  const endung = path.extname(datei);
+  const summe = crypto.createHash("sha256").update(fs.readFileSync(path.join(WURZEL, datei))).digest("hex").slice(0, 8);
+  const neu = `uebungen/${path.basename(datei, endung)}-${summe}${endung}`;
+  kopiere(path.join(WURZEL, datei), path.join(ZIEL, neu));
+  return neu;
 }
 
 // Alle Dateien eines Ordners (rekursiv)

@@ -295,7 +295,7 @@ test("wdh-je-gewicht-als-chips", async (page) => {
   await lege(page, [["a", "2026-12-01", bank([[8, 60], [5, 65]])]]);
   await page.click('nav.leiste [data-tab="fortschritt"]');
   await page.click("#tab-fortschritt .fortschritt-karte");
-  const chips = await page.$$eval("#tab-fortschritt .karte:first-of-type .log-chip", (c) => c.map((x) => x.textContent));
+  const chips = await page.$$eval("#tab-fortschritt .best-chips .log-chip", (c) => c.map((x) => x.textContent));
   assert.deepStrictEqual(chips, ["65\u00a0kg: 5 Wdh", "60\u00a0kg: 8 Wdh"]);
 });
 

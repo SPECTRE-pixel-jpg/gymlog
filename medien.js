@@ -1,5 +1,6 @@
 // Übernimmt fertige Übungsvideos aus dem Nachbarordner gymlog-animation und macht die Vorschaubilder.
 // Aufruf: node medien.js latzug curls …   (Namen wie in gymlog-animation/bilder/videos; ohne Namen wird nur die Liste neu geschrieben)
+// Mit --muskeln werden zusätzlich die 15 Muskelbilder aus gymlog-animation/bilder/muskeln übernommen (muskel-<name>.webp).
 // Danach steht in gym-app.html in der Zeile "const MEDIEN", welche Übung ein Video hat.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -9,8 +10,10 @@ const MEDIEN = path.join(__dirname, "medien");
 const APP = path.join(__dirname, "gym-app.html");
 const KENNUNG = { kniebeuge: "kniebeugen", klimmzug: "klimmzuege", curls: "bizepscurls" };   // Dateien, die anders heißen als die Übung in der App
 
-// Verkleinert das erste Bild des Videos auf 360 x 360 (WebP), in Schritten, damit es scharf bleibt
-const verkleinere = (page, png) => page.evaluate(async png => {
+const MUSKELBILDER = ["brust", "lat", "trap", "ruecken", "dv", "ds", "dh", "biz", "triz", "ua", "bauch", "quad", "ham", "glut", "wade"];
+
+// Verkleinert ein Bild auf groesse x groesse (WebP), in Schritten, damit es scharf bleibt
+const verkleinere = (page, datei, groesse) => page.evaluate(async ({ png, groesse }) => {
   let quelle = new Image();
   quelle.src = "data:image/png;base64," + png;
   await quelle.decode();
@@ -22,23 +25,24 @@ const verkleinere = (page, png) => page.evaluate(async png => {
     stift.drawImage(von, 0, 0, g, g);
     return c;
   };
-  while (quelle.width / 2 >= 360) quelle = male(quelle, quelle.width / 2);
-  return male(quelle, 360).toDataURL("image/webp", 0.8).split(",")[1];
-}, png);
+  while (quelle.width / 2 >= groesse) quelle = male(quelle, quelle.width / 2);
+  return male(quelle, groesse).toDataURL("image/webp", 0.8).split(",")[1];
+}, { png: fs.readFileSync(datei).toString("base64"), groesse }).then(webp => Buffer.from(webp, "base64"));
 
 (async () => {
   fs.mkdirSync(MEDIEN, { recursive: true });
-  const namen = process.argv.slice(2);
-  if (namen.length > 0) {
+  const muskeln = process.argv.includes("--muskeln");
+  const namen = process.argv.slice(2).filter(n => n !== "--muskeln");
+  if (namen.length > 0 || muskeln) {
     const { chromium } = require("playwright");
     const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || "chrome" });
     const page = await browser.newPage();
     for (const name of namen) {
       const ziel = path.join(MEDIEN, KENNUNG[name] || name);
-      const webp = await verkleinere(page, fs.readFileSync(path.join(BILDER, "anim_" + name, "bild_000.png")).toString("base64"));
-      fs.writeFileSync(ziel + ".webp", Buffer.from(webp, "base64"));
+      fs.writeFileSync(ziel + ".webp", await verkleinere(page, path.join(BILDER, "anim_" + name, "bild_000.png"), 360));
       fs.copyFileSync(path.join(BILDER, "videos", name + ".mp4"), ziel + ".mp4");
     }
+    for (const m of muskeln ? MUSKELBILDER : []) fs.writeFileSync(path.join(MEDIEN, `muskel-${m}.webp`), await verkleinere(page, path.join(BILDER, "muskeln", m + ".png"), 240));
     await browser.close();
   }
   const ids = fs.readdirSync(MEDIEN).filter(d => d.endsWith(".mp4")).map(d => d.slice(0, -4)).sort();

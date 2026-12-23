@@ -127,14 +127,14 @@ test("info-video-ohne-echtes-internet", async (page, url, context, lage) => {
   await page.goto(url);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => 0));
   await page.evaluate(() => oeffneUebungsInfo("latzug"));
-  await page.waitForSelector("#info-hinweis", { state: "visible" });
-  assert.strictEqual(await page.textContent("#info-hinweis"), "Video braucht einmal Internet");
+  await page.waitForSelector("#uebung-info .info-hinweis", { state: "visible" });
+  assert.strictEqual(await page.textContent("#uebung-info .info-hinweis"), "Video braucht einmal Internet");
   assert.strictEqual(await page.evaluate(() => navigator.onLine), true);
   lage.stoerung = () => null;
   // Internet wieder da: von selbst weiter, bei "Bewegung reduzieren" aber erst auf Antippen
   await page.waitForSelector('button[aria-label="Video abspielen"]', { state: "visible" });
   await page.waitForFunction(() => document.querySelector("#uebung-info video").readyState >= 2);
-  assert.strictEqual(await page.isVisible("#info-hinweis"), false);
+  assert.strictEqual(await page.isVisible("#uebung-info .info-hinweis"), false);
   assert.strictEqual(await page.$eval("#uebung-info video", v => v.paused), true);
   await page.click('button[aria-label="Video abspielen"]');
   await page.waitForFunction(() => document.querySelector("#uebung-info video").currentTime > 0.1);
@@ -146,7 +146,7 @@ test("info-video-format", async (page, url) => {
   await page.evaluate(() => { MEDIEN.latzug[1] = MEDIEN.latzug[0]; window.fehler = 0; oeffneUebungsInfo("latzug"); document.querySelector("#uebung-info video").addEventListener("error", () => window.fehler++); });
   await page.waitForTimeout(2500);
   assert.ok(await page.evaluate(() => window.fehler >= 1 && window.fehler <= 2));
-  assert.strictEqual(await page.isVisible("#info-hinweis"), false);
+  assert.strictEqual(await page.isVisible("#uebung-info .info-hinweis"), false);
   assert.strictEqual(await page.isVisible('button[aria-label="Video abspielen"]'), false);
 });
 

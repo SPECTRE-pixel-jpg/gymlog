@@ -117,15 +117,15 @@ test("info-mit-video", async (page) => {
   const v = await page.$eval("#uebung-info video", e => ({ muted: e.muted, loop: e.loop, inline: e.playsInline, poster: e.getAttribute("poster"), src: e.getAttribute("src") }));
   assert.deepStrictEqual(v, { muted: true, loop: true, inline: true, poster: "medien/schraegbank.webp", src: "medien/schraegbank.mp4" });
   await page.waitForFunction(() => document.querySelector("#uebung-info video").currentTime > 0.1);
-  const text = await page.textContent("#info-muskeln");
+  const text = await page.textContent("#uebung-info .info-karte");
   assert.ok(text.includes("Hauptmuskel") && text.includes("Hilft mit") && text.includes("Brust"), text);
 });
 
 test("info-ohne-video", async (page) => {
   await info(page, "nackenbeugen");
   assert.strictEqual(await page.locator("#uebung-info video").count(), 0);
-  assert.strictEqual(await page.locator("#info-muskeln.gross svg.figur").count(), 2);
-  assert.ok(!(await page.textContent("#info-muskeln")).includes("Hilft mit"));
+  assert.strictEqual(await page.locator("#uebung-info .info-karte.gross svg.figur").count(), 2);
+  assert.ok(!(await page.textContent("#uebung-info .info-karte")).includes("Hilft mit"));
 });
 
 test("info-bestleistungen", async (page) => {

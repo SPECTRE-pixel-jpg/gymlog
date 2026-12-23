@@ -286,13 +286,13 @@
   .info-video video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
   .info-abspielen { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; color: #111114; background: none; border: none; }
   .info-abspielen .icon { width: 68px; height: 68px; padding: 20px; background: rgba(255, 255, 255, 0.86); border-radius: var(--r-pille); }
-  .info-abspielen[hidden], #info-hinweis[hidden] { display: none; }
-  #info-hinweis { margin: -4px auto 16px; text-align: center; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
+  .info-abspielen[hidden], .info-hinweis[hidden], .verlauf-eintrag[hidden] { display: none; }
+  .info-hinweis { margin: -4px auto 16px; text-align: center; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
   .info-muskeln { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .info-figuren { display: flex; gap: 8px; }
   .info-figuren svg.figur { width: auto; height: 118px; }
-  #info-muskeln.gross .info-figuren { justify-content: center; gap: 28px; width: 100%; }
-  #info-muskeln.gross .info-figuren svg.figur { height: 240px; }
+  .info-karte.gross .info-figuren { justify-content: center; gap: 28px; width: 100%; }
+  .info-karte.gross .info-figuren svg.figur { height: 240px; }
   .info-muskeln dl { flex: 1; min-width: 130px; margin: 0; }
   .info-muskeln dt { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .info-muskeln dd { margin: 0 0 10px; overflow-wrap: break-word; }
@@ -501,14 +501,14 @@
   .btn-suche { display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; height: 38px; margin: -6px 0 18px; padding: 0 10px; font-size: calc(17 * var(--pt)); font-weight: 400; color: var(--gedimmt); background: var(--fuellung); border: none; border-radius: 10px; }
   .btn-suche .icon { width: 18px; height: 18px; stroke-width: 2.2; }
   .fortschritt-karte { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 62px; padding: 10px 16px; text-align: left; color: var(--text); background: none; border: none; }
-  .fortschritt-karte + .fortschritt-karte::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
+  .fortschritt-karte .vorschau { margin: -2px 2px -2px -4px; }
+  .fortschritt-karte + .fortschritt-karte::before { content: ""; position: absolute; top: 0; left: 84px; right: 0; border-top: var(--linie) solid var(--rand); }
   button.fortschritt-karte:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .fortschritt-text { flex: 1; min-width: 0; }
   .fortschritt-name { display: block; font-size: calc(17 * var(--pt)); overflow-wrap: break-word; hyphens: auto; }
   .fortschritt-info { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
   .fortschritt-gewicht { flex-shrink: 0; font-size: calc(17 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
-  .fortschritt-karte .icon { width: 14px; height: 14px; color: var(--pfeil); stroke-width: 2.8; }
-  .fortschritt-muskeln { margin: -14px 4px 20px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
+  .fortschritt-karte > .icon { width: 14px; height: 14px; color: var(--pfeil); stroke-width: 2.8; }
   .best-gross { margin: 0 0 12px; }
   .best-zeile { margin: 0; padding: 10px 0; font-size: calc(15 * var(--pt)); border-top: var(--linie) solid var(--rand); font-variant-numeric: tabular-nums; }
   .best-zeile.gedimmt { padding-bottom: 6px; }
@@ -556,12 +556,16 @@
   .log-karte .muskel-chips { margin: 4px 0 10px; }
   .log-karte .muskel-tag { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .log-karte .muskel-tag b { font-weight: 600; color: var(--gedimmt); }
-  .muskel-zeile { padding: 10px 0 12px; border-top: var(--linie) solid var(--rand); border-radius: 0; transition: background-color 0.4s, box-shadow 0.4s; }
+  .muskel-zeile { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: var(--linie) solid var(--rand); border-radius: 0; transition: background-color 0.4s, box-shadow 0.4s; }
+  .muskel-bild { display: grid; place-items: center; width: 84px; height: 84px; flex-shrink: 0; overflow: hidden; background: var(--fuellung); border-radius: 14px; }
+  .muskel-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .muskel-bild svg.figur { width: auto; height: 88%; }
+  .muskel-text { flex: 1; min-width: 0; }
   .muskel-zeile:first-child { border-top: none; padding-top: 2px; }
-  .muskel-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin-bottom: 8px; }
-  .muskel-name { font-size: calc(17 * var(--pt)); font-weight: 600; }
-  .muskel-wert { font-size: calc(14 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
-  .muskel-balken { height: 6px; }
+  .muskel-kopf { margin-bottom: 9px; }
+  .muskel-name { display: block; overflow-wrap: anywhere; hyphens: auto; font-size: calc(17 * var(--pt)); font-weight: 600; }
+  .muskel-wert { display: block; margin-top: 1px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .muskel-balken { height: 8px; }
   .muskel-zeile.hervor { background: var(--orange-weich); box-shadow: 0 0 0 8px var(--orange-weich); border-radius: 4px; }
 
   /* ===== L. Splits und Split-Editor ===== */
@@ -586,6 +590,7 @@
   .split-tag { margin-bottom: 12px; padding: 0; overflow: hidden; background: var(--karte); border-radius: var(--r-karte); }
   .split-tag .feld { min-height: 52px; font-weight: 600; border-bottom: var(--linie) solid var(--rand); border-radius: 0; }
   .split-uebung { position: relative; display: flex; align-items: center; gap: 0; min-height: 48px; padding: 0 4px 0 16px; }
+  .split-uebung .vorschau { width: 48px; height: 48px; margin: 6px 12px 6px -4px; color: var(--pfeil); background: var(--fuellung); }
   .split-uebung + .split-uebung::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
   .split-uebung-name { flex: 1; min-width: 0; font-size: calc(17 * var(--pt)); overflow-wrap: break-word; hyphens: auto; }
   .split-uebung button { display: grid; place-items: center; width: 40px; height: 44px; flex-shrink: 0; padding: 0; color: var(--akzent); background: none; border: none; }
@@ -850,7 +855,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.18";
+const APP_VERSION = "0.19";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -870,6 +875,9 @@ const MEDIEN = {"adduktoren":["medien/adduktoren.webp","medien/adduktoren.mp4"],
 const GLEICHES_VIDEO = { "kniebeugen-pause": "kniebeugen", "bankdruecken-pause": "bankdruecken" };
 // Eigene Übungen mit genau diesem Namen (klein geschrieben) bekommen ebenfalls ein Video
 const VIDEO_FUER_NAMEN = { "breites rudern": "breites-rudern", "katana extensions": "katana-extensions" };
+
+// Ein Bild je Muskel, auf dem nur er rot ist (für die Liste "Effektive Sätze")
+const MUSKEL_BILDER = {"Brust":["medien/muskel-brust.webp"],"Rücken (Lat)":["medien/muskel-lat.webp"],"Nacken/Trapez":["medien/muskel-trap.webp"],"Unterer Rücken":["medien/muskel-ruecken.webp"],"Schulter vorne":["medien/muskel-dv.webp"],"Schulter seitlich":["medien/muskel-ds.webp"],"Schulter hinten":["medien/muskel-dh.webp"],"Bizeps":["medien/muskel-biz.webp"],"Trizeps":["medien/muskel-triz.webp"],"Unterarme":["medien/muskel-ua.webp"],"Bauch":["medien/muskel-bauch.webp"],"Beine vorne":["medien/muskel-quad.webp"],"Beine hinten":["medien/muskel-ham.webp"],"Po":["medien/muskel-glut.webp"],"Waden":["medien/muskel-wade.webp"]};
 
 // Vorschaubild und Video einer Übung oder null
 function medienVon(x) {
@@ -1354,7 +1362,7 @@ const EN = {
   // Fortschritt
   "Noch keine Trainings. Trage dein erstes Training ein!": "No workouts yet. Log your first one!", "Deine Übungen": "Your Exercises", "{n}× trainiert · {datum}": "Done {n}× · {datum}",
   "Noch keine Einträge für diese Übung.": "No entries for this exercise yet.", "Bestleistungen": "Personal Bests", "Höchstes Gewicht: ": "Highest weight: ", "Bestes 1RM: ": "Best 1RM: ", "Wiederholungen je Gewicht": "Reps per weight",
-  "Verlauf": "History", "Rekord": "Record", "Entwicklung": "Trend", "Ab 2 Trainings siehst du hier eine Kurve.": "After 2 workouts you’ll see a curve here.", "kg Volumen": "kg volume",
+  "Rekord": "Record", "Entwicklung": "Trend", "Ab 2 Trainings siehst du hier eine Kurve.": "After 2 workouts you’ll see a curve here.", "kg Volumen": "kg volume",
   "Diagramm braucht Internet beim Öffnen der App.": "The chart needs internet when opening the app.", "Statistik": "Stats", "{n} Wochen": "{n} weeks", "Serie": "Week streak", "Volumen diese Woche": "Volume this week",
   "{prozent} zur Vorwoche": "{prozent} vs. last week", "Trainings pro Woche": "Workouts per week",
   // Muskeln
@@ -1388,7 +1396,7 @@ const EN = {
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Übungsvideos und Detailseite
-  "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
+  "Letzte Trainings": "Recent Workouts", "Alle {n} anzeigen": "Show all {n}", "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
   "Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)": "Exercise videos (CC BY-SA 4.0): adapted from Écorché by Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0)",
   "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
   // Einstellungen
@@ -2142,6 +2150,7 @@ function zeigeTab(name) {
     void bereich.offsetWidth;
     bereich.classList.add("einblenden");
   }
+  if (name !== "fortschritt") $("tab-fortschritt").querySelector("video")?.pause();   // läuft sonst unsichtbar weiter
   if (name === "einstellungen" && TAB_TITEL[vorher]) einstellungenVon = vorher;   // für den Zurück-Knopf
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("sichtbar", b.id === "tab-" + name));
   document.querySelectorAll("nav.leiste button").forEach(b => b.classList.toggle("aktiv", b.dataset.tab === name));
@@ -2466,10 +2475,12 @@ const uebungsStaerken = x => Object.fromEntries(x.hilfs.map(m => [m, 0.35]).conc
 // Muskelfigur einer Übung von der Seite, auf der ihr Hauptmuskel liegt (ohne Figur-Bibliothek ein Symbol)
 const vorschauFigurHtml = x => figurSvg(MUSKELN_HINTEN.includes(x.haupt[0]) ? "hinten" : "vorne", uebungsStaerken(x), "klein") || icon("muskeln-voll");
 
-// Vorschaubild als Knopf zur Detailseite; ohne Video die Muskelfigur (spaeter = true: sie wird erst gezeichnet, wenn sie ins Bild kommt)
+// Vorschaubild als Knopf zur Detailseite; ohne Video die Muskelfigur (spaeter = true: sie wird erst gezeichnet, wenn sie ins Bild kommt;
+// spaeter = "bild": nur das Bild ohne eigenen Knopf, für Zeilen, die selbst ein Knopf sind)
 function vorschauHtml(x, spaeter) {
   const medien = medienVon(x);
   const inhalt = medien ? `<img src="${medien.bild}" alt="" loading="lazy" decoding="async">` : spaeter ? "" : vorschauFigurHtml(x);
+  if (spaeter === "bild") return `<span class="vorschau" data-id="${escapeHtml(x.id)}">${medien ? inhalt : vorschauFigurHtml(x)}</span>`;
   const text = T(medien ? "{name}: Video und Details" : "{name}: Details", { name: nameVon(x) });
   return `<button class="vorschau${inhalt === "" ? " leer-figur" : ""}" data-aktion="uebung-info" data-id="${escapeHtml(x.id)}" aria-label="${escapeHtml(text)}">${inhalt}</button>`;
 }
@@ -2495,15 +2506,19 @@ function zeichneVorschauFigur(vorschau) {
 // Lässt sich ein Vorschaubild nicht laden, kommt die Muskelfigur (Bildfehler steigen nicht auf, deshalb true)
 document.addEventListener("error", e => {
   if (e.target.matches?.(".vorschau img")) zeichneVorschauFigur(e.target.parentElement);
+  if (e.target.matches?.(".muskel-bild img")) {
+    const muskel = e.target.closest("[data-muskel]").dataset.muskel;
+    e.target.parentElement.innerHTML = figurSvg(MUSKELN_HINTEN.includes(muskel) ? "hinten" : "vorne", { [muskel]: 1 }, "klein");
+  }
 }, true);
 
 let infoVorher = null;   // Vorschaubild, das vor dem Öffnen der Detailseite den Fokus hatte
 
 // Karte "Muskeln" der Detailseite; ohne Video ist die Figur groß
-function infoMuskelnHtml(x, gross) {
+function infoMuskelnHtml(x) {
   const zeile = (titel, muskeln) => muskeln.length === 0 ? "" : `<dt>${titel}</dt><dd>${escapeHtml(muskeln.map(m => T(m)).join(", "))}</dd>`;
   const figuren = ["vorne", "hinten"].map(seite => figurSvg(seite, uebungsStaerken(x), "klein")).join("");
-  return `<div class="karte${gross ? " gross" : ""}" id="info-muskeln">${karteKopfHtml("muskeln-voll", T("Muskeln"))}<div class="info-muskeln">${figuren ? `<div class="info-figuren">${figuren}</div>` : ""}` +
+  return `<div class="karte info-karte${medienVon(x) ? "" : " gross"}" >${karteKopfHtml("muskeln-voll", T("Muskeln"))}<div class="info-muskeln">${figuren ? `<div class="info-figuren">${figuren}</div>` : ""}` +
     `<dl>${zeile(T(x.haupt.length === 1 ? "Hauptmuskel" : "Hauptmuskeln"), x.haupt)}${zeile(T("Hilft mit"), x.hilfs)}</dl></div></div>`;
 }
 
@@ -2511,63 +2526,56 @@ function infoMuskelnHtml(x, gross) {
 function oeffneUebungsInfo(id) {
   const x = findeUebung(id);
   if (!x) return;
-  const medien = medienVon(x);
   const vorher = document.activeElement;
   infoVorher = vorher.matches(".vorschau") ? vorher : null;   // nie zurück ins Suchfeld, sonst klappt die Tastatur auf
   $("uebung-info").innerHTML = `<button class="zurueck" id="info-zurueck" data-aktion="zurueck">${icon("zurueck")}${T("Zurück")}</button><h2 class="detail-titel" id="info-titel" tabindex="-1">${escapeHtml(nameVon(x))}</h2>` +
-    (medien ? `<div class="info-video"><video src="${medien.video}" poster="${medien.bild}" muted loop playsinline preload="auto" aria-hidden="true"></video>` +
-      `<button class="info-abspielen" data-aktion="abspielen" aria-label="${T("Video abspielen")}" hidden>${icon("play")}</button></div><p id="info-hinweis" role="status" hidden>${T("Video braucht einmal Internet")}</p>` : "") +
-    infoMuskelnHtml(x, !medien) + (bestleistungen(id) === null ? "" : bestleistungenHtml(id));
+    uebungsVideoHtml(x) + infoMuskelnHtml(x) + verlaufHtml(id) + (bestleistungen(id) === null ? "" : bestleistungenHtml(id));
   $("uebung-info").classList.add("offen");
   $("uebung-info").scrollTop = 0;
   $("info-titel").focus({ preventScroll: true });   // Vorlesehilfen beginnen beim Namen
-  if (medien) richteInfoVideoEin();
+  richteVideoEin($("uebung-info"));
 }
 
-// Startet das Video der Detailseite und kümmert sich um Fehler
-function richteInfoVideoEin() {
-  const video = infoVideo();
-  video.addEventListener("error", () => { if (video.isConnected) versucheVideoErneut(video); });
-  video.addEventListener("playing", () => {
+// Video einer Übung mit Abspielknopf und Hinweis (leer, wenn es keins gibt); danach richteVideoEin aufrufen
+function uebungsVideoHtml(x) {
+  const medien = medienVon(x);
+  return medien === null ? "" : `<div class="info-video"><video src="${medien.video}" poster="${medien.bild}" muted loop playsinline preload="auto" aria-hidden="true"></video>` +
+    `<button class="info-abspielen" aria-label="${T("Video abspielen")}" hidden>${icon("play")}</button></div><p class="info-hinweis" role="status" hidden>${T("Video braucht einmal Internet")}</p>`;
+}
+
+// Startet das Video in einem Bereich (Detailseite oder Fortschritt) und kümmert sich um Fehler
+function richteVideoEin(bereich) {
+  const video = bereich.querySelector("video");
+  if (!video) return;
+  const knopf = bereich.querySelector(".info-abspielen");
+  const hinweis = bereich.querySelector(".info-hinweis");
+  // Spielt ab; verbietet das Gerät den Selbststart (Stromsparmodus), erscheint der Abspielknopf
+  const spiele = () => video.play().catch(e => { if (e.name === "NotAllowedError") knopf.hidden = false; });
+  // Von selbst, bei "Bewegung reduzieren" erst auf Antippen
+  const starte = () => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) knopf.hidden = false; else spiele(); };
+  let neuGestartet = false;
+  // Nach einem Fehler: Kommt die Datei nicht an, fehlt das Internet (navigator.onLine merkt das nicht immer), dann Hinweis und alle 4 s ein
+  // neuer Versuch. Kommt sie an, wird das Video einmal neu gestartet; geht es dann noch nicht, kann das Gerät das Format nicht und das Bild bleibt.
+  const versucheErneut = async () => {
     if (!video.isConnected) return;   // Seite inzwischen geschlossen
-    zeigeAbspielen(false);
-    $("info-hinweis").hidden = true;
-  });
-  starteInfoVideo();
-}
-
-// Spielt das Video von selbst ab, bei "Bewegung reduzieren" erst auf Antippen
-function starteInfoVideo() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) zeigeAbspielen(true);
-  else spieleInfoVideo();
-}
-
-// Nach einem Fehler: Kommt die Datei nicht an, fehlt das Internet (navigator.onLine merkt das nicht immer), dann Hinweis und alle 4 s ein
-// neuer Versuch. Kommt sie an, wird das Video einmal neu gestartet; geht es dann noch nicht, kann das Gerät das Format nicht und das Bild bleibt.
-async function versucheVideoErneut(video) {
-  zeigeAbspielen(false);
-  let da = false;
-  try {
-    const antwort = await fetch(video.src);
-    await antwort.arrayBuffer();
-    da = antwort.ok;
-  } catch (e) { /* kein Netz */ }
-  if (!video.isConnected) return;
-  $("info-hinweis").hidden = da;
-  if (!da) { setTimeout(() => { if (video.isConnected) versucheVideoErneut(video); }, 4000); return; }
-  if (video.dataset.neuversuch) return;
-  video.dataset.neuversuch = "1";
-  video.load();
-  starteInfoVideo();
-}
-
-const infoVideo = () => document.querySelector("#uebung-info video");
-const zeigeAbspielen = sichtbar => { document.querySelector(".info-abspielen").hidden = !sichtbar; };
-
-// Spielt das Video ab; verbietet das Gerät den Selbststart, erscheint der Abspielknopf
-function spieleInfoVideo() {
-  const video = infoVideo();
-  video.play().catch(e => { if (e.name === "NotAllowedError" && video.isConnected) zeigeAbspielen(true); });
+    knopf.hidden = true;
+    let da = false;
+    try {
+      const antwort = await fetch(video.src);
+      await antwort.arrayBuffer();
+      da = antwort.ok;
+    } catch (e) { /* kein Netz */ }
+    hinweis.hidden = da;
+    if (!da) { setTimeout(versucheErneut, 4000); return; }
+    if (neuGestartet || !video.isConnected) return;
+    neuGestartet = true;
+    video.load();
+    starte();
+  };
+  knopf.addEventListener("click", spiele);
+  video.addEventListener("playing", () => { knopf.hidden = hinweis.hidden = true; });
+  video.addEventListener("error", versucheErneut);
+  starte();
 }
 
 // Schließt die Detailseite; das Video wird dabei entfernt und hört auf
@@ -2578,7 +2586,7 @@ function schliesseUebungsInfo() {
   infoVorher = null;
 }
 
-beiKlick("uebung-info", { "zurueck": schliesseUebungsInfo, "abspielen": spieleInfoVideo });
+beiKlick("uebung-info", { "zurueck": schliesseUebungsInfo, "verlauf-alle": () => zeigeAlleTrainings("uebung-info") });
 
 // ---------------------------------------------------------------------
 // Eigene Übungen: Prüfen, Speichern, Löschen (Logik) und Formular
@@ -3391,6 +3399,12 @@ function besteLeistungText(uebungId) {
   return x?.koerpergewicht && b.gewicht.kg === 0 ? T("{n} Wdh", { n: Math.max(...b.wdhJeGewicht.map(g => g.wdh)) }) : gewichtText(x, b.gewicht.kg);
 }
 
+// Bild am Anfang einer Zeile (eine gelöschte Übung bekommt nur das Symbol)
+function zeilenBildHtml(uebungId) {
+  const x = findeUebung(uebungId);
+  return x ? vorschauHtml(x, "bild") : `<span class="vorschau">${icon("muskeln-voll")}</span>`;
+}
+
 // Zeichnet die Übersicht: Suche und eine Karte je trainierter Übung
 function zeigeFortschrittUebersicht() {
   const liste = trainierteUebungen();
@@ -3400,7 +3414,7 @@ function zeigeFortschrittUebersicht() {
     (liste.length === 0 ? leerHtml("fortschritt", T("Noch keine Trainings. Trage dein erstes Training ein!"), `<button class="btn btn-akzent" data-aktion="nachtragen">${T("Training nachtragen")}</button>`)
       // eine Liste wie in der Music-Mediathek: Name, darunter grau wie oft und wann, rechts die Bestleistung
       : `${statistikKarteHtml()}<p class="abschnitt">${T("Deine Übungen")}</p><div class="karte liste">${liste.map(e =>
-        `<button class="fortschritt-karte" data-aktion="detail" data-id="${escapeHtml(e.uebungId)}"><span class="fortschritt-text"><span class="fortschritt-name">${escapeHtml(uebungsName(e.uebungId))}</span>` +
+        `<button class="fortschritt-karte" data-aktion="detail" data-id="${escapeHtml(e.uebungId)}">${zeilenBildHtml(e.uebungId)}<span class="fortschritt-text"><span class="fortschritt-name">${escapeHtml(uebungsName(e.uebungId))}</span>` +
         `<span class="fortschritt-info">${T("{n}× trainiert · {datum}", { n: e.anzahl, datum: logDatumText(e.zuletzt) })}</span></span>` +
         `<span class="fortschritt-gewicht">${besteLeistungText(e.uebungId)}</span>${icon("pfeil")}</button>`).join("")}</div>`);
   if (liste.length > 0) zeichneWochenChart();
@@ -3424,15 +3438,22 @@ function bestleistungenHtml(uebungId) {
     `<div class="best-chips">${b.wdhJeGewicht.map(g => `<span class="log-chip">${gewichtText(x, g.kg)}: ${T("{n} Wdh", { n: g.wdh })}</span>`).join("")}</div></div>`;
 }
 
-// Baut die Karte "Verlauf": ein Eintrag je Training, mit Pokal-Symbol und "Rekord", wenn dort ein Rekord fiel
+// Baut die Karte "Letzte Trainings": die drei neuesten, der Rest auf Knopfdruck; ein Eintrag je Training, mit Pokal-Symbol und "Rekord", wenn dort ein Rekord fiel
 function verlaufHtml(uebungId) {
   const x = findeUebung(uebungId);
   const eintraege = verlaufFuerUebung(uebungId);
   if (eintraege.length === 0) return "";
-  return `<div class="karte">${karteKopfHtml("kalender-voll", T("Verlauf"))}${eintraege.map(e => {
+  const mehr = eintraege.length > 3 ? `<button class="btn-klein" data-aktion="verlauf-alle">${T("Alle {n} anzeigen", { n: eintraege.length })}</button>` : "";
+  return `<div class="karte verlauf-karte">${karteKopfHtml("kalender-voll", T("Letzte Trainings"))}${eintraege.map((e, i) => {
     const rekord = neueRekorde(e.trainingId).some(r => r.uebungId === uebungId);
-    return `<div class="verlauf-eintrag${rekord ? " rekord" : ""}"><p class="verlauf-datum">${logDatumText(e.datum)}${rekord ? ` <span class="rekord-marke">${icon("pokal")}${T("Rekord")}</span>` : ""}</p>${satzChipsHtml(x, e.saetze)}</div>`;
-  }).join("")}</div>`;
+    return `<div class="verlauf-eintrag${rekord ? " rekord" : ""}"${i < 3 ? "" : " hidden"}><p class="verlauf-datum">${logDatumText(e.datum)}${rekord ? ` <span class="rekord-marke">${icon("pokal")}${T("Rekord")}</span>` : ""}</p>${satzChipsHtml(x, e.saetze)}</div>`;
+  }).join("")}${mehr}</div>`;
+}
+
+// Zeigt alle Trainings der Karte "Letzte Trainings" (bereich = Detailseite oder Fortschritt)
+function zeigeAlleTrainings(bereich) {
+  $(bereich).querySelectorAll(".verlauf-eintrag").forEach(e => { e.hidden = false; });
+  $(bereich).querySelector('[data-aktion="verlauf-alle"]').remove();
 }
 
 // Zeichnet das Detail einer Übung und merkt sich, dass sie offen ist
@@ -3443,8 +3464,9 @@ function zeigeUebungsFortschritt(uebungId) {
   window.scrollTo(0, 0);
   const x = findeUebung(uebungId);
   $("tab-fortschritt").innerHTML = `<button class="zurueck" data-aktion="alle">${icon("zurueck")}${T("Fortschritt")}</button>` +
-    `<h2 class="detail-titel">${escapeHtml(uebungsName(uebungId))}</h2><p class="fortschritt-muskeln">${x ? escapeHtml(muskelListe(x)) : ""}</p>` +
-    bestleistungenHtml(uebungId) + verlaufChartKarteHtml(uebungId) + verlaufHtml(uebungId);
+    `<h2 class="detail-titel">${escapeHtml(uebungsName(uebungId))}</h2>` +
+    (x ? uebungsVideoHtml(x) + infoMuskelnHtml(x) : "") + verlaufHtml(uebungId) + bestleistungenHtml(uebungId) + verlaufChartKarteHtml(uebungId);
+  richteVideoEin($("tab-fortschritt"));
   zeichneVerlaufChart(uebungId);
 }
 
@@ -3461,6 +3483,7 @@ beiKlick("tab-fortschritt", {
   "buddys": () => oeffneBuddys(),
   "detail": d => zeigeUebungsFortschritt(d.id),
   "chart-art": d => { fortschrittArt = d.art; aktualisiereVerlaufChart(); },
+  "verlauf-alle": () => zeigeAlleTrainings("tab-fortschritt"),
   "alle": () => { fortschrittUebung = null; zeigeFortschritt(); window.scrollTo(0, 0); }
 });
 
@@ -3485,12 +3508,12 @@ function reizTageText(m) {
   return `${T(reiz === "1" ? "{n} eff. Satz" : "{n} eff. Sätze", { n: reiz })} · ${T("{n}× trainiert", { n: m.tage })}`;
 }
 
-// Eine Zeile der Liste: Name, Text "9,5 eff. Sätze · 2× trainiert" und Balken
+// Eine Zeile der Liste: Bild mit dem Muskel in Rot, Name, Text "9,5 eff. Sätze · 2× trainiert" und Balken
 function muskelZeileHtml(m) {
-  return `<div class="muskel-zeile" data-muskel="${escapeHtml(m.muskel)}">` +
-    `<div class="muskel-kopf"><span class="muskel-name">${escapeHtml(T(m.muskel))}</span>` +
+  return `<div class="muskel-zeile" data-muskel="${escapeHtml(m.muskel)}"><span class="muskel-bild"><img src="${MUSKEL_BILDER[m.muskel][0]}" alt="" decoding="async"></span>` +
+    `<div class="muskel-text"><div class="muskel-kopf"><span class="muskel-name">${escapeHtml(T(m.muskel))}</span>` +
     `<span class="muskel-wert">${reizTageText(m)}</span></div>` +
-    `<div class="balken muskel-balken"><div class="balken-fuell muskel-fuell" style="width:${Math.round(m.staerke * 100)}%"></div></div></div>`;
+    `<div class="balken muskel-balken"><div class="balken-fuell muskel-fuell" style="width:${Math.round(m.staerke * 100)}%"></div></div></div></div>`;
 }
 
 // Zeichnet den Tab: Umschalter, Zeitraum, Karte "Nicht trainiert" und die Liste der trainierten Muskeln
@@ -3768,7 +3791,8 @@ function oeffneSplitEditor(id) {
 function splitTagHtml(tag, i) {
   const zeilen = tag.uebungen.map((id, n) => {
     const knopf = (aktion, symbol, label, aus) => `<button data-aktion="${aktion}" data-tag="${i}" data-ue="${n}" aria-label="${label}"${aus ? " disabled" : ""}>${icon(symbol)}</button>`;
-    return `<div class="split-uebung"><span class="split-uebung-name">${escapeHtml(uebungsName(id))}</span>${knopf("ue-hoch", "hoch", T("Nach oben"), n === 0)}${knopf("ue-runter", "runter", T("Nach unten"), n === tag.uebungen.length - 1)}` +
+    const x = findeUebung(id);
+    return `<div class="split-uebung">${x ? vorschauHtml(x) : ""}<span class="split-uebung-name">${escapeHtml(mitTrennstellen(uebungsName(id)))}</span>${knopf("ue-hoch", "hoch", T("Nach oben"), n === 0)}${knopf("ue-runter", "runter", T("Nach unten"), n === tag.uebungen.length - 1)}` +
       `<button class="t-gefahr" data-aktion="ue-weg" data-tag="${i}" data-ue="${n}" aria-label="${T("Übung entfernen")}">${icon("zu")}</button></div>`;
   }).join("");
   return `<div class="split-tag"><input type="text" class="feld" maxlength="30" data-tag="${i}" value="${escapeHtml(splitName(tag.name))}" placeholder="${T("Name des Tages (z. B. Push)")}" aria-label="${T("Name des Tages")}">` +
@@ -3829,6 +3853,7 @@ function tauscheUebungen(tag, a, b) {
 
 // Alle Klicks im Split-Editor
 beiKlick("tab-splitedit", {
+  "uebung-info": d => oeffneUebungsInfo(d.id),
   "splitedit-abbrechen": () => {
     if (!confirm(T("Eingaben verwerfen?"))) return;
     splitEditor = null;

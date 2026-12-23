@@ -1,6 +1,6 @@
 // Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)
 // Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.
-const VERSION = "gymlog-2136b68072ff";
+const VERSION = "gymlog-0f70926b6f16";
 const DATEIEN = [
   "./",
   "./icons/icon-180.png",
@@ -58,6 +58,21 @@ const DATEIEN = [
   "./uebungen/latzug-eng-4d51f9bf.webp",
   "./uebungen/lh-curls-0c5fd612.webp",
   "./uebungen/liegestuetze-c3933af1.webp",
+  "./uebungen/muskel-bauch-8a5d6c76.webp",
+  "./uebungen/muskel-biz-0f5aa042.webp",
+  "./uebungen/muskel-brust-abd2d07c.webp",
+  "./uebungen/muskel-dh-f4ecfe90.webp",
+  "./uebungen/muskel-ds-34f3a9ad.webp",
+  "./uebungen/muskel-dv-a24e67c4.webp",
+  "./uebungen/muskel-glut-4f097ea6.webp",
+  "./uebungen/muskel-ham-2d52afb6.webp",
+  "./uebungen/muskel-lat-0ec5d5d9.webp",
+  "./uebungen/muskel-quad-3632715e.webp",
+  "./uebungen/muskel-ruecken-eb8e98d7.webp",
+  "./uebungen/muskel-trap-8ae9178b.webp",
+  "./uebungen/muskel-triz-f48d4291.webp",
+  "./uebungen/muskel-ua-cd466ede.webp",
+  "./uebungen/muskel-wade-29e7fc65.webp",
   "./uebungen/overhead-trizeps-f4668435.webp",
   "./uebungen/plank-660755f4.webp",
   "./uebungen/pullover-56ee2da6.webp",
