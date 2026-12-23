@@ -14,7 +14,7 @@ const eigene = (page, namen) => page.evaluate(l => { daten.eigeneUebungen = l.ma
 
 test("medien-zuordnung", async (page) => {
   await eigene(page, ["Breites Rudern", " katana extensions ", "Rudern breit"]);
-  const v = await page.evaluate(() => ["bank-dips", "kniebeugen", "kniebeugen-pause", "bankdruecken-pause", "eigen-0", "eigen-1", "eigen-2"].map(id => medienVon(findeUebung(id))?.video ?? null));
+  const v = await page.evaluate(() => ["jm-press", "kniebeugen", "kniebeugen-pause", "bankdruecken-pause", "eigen-0", "eigen-1", "eigen-2"].map(id => medienVon(findeUebung(id))?.video ?? null));
   assert.deepStrictEqual(v, [null, "medien/kniebeugen.mp4", "medien/kniebeugen.mp4", "medien/bankdruecken.mp4", "medien/breites-rudern.mp4", "medien/katana-extensions.mp4", null]);
 });
 
@@ -50,7 +50,7 @@ test("liste-tipp-auf-bild", async (page) => {
 });
 
 test("kachel-zwei-knoepfe", async (page) => {
-  await training(page, ["latzug", "bank-dips"]);
+  await training(page, ["latzug", "jm-press"]);
   assert.strictEqual(await page.locator("button button").count(), 0);
   for (const teil of [".kachel-name", ".kachel-kreise", ".balken"]) {
     await page.click(`.kachel[data-ueb="1"] ${teil}`);
@@ -63,7 +63,7 @@ test("kachel-zwei-knoepfe", async (page) => {
 });
 
 test("vorschau-ohne-video", async (page) => {
-  await training(page, ["bank-dips", "bankdruecken-multipresse"]);
+  await training(page, ["jm-press", "negativ-bankdruecken"]);
   const sicht = n => page.getAttribute(`.kachel[data-ueb="${n}"] .vorschau svg.figur`, "viewBox");
   assert.deepStrictEqual([await sicht(0), await sicht(1)], ["37 0 35 93", "0 0 35 93"]);
   const mann = await page.innerHTML('.kachel[data-ueb="1"] .vorschau');
@@ -91,11 +91,11 @@ test("figuren-erst-beim-scrollen", async (page) => {
 });
 
 test("vorschau-beschriftung", async (page) => {
-  await training(page, ["latzug", "bank-dips"]);
+  await training(page, ["latzug", "jm-press"]);
   const texte = () => page.$$eval(".kachel .vorschau", l => l.map(e => e.getAttribute("aria-label")));
-  assert.deepStrictEqual(await texte(), ["Latzug: Video und Details", "Bankdips: Details"]);
+  assert.deepStrictEqual(await texte(), ["Latzug: Video und Details", "JM Press: Details"]);
   await page.evaluate(() => { daten.einstellungen.sprache = "en"; zeigeTraining(); });
-  assert.deepStrictEqual(await texte(), ["Lat Pulldown: Video and details", "Bench Dips: Details"]);
+  assert.deepStrictEqual(await texte(), ["Lat Pulldown: Video and details", "JM Press: Details"]);
   const klein = await page.$$eval(".kachel .vorschau", l => l.some(e => e.offsetWidth < 44 || e.offsetHeight < 44));
   assert.strictEqual(klein, false);
 });
@@ -190,7 +190,7 @@ test("info-schliessen-ohne-tastatur", async (page) => {
 });
 
 test("figuren-nach-neustart-im-training", async (page) => {
-  await training(page, ["bank-dips", "latzug", "nackenbeugen"]);
+  await training(page, ["jm-press", "latzug", "nackenbeugen"]);
   await page.reload();   // die Frage "Fortsetzen?" wird bestätigt
   assert.strictEqual(await page.locator(".kachel .vorschau svg.figur").count(), 2);
   assert.strictEqual(await page.locator(".kachel .vorschau img").count(), 1);

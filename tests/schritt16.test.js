@@ -6,14 +6,14 @@ const path = require("node:path");
 const harness = require("./harness");
 const test = (name, fn) => harness.test(name, async page => { page.setDefaultTimeout(6000); await fn(page); });
 
-// Fünf Trainings mit Latzug und Bankdips, das neueste zuletzt; zeigt danach den Bereich
+// Fünf Trainings mit Latzug und JM Press, das neueste zuletzt; zeigt danach den Bereich
 const trainings = (page, tab, anzahl = 5) => page.evaluate(([tab, anzahl]) => {
-  for (let i = 0; i < anzahl; i++) daten.trainings.push({ id: "t" + i, datum: datumPlusTage(heuteDatum(), i - anzahl + 1), start: null, ende: null, uebungen: [{ uebungId: "latzug", saetze: [{ wdh: 8, kg: 50 + i }] }, { uebungId: "bank-dips", saetze: [{ wdh: 8, kg: 0 }] }] });
+  for (let i = 0; i < anzahl; i++) daten.trainings.push({ id: "t" + i, datum: datumPlusTage(heuteDatum(), i - anzahl + 1), start: null, ende: null, uebungen: [{ uebungId: "latzug", saetze: [{ wdh: 8, kg: 50 + i }] }, { uebungId: "jm-press", saetze: [{ wdh: 8, kg: 0 }] }] });
   speichereDaten();
   zeigeTab(tab);
 }, [tab, anzahl]);
 const editor = page => page.evaluate(() => {
-  daten.splits = [{ id: "s1", name: "Test", tage: [{ id: "d1", name: "A", uebungen: ["latzug", "bank-dips", "trizepsdruecken"] }] }];
+  daten.splits = [{ id: "s1", name: "Test", tage: [{ id: "d1", name: "A", uebungen: ["latzug", "jm-press", "trizepsdruecken"] }] }];
   speichereDaten();
   oeffneSplitEditor("s1");
 });
@@ -25,7 +25,7 @@ test("split-editor-bilder", async (page) => {
   assert.strictEqual(await page.locator("#splitedit-liste .vorschau svg.figur").count(), 1);
   // Verschieben: das Bild wandert mit
   await page.click('#splitedit-liste [data-aktion="ue-runter"][data-ue="0"]');
-  assert.deepStrictEqual(await page.$$eval("#splitedit-liste .vorschau", l => l.map(e => e.dataset.id)), ["bank-dips", "latzug", "trizepsdruecken"]);
+  assert.deepStrictEqual(await page.$$eval("#splitedit-liste .vorschau", l => l.map(e => e.dataset.id)), ["jm-press", "latzug", "trizepsdruecken"]);
 });
 
 test("split-editor-bild-tippen", async (page) => {
@@ -133,10 +133,10 @@ test("muskel-liste-kompakt", async (page) => {
 });
 
 test("start-ohne-uebungstext", async (page) => {
-  await page.evaluate(() => { daten.splits = [{ id: "s1", name: "Test", tage: [{ id: "d1", name: "Anterior", uebungen: ["latzug", "bank-dips"] }, { id: "d2", name: "Leer", uebungen: ["gibt-es-nicht"] }] }]; daten.aktiverSplitId = "s1"; speichereDaten(); zeigeTab("start"); });
+  await page.evaluate(() => { daten.splits = [{ id: "s1", name: "Test", tage: [{ id: "d1", name: "Anterior", uebungen: ["latzug", "jm-press"] }, { id: "d2", name: "Leer", uebungen: ["gibt-es-nicht"] }] }]; daten.aktiverSplitId = "s1"; speichereDaten(); zeigeTab("start"); });
   const text = await page.innerText("#tab-start .held");
   assert.ok(text.includes("Anterior") && text.includes("Anterior starten"), text);
-  assert.ok(!text.includes("Latzug") && !text.includes("Bankdips"), text);
+  assert.ok(!text.includes("Latzug") && !text.includes("JM Press"), text);
   await page.click("#btn-tag-starten");
   assert.strictEqual(await page.locator(".kachel[data-ueb]").count(), 2, "die Übungen sind trotzdem im Training");
   // ein Tag ohne Übungen sagt das weiterhin
