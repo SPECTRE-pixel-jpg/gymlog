@@ -13,7 +13,8 @@
   h1 { margin: 0 4px 16px; font-size: 28px; }
   video { display: block; width: 100%; aspect-ratio: 1; background: #dfdfe1; border-radius: 22px; }
   #stand { margin: 18px 4px 8px; font-weight: 600; }
-  #technik { margin: 0 4px; font-size: 13px; color: #6e6e76; }
+  .quelle a { color: inherit; }
+  #technik, .quelle { margin: 0 4px 12px; font-size: 13px; color: #6e6e76; }
 </style>
 </head>
 <body>
@@ -22,6 +23,7 @@
   <video muted loop playsinline autoplay></video>
   <p id="stand" role="status">Lädt …</p>
   <p id="technik"></p>
+  <p class="quelle">Video nach <a href="https://github.com/Charleeh/ecorche">Écorché</a> (Charleeh, CC BY-SA 4.0), BodyParts3D (© The Database Center for Life Science, CC BY 4.0) und Z-Anatomy (Gauthier Kervyn, CC BY-SA 4.0), verändert. Figur: MakeHuman (CC0). Das Video steht unter <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>.</p>
 </main>
 <script>
 const video = document.querySelector("video");
