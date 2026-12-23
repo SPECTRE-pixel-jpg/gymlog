@@ -247,6 +247,7 @@
   .held-symbol .icon { width: 24px; height: 24px; stroke-width: 2.2; }
   .held-text-block { flex: 1; min-width: 0; }
   .karte.held h2 { margin: 0 0 4px; font-size: calc(22 * var(--pt)); font-weight: 700; line-height: calc(27 * var(--pt)); letter-spacing: -0.015em; }
+  .karte.held h2 + .pille { margin-top: 8px; }
   .held-text { margin: 0 0 14px; font-size: calc(17 * var(--pt)); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
   .held-text.leise { font-weight: 400; color: var(--gedimmt); font-size: calc(15 * var(--pt)); }
   .tag-wahl { position: relative; padding-left: 38px; }
@@ -556,16 +557,16 @@
   .log-karte .muskel-chips { margin: 4px 0 10px; }
   .log-karte .muskel-tag { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .log-karte .muskel-tag b { font-weight: 600; color: var(--gedimmt); }
-  .muskel-zeile { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: var(--linie) solid var(--rand); border-radius: 0; transition: background-color 0.4s, box-shadow 0.4s; }
-  .muskel-bild { display: grid; place-items: center; width: 84px; height: 84px; flex-shrink: 0; overflow: hidden; background: var(--fuellung); border-radius: 14px; }
+  .muskel-zeile { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: var(--linie) solid var(--rand); border-radius: 0; transition: background-color 0.4s, box-shadow 0.4s; }
+  .muskel-bild { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; overflow: hidden; background: var(--fuellung); border-radius: 11px; }
   .muskel-bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .muskel-bild svg.figur { width: auto; height: 88%; }
   .muskel-text { flex: 1; min-width: 0; }
   .muskel-zeile:first-child { border-top: none; padding-top: 2px; }
-  .muskel-kopf { margin-bottom: 9px; }
-  .muskel-name { display: block; overflow-wrap: anywhere; hyphens: auto; font-size: calc(17 * var(--pt)); font-weight: 600; }
-  .muskel-wert { display: block; margin-top: 1px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
-  .muskel-balken { height: 8px; }
+  .muskel-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+  .muskel-name { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: calc(16 * var(--pt)); font-weight: 600; }
+  .muskel-wert { flex-shrink: 0; font-size: calc(14 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
+  .muskel-balken { height: 5px; }
   .muskel-zeile.hervor { background: var(--orange-weich); box-shadow: 0 0 0 8px var(--orange-weich); border-radius: 4px; }
 
   /* ===== L. Splits und Split-Editor ===== */
@@ -855,7 +856,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.19";
+const APP_VERSION = "0.20";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -1366,7 +1367,7 @@ const EN = {
   "Diagramm braucht Internet beim Öffnen der App.": "The chart needs internet when opening the app.", "Statistik": "Stats", "{n} Wochen": "{n} weeks", "Serie": "Week streak", "Volumen diese Woche": "Volume this week",
   "{prozent} zur Vorwoche": "{prozent} vs. last week", "Trainings pro Woche": "Workouts per week",
   // Muskeln
-  "{n} eff. Satz": "{n} eff. set", "{n} eff. Sätze": "{n} eff. sets", "{n}× trainiert": "trained {n}×", "nicht trainiert": "not trained", "Kalenderwoche": "Week", "Letzte 7 Tage": "Last 7 Days", "Split-Durchlauf": "Split Cycle",
+  "{n} Satz": "{n} set", "{n} Sätze": "{n} sets", "{n} eff. Satz": "{n} eff. set", "{n} eff. Sätze": "{n} eff. sets", "{n}× trainiert": "trained {n}×", "nicht trainiert": "not trained", "Kalenderwoche": "Week", "Letzte 7 Tage": "Last 7 Days", "Split-Durchlauf": "Split Cycle",
   "Letzter Durchlauf · {name}": "Last cycle · {name}", "Vorherige Woche": "Previous week", "Nächste Woche": "Next week", "Nicht trainiert": "Not Trained", "Effektive Sätze": "Effective Sets",
   "Noch kein Muskel trainiert in diesem Zeitraum.": "No muscles trained in this period.", "Trainingstage": "Training Days", "Körperfigur braucht Internet beim Öffnen der App.": "The body figure needs internet when opening the app.",
   "Tippe auf einen Muskel.": "Tap a muscle.", "wenig": "low", "viel": "high",
@@ -2309,9 +2310,8 @@ function heldInhaltHtml() {
     return kopf(T("Heute")) + inhalt(T("Noch kein Split aktiv"), `<p class="held-text leise">${text}</p>`,
       `<button class="pille" data-aktion="split-waehlen">${T("Split auswählen")}</button>`);
   }
-  const namen = tag.uebungen.filter(id => findeUebung(id)).map(uebungsName);
-  const text = namen.length > 0 ? escapeHtml(namen.join(", ")) : T("Dieser Tag hat keine Übungen mehr.");
-  return kopf(T("Heute dran"), escapeHtml(splitName(split.name))) + inhalt(escapeHtml(splitName(tag.name)), `<p class="held-text leise">${text}</p>`,
+  const leer = tag.uebungen.some(id => findeUebung(id)) ? "" : `<p class="held-text leise">${T("Dieser Tag hat keine Übungen mehr.")}</p>`;
+  return kopf(T("Heute dran"), escapeHtml(splitName(split.name))) + inhalt(escapeHtml(splitName(tag.name)), leer,
     `<button id="btn-tag-starten" class="pille" data-aktion="tag-starten" data-tag="${escapeHtml(tag.id)}">${T("{name} starten", { name: escapeHtml(splitName(tag.name)) })}</button>`);
 }
 
@@ -3508,11 +3508,12 @@ function reizTageText(m) {
   return `${T(reiz === "1" ? "{n} eff. Satz" : "{n} eff. Sätze", { n: reiz })} · ${T("{n}× trainiert", { n: m.tage })}`;
 }
 
-// Eine Zeile der Liste: Bild mit dem Muskel in Rot, Name, Text "9,5 eff. Sätze · 2× trainiert" und Balken
+// Eine Zeile der Liste: kleines Bild mit dem Muskel in Rot, Name, "9,5 Sätze" und Balken (wie oft trainiert steht in der Karte "Trainingstage")
 function muskelZeileHtml(m) {
+  const saetze = reizText(m.reiz);
   return `<div class="muskel-zeile" data-muskel="${escapeHtml(m.muskel)}"><span class="muskel-bild"><img src="${MUSKEL_BILDER[m.muskel][0]}" alt="" decoding="async"></span>` +
     `<div class="muskel-text"><div class="muskel-kopf"><span class="muskel-name">${escapeHtml(T(m.muskel))}</span>` +
-    `<span class="muskel-wert">${reizTageText(m)}</span></div>` +
+    `<span class="muskel-wert">${T(saetze === "1" ? "{n} Satz" : "{n} Sätze", { n: saetze })}</span></div>` +
     `<div class="balken muskel-balken"><div class="balken-fuell muskel-fuell" style="width:${Math.round(m.staerke * 100)}%"></div></div></div></div>`;
 }
 

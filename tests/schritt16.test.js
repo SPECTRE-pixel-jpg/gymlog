@@ -124,6 +124,26 @@ test("muskel-bilder-vollstaendig", async (page) => {
   for (const [d] of Object.values(bilder)) assert.ok(fs.existsSync(path.join(__dirname, "..", d)), d);
 });
 
+test("muskel-liste-kompakt", async (page) => {
+  await trainings(page, "muskeln");
+  await page.click('[data-zeitraum="7tage"]');   // unabhängig vom Wochentag
+  const hoehen = await page.$$eval("#muskeln-liste .muskel-zeile", l => l.map(z => z.offsetHeight));
+  assert.ok(hoehen.every(h => h <= 62), hoehen.join());
+  assert.strictEqual(await page.locator('.muskel-zeile[data-muskel="Rücken (Lat)"] .muskel-wert').innerText(), "5 Sätze");
+});
+
+test("start-ohne-uebungstext", async (page) => {
+  await page.evaluate(() => { daten.splits = [{ id: "s1", name: "Test", tage: [{ id: "d1", name: "Anterior", uebungen: ["latzug", "bank-dips"] }, { id: "d2", name: "Leer", uebungen: ["gibt-es-nicht"] }] }]; daten.aktiverSplitId = "s1"; speichereDaten(); zeigeTab("start"); });
+  const text = await page.innerText("#tab-start .held");
+  assert.ok(text.includes("Anterior") && text.includes("Anterior starten"), text);
+  assert.ok(!text.includes("Latzug") && !text.includes("Bankdips"), text);
+  await page.click("#btn-tag-starten");
+  assert.strictEqual(await page.locator(".kachel[data-ueb]").count(), 2, "die Übungen sind trotzdem im Training");
+  // ein Tag ohne Übungen sagt das weiterhin
+  await page.evaluate(() => { daten.laufend = null; daten.splits[0].tage.shift(); speichereDaten(); zeigeTab("start"); });
+  assert.ok((await page.innerText("#tab-start .held")).includes("Dieser Tag hat keine Übungen mehr."));
+});
+
 test("muskel-bild-kaputt", async (page) => {
   await page.evaluate(() => { MUSKEL_BILDER["Rücken (Lat)"][0] = "medien/fehlt.webp"; });
   await trainings(page, "muskeln");

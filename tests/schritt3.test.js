@@ -124,7 +124,7 @@ test("muskeln-pflicht-ui", async (page) => {
   assert.ok(!nicht.includes("Brust") && !nicht.includes("Trizeps"));
   const liste = await page.textContent("#muskeln-liste");
   ["Brust", "Trizeps", "Schulter vorne"].forEach(n => assert.ok(liste.includes(n), n));
-  assert.ok(liste.includes("3 eff. Sätze · 1× trainiert"));
+  assert.ok(liste.includes("3 Sätze"));
   assert.ok(!liste.includes("Beine vorne"));
 });
 

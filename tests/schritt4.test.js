@@ -250,7 +250,7 @@ test("start-heute-dran-ui", async (page) => {
   await page.evaluate(() => zeigeStart());
   const text = await page.textContent("#tab-start");
   assert.ok(text.includes("Heute dran") && text.includes("Push") && text.includes("PPL"));
-  assert.ok(text.includes("Bankdrücken") && text.includes("Seitheben"));
+  assert.ok(!text.includes("Bankdrücken") && !text.includes("Seitheben"), "ohne Übungstext (Wunsch vom 23.12.2026)");
   assert.ok((await page.textContent("#btn-tag-starten")).includes("Push starten"));
   await page.click("#btn-tag-starten");
   assert.ok(await page.isVisible("#tab-training"));
@@ -379,11 +379,11 @@ test("muskeln-ein-eff-satz", async (page) => {
     muskelZeitraum = "7tage"; zeigeMuskeln();
   });
   const zeile = await page.textContent('#muskeln-liste [data-muskel="Schulter seitlich"]');
-  assert.ok(zeile.includes("1 eff. Satz ·"), zeile);
-  assert.ok(!zeile.includes("1 eff. Sätze"));
+  assert.ok(zeile.includes("1 Satz"), zeile);
+  assert.ok(!zeile.includes("1 Sätze"));
   // 2 bleibt Mehrzahl
   await page.evaluate(() => { daten.trainings[0].uebungen[0].saetze.push({ wdh: 8, kg: 10 }); zeigeMuskeln(); });
-  assert.ok((await page.textContent('#muskeln-liste [data-muskel="Schulter seitlich"]')).includes("2 eff. Sätze"));
+  assert.ok((await page.textContent('#muskeln-liste [data-muskel="Schulter seitlich"]')).includes("2 Sätze"));
 });
 
 test("splits-breite", async (page) => {
