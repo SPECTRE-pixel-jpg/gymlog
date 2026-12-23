@@ -14,8 +14,8 @@ const eigene = (page, namen) => page.evaluate(l => { daten.eigeneUebungen = l.ma
 
 test("medien-zuordnung", async (page) => {
   await eigene(page, ["Breites Rudern", " katana extensions ", "Rudern breit"]);
-  const v = await page.evaluate(() => ["bank-dips", "kniebeugen", "kniebeugen-pause", "eigen-0", "eigen-1", "eigen-2"].map(id => medienVon(findeUebung(id))?.video ?? null));
-  assert.deepStrictEqual(v, [null, "medien/kniebeugen.mp4", "medien/kniebeugen.mp4", "medien/breites-rudern.mp4", "medien/katana-extensions.mp4", null]);
+  const v = await page.evaluate(() => ["bank-dips", "kniebeugen", "kniebeugen-pause", "bankdruecken-pause", "eigen-0", "eigen-1", "eigen-2"].map(id => medienVon(findeUebung(id))?.video ?? null));
+  assert.deepStrictEqual(v, [null, "medien/kniebeugen.mp4", "medien/kniebeugen.mp4", "medien/bankdruecken.mp4", "medien/breites-rudern.mp4", "medien/katana-extensions.mp4", null]);
 });
 
 test("medien-kennungen-gueltig", async (page) => {
