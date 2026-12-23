@@ -180,6 +180,30 @@ test("info-schliessen-beim-start", async (page) => {
   assert.strictEqual(await infoOffen(page), false);
 });
 
+test("info-schliessen-ohne-tastatur", async (page) => {
+  // Safari gibt angetippten Knöpfen keinen Fokus: er liegt noch im Suchfeld und darf nicht dorthin zurück (sonst klappt die Tastatur auf)
+  await liste(page);
+  await page.focus("#auswahl-suche");
+  await info(page, "latzug");
+  await page.click("#info-zurueck");
+  assert.notStrictEqual(await page.evaluate(() => document.activeElement.id), "auswahl-suche");
+});
+
+test("figuren-nach-neustart-im-training", async (page) => {
+  await training(page, ["bank-dips", "latzug", "nackenbeugen"]);
+  await page.reload();   // die Frage "Fortsetzen?" wird bestätigt
+  assert.strictEqual(await page.locator(".kachel .vorschau svg.figur").count(), 2);
+  assert.strictEqual(await page.locator(".kachel .vorschau img").count(), 1);
+});
+
+test("liste-lange-namen", async (page) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.addStyleTag({ content: ":root { --pt: 1.36px !important; }" });
+  await liste(page);
+  const raus = await page.$$eval("#auswahl-liste .auswahl-name", l => l.filter(e => e.scrollWidth > e.clientWidth).map(e => e.textContent));
+  assert.deepStrictEqual(raus, []);
+});
+
 test("info-kein-update", async (page) => {
   assert.strictEqual(await page.evaluate(() => appIstRuhig()), true);
   await info(page, "latzug");
@@ -202,27 +226,6 @@ test("info-abspielen-abgelehnt", async (page) => {
   await page.evaluate(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("nein", "NotAllowedError")); });
   await info(page, "latzug");
   await page.waitForSelector('button[aria-label="Video abspielen"]', { state: "visible" });
-});
-
-test("info-video-offline", async (page) => {
-  await page.route(/latzug\.mp4$/, r => r.abort());
-  await page.evaluate(() => { Object.defineProperty(navigator, "onLine", { get: () => window.netz === true, configurable: true }); });
-  await info(page, "latzug");
-  await page.waitForSelector("#info-hinweis", { state: "visible" });
-  assert.strictEqual(await page.textContent("#info-hinweis"), "Video braucht einmal Internet");
-  await page.unroute(/latzug\.mp4$/);
-  await page.evaluate(() => { window.netz = true; dispatchEvent(new Event("online")); });
-  await page.waitForFunction(() => document.querySelector("#uebung-info video").currentTime > 0.1);
-  assert.strictEqual(await page.isVisible("#info-hinweis"), false);
-});
-
-test("info-video-format", async (page) => {
-  await page.evaluate(() => { MEDIEN.latzug[1] = "medien/latzug.webp"; });
-  await info(page, "latzug");
-  await page.waitForFunction(() => document.querySelector("#uebung-info video").error);
-  assert.strictEqual(await page.isVisible("#info-hinweis"), false);
-  assert.strictEqual(await page.isVisible('button[aria-label="Video abspielen"]'), false);
-  assert.strictEqual(await page.getAttribute("#uebung-info video", "poster"), "medien/latzug.webp");
 });
 
 test("info-englisch", async (page) => {

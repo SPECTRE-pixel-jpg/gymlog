@@ -331,7 +331,7 @@
   .auswahl-zeile .vorschau { margin: 8px 0 8px 12px; }
   .auswahl-eintrag { flex: 1; min-width: 0; min-height: 58px; padding: 9px 16px 9px 12px; text-align: left; color: inherit; background: none; border: none; }
   button.auswahl-eintrag:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
-  .auswahl-name { display: block; font-size: calc(17 * var(--pt)); }
+  .auswahl-name { display: block; overflow-wrap: anywhere; hyphens: auto; font-size: calc(17 * var(--pt)); }
   .auswahl-muskeln { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
   .auswahl-loeschen { display: grid; place-items: center; width: 52px; min-height: 52px; flex-shrink: 0; color: var(--warnung); background: none; border: none; }
   .auswahl-loeschen .icon { width: 21px; height: 21px; }
@@ -725,6 +725,7 @@
   .lizenzen summary::-webkit-details-marker { display: none; }
   .lizenzen[open] .zeile-pfeil { transform: rotate(90deg); }
   .ueber-liste { margin: 0; padding: 0 16px 14px; list-style: none; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .ueber-liste a { color: var(--akzent); }
   .ueber-liste li + li { margin-top: 6px; }
 </style>
 <!-- Diagramm-Bibliothek mit fester Version; fehlt sie (kein Internet), zeigt die App einen Hinweis statt des Diagramms -->
@@ -1395,7 +1396,7 @@ const EN = {
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Übungsvideos und Detailseite
   "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
-  "Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)": "Exercise videos: based on Écorché (Charleeh), BodyParts3D and Z-Anatomy (CC BY-SA 4.0)",
+  "Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)": "Exercise videos (CC BY-SA 4.0): adapted from Écorché by Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0)",
   "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
   // Einstellungen
   "Körper &amp; Ziele": "Body &amp; Goals", "Sätze je Muskel und Woche": "Sets per muscle and week", "Pause": "Rest", "Darstellung": "Appearance", "Sprache": "Language", "Muskelfigur": "Muscle Figure", "Männlich": "Male", "Weiblich": "Female",
@@ -2503,7 +2504,7 @@ document.addEventListener("error", e => {
   if (e.target.matches?.(".vorschau img")) zeichneVorschauFigur(e.target.parentElement);
 }, true);
 
-let infoVorher = null;   // Element, das vor dem Öffnen der Detailseite den Fokus hatte
+let infoVorher = null;   // Vorschaubild, das vor dem Öffnen der Detailseite den Fokus hatte
 
 // Karte "Muskeln" der Detailseite; ohne Video ist die Figur groß
 function infoMuskelnHtml(x, gross) {
@@ -2518,7 +2519,8 @@ function oeffneUebungsInfo(id) {
   const x = findeUebung(id);
   if (!x) return;
   const medien = medienVon(x);
-  infoVorher = document.activeElement;
+  const vorher = document.activeElement;
+  infoVorher = vorher.matches(".vorschau") ? vorher : null;   // nie zurück ins Suchfeld, sonst klappt die Tastatur auf
   $("uebung-info").innerHTML = `<button class="zurueck" id="info-zurueck" data-aktion="zurueck">${icon("zurueck")}${T("Zurück")}</button><h2 class="detail-titel" id="info-titel" tabindex="-1">${escapeHtml(nameVon(x))}</h2>` +
     (medien ? `<div class="info-video"><video src="${medien.video}" poster="${medien.bild}" muted loop playsinline preload="auto" aria-hidden="true"></video>` +
       `<button class="info-abspielen" data-aktion="abspielen" aria-label="${T("Video abspielen")}" hidden>${icon("play")}</button></div><p id="info-hinweis" role="status" hidden>${T("Video braucht einmal Internet")}</p>` : "") +
@@ -2529,17 +2531,41 @@ function oeffneUebungsInfo(id) {
   if (medien) richteInfoVideoEin();
 }
 
-// Startet das Video; bei "Bewegung reduzieren" oder im Stromsparmodus erst auf Antippen
+// Startet das Video der Detailseite und kümmert sich um Fehler
 function richteInfoVideoEin() {
   const video = infoVideo();
-  video.addEventListener("error", () => {
+  video.addEventListener("error", () => { if (video.isConnected) versucheVideoErneut(video); });
+  video.addEventListener("playing", () => {
     if (!video.isConnected) return;   // Seite inzwischen geschlossen
     zeigeAbspielen(false);
-    $("info-hinweis").hidden = navigator.onLine;   // mit Internet kann das Gerät das Format nicht: dann bleibt still das Vorschaubild
+    $("info-hinweis").hidden = true;
   });
-  video.addEventListener("playing", () => { if (!video.isConnected) return; zeigeAbspielen(false); $("info-hinweis").hidden = true; });
+  starteInfoVideo();
+}
+
+// Spielt das Video von selbst ab, bei "Bewegung reduzieren" erst auf Antippen
+function starteInfoVideo() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) zeigeAbspielen(true);
   else spieleInfoVideo();
+}
+
+// Nach einem Fehler: Kommt die Datei nicht an, fehlt das Internet (navigator.onLine merkt das nicht immer), dann Hinweis und alle 4 s ein
+// neuer Versuch. Kommt sie an, wird das Video einmal neu gestartet; geht es dann noch nicht, kann das Gerät das Format nicht und das Bild bleibt.
+async function versucheVideoErneut(video) {
+  zeigeAbspielen(false);
+  let da = false;
+  try {
+    const antwort = await fetch(video.src);
+    await antwort.arrayBuffer();
+    da = antwort.ok;
+  } catch (e) { /* kein Netz */ }
+  if (!video.isConnected) return;
+  $("info-hinweis").hidden = da;
+  if (!da) { setTimeout(() => { if (video.isConnected) versucheVideoErneut(video); }, 4000); return; }
+  if (video.dataset.neuversuch) return;
+  video.dataset.neuversuch = "1";
+  video.load();
+  starteInfoVideo();
 }
 
 const infoVideo = () => document.querySelector("#uebung-info video");
@@ -2560,14 +2586,6 @@ function schliesseUebungsInfo() {
 }
 
 beiKlick("uebung-info", { "zurueck": schliesseUebungsInfo, "abspielen": spieleInfoVideo });
-
-// Wieder Internet: ein Video, das vorher fehlte, neu versuchen
-window.addEventListener("online", () => {
-  const video = infoVideo();
-  if (!video?.error) return;
-  video.load();
-  spieleInfoVideo();
-});
 
 // ---------------------------------------------------------------------
 // Eigene Übungen: Prüfen, Speichern, Löschen (Logik) und Formular
@@ -4753,7 +4771,7 @@ function zeigeEinstellungen() {
       '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div>') +
     `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
     `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
-    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)")}</li></ul></details>`;
+    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)")}<br><a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener">Écorché</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li></ul></details>`;
 }
 
 // Liest die vier Felder so, wie sie gerade dastehen (auch noch nicht Gespeichertes)
@@ -5833,6 +5851,7 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     const tab = aktiverTab();
     if (["start", "fortschritt", "muskeln"].includes(tab)) ZEICHNE[tab]();
+    document.querySelectorAll(".kachel .vorschau:not(:has(img))").forEach(zeichneVorschauFigur);   // fortgesetztes Training
   });
 }
 </script>

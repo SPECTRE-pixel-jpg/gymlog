@@ -167,9 +167,10 @@ test("version-in-einstellungen", async (page) => {
 
 test("ueber-animationen", async (page) => {
   await oeffne(page);
-  assert.ok((await page.textContent(".ueber-liste")).includes("Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)"));
+  assert.ok((await page.textContent(".ueber-liste")).includes("Übungsvideos (CC BY-SA 4.0): bearbeitet nach Écorché von Charleeh (CC BY-SA 4.0), BodyParts3D, © The Database Center for Life Science (CC BY 4.0), und Z-Anatomy von Gauthier Kervyn (CC BY-SA 4.0)"));
+  assert.deepStrictEqual(await page.$$eval(".ueber-liste a", l => l.map(a => a.href)), ["https://github.com/Charleeh/ecorche", "https://creativecommons.org/licenses/by-sa/4.0/"]);
   await page.click('[data-sprache="en"]');
-  assert.ok((await page.textContent(".ueber-liste")).includes("Exercise videos: based on Écorché (Charleeh), BodyParts3D and Z-Anatomy (CC BY-SA 4.0)"));
+  assert.ok((await page.textContent(".ueber-liste")).includes("Exercise videos (CC BY-SA 4.0): adapted from Écorché by Charleeh (CC BY-SA 4.0)"));
 });
 
 test("ueber-lizenzen", async (page) => {
