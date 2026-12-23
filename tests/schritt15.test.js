@@ -174,6 +174,12 @@ test("info-schliessen-stoppt-video", async (page) => {
   assert.strictEqual(await page.locator("video").count(), 0);
 });
 
+test("info-schliessen-beim-start", async (page) => {
+  // Zurück genau in dem Moment, in dem das Video startet oder scheitert: kein Fehler
+  await page.evaluate(() => { oeffneUebungsInfo("latzug"); const v = document.querySelector("#uebung-info video"); schliesseUebungsInfo(); v.dispatchEvent(new Event("playing")); v.dispatchEvent(new Event("error")); });
+  assert.strictEqual(await infoOffen(page), false);
+});
+
 test("info-kein-update", async (page) => {
   assert.strictEqual(await page.evaluate(() => appIstRuhig()), true);
   await info(page, "latzug");

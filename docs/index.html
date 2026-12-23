@@ -283,6 +283,27 @@
   .figur-seite { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
   .figur-seite .icon { width: 13px; height: 13px; stroke-width: 2.2; }
 
+  /* ===== Detailseite einer Übung (Blatt über allem, auch über der Auswahl) ===== */
+  #uebung-info { display: none; position: fixed; inset: 0; z-index: 110; overflow-y: auto; overscroll-behavior: contain; padding: calc(4px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: var(--bg); }
+  #uebung-info.offen { display: block; }
+  #uebung-info > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+  #info-titel { outline: none; }
+  #uebung-info > .zurueck { margin-left: -8px; }
+  .info-video { position: relative; margin-bottom: 16px; overflow: hidden; background: var(--fuellung); border-radius: var(--r-karte); }
+  .info-video video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .info-abspielen { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; color: #111114; background: none; border: none; }
+  .info-abspielen .icon { width: 68px; height: 68px; padding: 20px; background: rgba(255, 255, 255, 0.86); border-radius: var(--r-pille); }
+  .info-abspielen[hidden], #info-hinweis[hidden] { display: none; }
+  #info-hinweis { margin: -4px auto 16px; text-align: center; font-size: calc(15 * var(--pt)); color: var(--gedimmt); }
+  .info-muskeln { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .info-figuren { display: flex; gap: 8px; }
+  .info-figuren svg.figur { width: auto; height: 118px; }
+  #info-muskeln.gross .info-figuren { justify-content: center; gap: 28px; width: 100%; }
+  #info-muskeln.gross .info-figuren svg.figur { height: 240px; }
+  .info-muskeln dl { flex: 1; min-width: 130px; margin: 0; }
+  .info-muskeln dt { font-size: calc(13 * var(--pt)); color: var(--gedimmt); }
+  .info-muskeln dd { margin: 0 0 10px; overflow-wrap: break-word; }
+
   /* ===== G. Übungsauswahl (Blatt über allem, auch über der Leiste) ===== */
   #auswahl { display: none; position: fixed; inset: 0; z-index: 100; flex-direction: column; background: var(--bg); }
   #auswahl.offen { display: flex; }
@@ -302,8 +323,13 @@
   #auswahl-liste h3 { margin: 18px 16px 8px; font-size: calc(13 * var(--pt)); font-weight: 400; letter-spacing: 0; text-transform: uppercase; color: var(--gedimmt); }
   #auswahl-liste .gruppe { overflow: hidden; background: var(--karte); border-radius: var(--r-karte); }
   .auswahl-zeile { position: relative; display: flex; align-items: center; }
-  .auswahl-zeile + .auswahl-zeile::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: var(--linie) solid var(--rand); }
-  .auswahl-eintrag { flex: 1; min-width: 0; min-height: 58px; padding: 9px 16px; text-align: left; color: inherit; background: none; border: none; }
+  .auswahl-zeile + .auswahl-zeile::before { content: ""; position: absolute; top: 0; left: 84px; right: 0; border-top: var(--linie) solid var(--rand); }
+  /* Vorschaubild einer Übung (Bild oder Muskelfigur), Tipp öffnet die Detailseite */
+  .vorschau { display: grid; place-items: center; width: 60px; height: 60px; flex-shrink: 0; padding: 0; overflow: hidden; color: var(--pfeil); background: var(--fuellung); border: none; border-radius: 12px; }
+  .vorschau img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vorschau svg.figur { width: auto; height: 88%; }
+  .auswahl-zeile .vorschau { margin: 8px 0 8px 12px; }
+  .auswahl-eintrag { flex: 1; min-width: 0; min-height: 58px; padding: 9px 16px 9px 12px; text-align: left; color: inherit; background: none; border: none; }
   button.auswahl-eintrag:active:not(:disabled) { transform: none; opacity: 1; background: color-mix(in srgb, var(--text) 5%, transparent); }
   .auswahl-name { display: block; font-size: calc(17 * var(--pt)); }
   .auswahl-muskeln { display: block; margin-top: 2px; font-size: calc(14 * var(--pt)); color: var(--gedimmt); }
@@ -343,6 +369,11 @@
   .t-titel.klein .t-zeit { margin: 0; font-size: calc(15 * var(--pt)); }
     .kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
   .kachel { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 124px; padding: 14px 14px 14px 16px; text-align: left; background: var(--karte); border: none; border-radius: var(--r-karte); }
+  /* Kachel einer Übung: der große Knopf füllt sie ganz, das Vorschaubild liegt als eigener Knopf darüber */
+  div.kachel { position: relative; padding: 0; }
+  .kachel-oeffnen { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 10px 14px 12px; text-align: left; background: none; border: none; border-radius: inherit; }
+  .kachel .vorschau { position: absolute; top: 14px; left: 12px; width: 48px; height: 48px; }
+  .kachel-oeffnen .kachel-name { min-height: 48px; padding-left: 56px; font-size: calc(14 * var(--pt)); overflow-wrap: anywhere; }
   .kachel-name { flex: 1; font-size: calc(15 * var(--pt)); font-weight: 600; line-height: 1.22; overflow-wrap: break-word; hyphens: auto; }
   .kachel-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: calc(15 * var(--pt)); color: var(--gedimmt); font-variant-numeric: tabular-nums; }
   .kachel-kreise { display: inline-flex; gap: 4px; }
@@ -815,6 +846,9 @@
   <div id="auswahl-liste"></div>
   <div id="auswahl-formular"></div>
 </div>
+
+<!-- Detailseite einer Übung mit Video, Muskeln und Bestleistungen (wird von oeffneUebungsInfo gefüllt) -->
+<div id="uebung-info" role="dialog" aria-modal="true" aria-labelledby="info-titel"></div>
 
 <script>
 // =====================================================================
@@ -1359,6 +1393,10 @@ const EN = {
   "Wähle ein Gewicht, mit dem du 5 Wiederholungen gerade so schaffst.": "Pick a weight you can just about do for 5 reps.", "Letztes Mal gut geschafft: 2,5 kg mehr": "Strong work last time: 2.5 kg more",
   "Gleiches Gewicht, mehr Wiederholungen": "Same weight, more reps", "Zweimal zu schwer: 2,5 kg weniger": "Too heavy twice: 2.5 kg less", "Auf den neuen Bereich umgerechnet": "Converted to the new rep range",
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
+  // Übungsvideos und Detailseite
+  "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
+  "Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)": "Exercise videos: based on Écorché (Charleeh), BodyParts3D and Z-Anatomy (CC BY-SA 4.0)",
+  "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
   // Einstellungen
   "Körper &amp; Ziele": "Body &amp; Goals", "Sätze je Muskel und Woche": "Sets per muscle and week", "Pause": "Rest", "Darstellung": "Appearance", "Sprache": "Language", "Muskelfigur": "Muscle Figure", "Männlich": "Male", "Weiblich": "Female",
   "Themen": "Themes", "Datensicherung": "Backup", "Daten exportieren": "Export data", "Daten importieren": "Import data", "Über GymLog": "About GymLog", "Daten bleiben nur in diesem Browser.": "Your data stays in this browser only.",
@@ -2348,7 +2386,7 @@ const muskelListe = x => x.haupt.concat(x.hilfs).map(m => T(m)).join(", ");
 function auswahlEintragHtml(x) {
   const etikett = x.eigen ? ` <span class="etikett">${T("eigene")}</span>` : "";
   const loeschen = x.eigen ? `<button class="auswahl-loeschen" data-aktion="eigene-loeschen" data-id="${escapeHtml(x.id)}" aria-label="${T("Eigene Übung löschen")}">${icon("loeschen")}</button>` : "";
-  return `<div class="auswahl-zeile"><button class="auswahl-eintrag" data-id="${escapeHtml(x.id)}">` +
+  return `<div class="auswahl-zeile">${vorschauHtml(x, true)}<button class="auswahl-eintrag" data-id="${escapeHtml(x.id)}">` +
     `<span class="auswahl-name">${escapeHtml(nameVon(x))}${etikett}</span>` +
     `<span class="auswahl-muskeln">${escapeHtml(muskelListe(x))}</span></button>${loeschen}</div>`;
 }
@@ -2363,6 +2401,7 @@ function zeigeAuswahlListe() {
     (zuletzt.length > 0 ? `<div id="auswahl-zuletzt"><h3>${T("Zuletzt benutzt")}</h3><div class="gruppe">${zuletzt.map(auswahlEintragHtml).join("")}</div></div><h3>${T("Alle Übungen")}</h3>` : "") +
     (treffer.length === 0 ? `<p class="auswahl-leer">${T("Keine Übung gefunden.")}</p>` : `<div class="gruppe">${treffer.map(auswahlEintragHtml).join("")}</div>`) +
     `<button class="zeile-knopf btn-uebung-neu" data-aktion="eigene-neu">${icon("plus")}${T("Eigene Übung anlegen")}</button>`;
+  zeichneVorschauFiguren($("auswahl-liste"));
 }
 
 // Markiert den gewählten Chip und zeichnet die Liste neu
@@ -2407,6 +2446,7 @@ $("auswahl-chips").addEventListener("click", e => {
   if (chip) waehleAuswahlMuskel(chip.dataset.muskel || null);
 });
 beiKlick("auswahl-liste", {
+  "uebung-info": d => oeffneUebungsInfo(d.id),
   "eigene-neu": zeigeEigenesFormular,
   "eigene-loeschen": d => {
     const fehler = loescheEigeneUebung(d.id);
@@ -2417,6 +2457,116 @@ beiKlick("auswahl-liste", {
 $("auswahl-liste").addEventListener("click", e => {
   const eintrag = e.target.closest(".auswahl-eintrag");
   if (eintrag) waehleUebung(eintrag.dataset.id);
+});
+
+// ---------------------------------------------------------------------
+// Vorschaubilder und Detailseite einer Übung (Video, Muskeln, Bestleistungen)
+// ---------------------------------------------------------------------
+
+// Muskeln, die man auf der Figur von hinten sieht
+const MUSKELN_HINTEN = ["Rücken (Lat)", "Nacken/Trapez", "Unterer Rücken", "Schulter hinten", "Trizeps", "Beine hinten", "Po", "Waden"];
+
+// Farbstärken für die Figur: Hauptmuskeln kräftig, Hilfsmuskeln blass
+const uebungsStaerken = x => Object.fromEntries(x.hilfs.map(m => [m, 0.35]).concat(x.haupt.map(m => [m, 1])));
+
+// Muskelfigur einer Übung von der Seite, auf der ihr Hauptmuskel liegt (ohne Figur-Bibliothek ein Symbol)
+const vorschauFigurHtml = x => figurSvg(MUSKELN_HINTEN.includes(x.haupt[0]) ? "hinten" : "vorne", uebungsStaerken(x), "klein") || icon("muskeln-voll");
+
+// Vorschaubild als Knopf zur Detailseite; ohne Video die Muskelfigur (spaeter = true: sie wird erst gezeichnet, wenn sie ins Bild kommt)
+function vorschauHtml(x, spaeter) {
+  const medien = medienVon(x);
+  const inhalt = medien ? `<img src="${medien.bild}" alt="" loading="lazy" decoding="async">` : spaeter ? "" : vorschauFigurHtml(x);
+  const text = T(medien ? "{name}: Video und Details" : "{name}: Details", { name: nameVon(x) });
+  return `<button class="vorschau${inhalt === "" ? " leer-figur" : ""}" data-aktion="uebung-info" data-id="${escapeHtml(x.id)}" aria-label="${escapeHtml(text)}">${inhalt}</button>`;
+}
+
+// Zeichnet die Figuren einer langen Liste erst kurz bevor sie zu sehen sind (über 200 auf einmal wären träge)
+let figurBeobachter = null;
+function zeichneVorschauFiguren(bereich) {
+  if (figurBeobachter) figurBeobachter.disconnect();
+  figurBeobachter = new IntersectionObserver(eintraege => eintraege.filter(e => e.isIntersecting).forEach(e => {
+    figurBeobachter.unobserve(e.target);
+    zeichneVorschauFigur(e.target);
+  }), { root: bereich, rootMargin: "200px" });
+  bereich.querySelectorAll(".leer-figur").forEach(v => figurBeobachter.observe(v));
+}
+
+// Setzt die Muskelfigur in ein Vorschaubild
+function zeichneVorschauFigur(vorschau) {
+  const x = findeUebung(vorschau.dataset.id);
+  if (x) vorschau.innerHTML = vorschauFigurHtml(x);
+  vorschau.classList.remove("leer-figur");
+}
+
+// Lässt sich ein Vorschaubild nicht laden, kommt die Muskelfigur (Bildfehler steigen nicht auf, deshalb true)
+document.addEventListener("error", e => {
+  if (e.target.matches?.(".vorschau img")) zeichneVorschauFigur(e.target.parentElement);
+}, true);
+
+let infoVorher = null;   // Element, das vor dem Öffnen der Detailseite den Fokus hatte
+
+// Karte "Muskeln" der Detailseite; ohne Video ist die Figur groß
+function infoMuskelnHtml(x, gross) {
+  const zeile = (titel, muskeln) => muskeln.length === 0 ? "" : `<dt>${titel}</dt><dd>${escapeHtml(muskeln.map(m => T(m)).join(", "))}</dd>`;
+  const figuren = ["vorne", "hinten"].map(seite => figurSvg(seite, uebungsStaerken(x), "klein")).join("");
+  return `<div class="karte${gross ? " gross" : ""}" id="info-muskeln">${karteKopfHtml("muskeln-voll", T("Muskeln"))}<div class="info-muskeln">${figuren ? `<div class="info-figuren">${figuren}</div>` : ""}` +
+    `<dl>${zeile(T(x.haupt.length === 1 ? "Hauptmuskel" : "Hauptmuskeln"), x.haupt)}${zeile(T("Hilft mit"), x.hilfs)}</dl></div></div>`;
+}
+
+// Öffnet die Detailseite über allem; Training, Suche und Scrollposition darunter bleiben, wie sie sind
+function oeffneUebungsInfo(id) {
+  const x = findeUebung(id);
+  if (!x) return;
+  const medien = medienVon(x);
+  infoVorher = document.activeElement;
+  $("uebung-info").innerHTML = `<button class="zurueck" id="info-zurueck" data-aktion="zurueck">${icon("zurueck")}${T("Zurück")}</button><h2 class="detail-titel" id="info-titel" tabindex="-1">${escapeHtml(nameVon(x))}</h2>` +
+    (medien ? `<div class="info-video"><video src="${medien.video}" poster="${medien.bild}" muted loop playsinline preload="auto" aria-hidden="true"></video>` +
+      `<button class="info-abspielen" data-aktion="abspielen" aria-label="${T("Video abspielen")}" hidden>${icon("play")}</button></div><p id="info-hinweis" role="status" hidden>${T("Video braucht einmal Internet")}</p>` : "") +
+    infoMuskelnHtml(x, !medien) + (bestleistungen(id) === null ? "" : bestleistungenHtml(id));
+  $("uebung-info").classList.add("offen");
+  $("uebung-info").scrollTop = 0;
+  $("info-titel").focus({ preventScroll: true });   // Vorlesehilfen beginnen beim Namen
+  if (medien) richteInfoVideoEin();
+}
+
+// Startet das Video; bei "Bewegung reduzieren" oder im Stromsparmodus erst auf Antippen
+function richteInfoVideoEin() {
+  const video = infoVideo();
+  video.addEventListener("error", () => {
+    if (!video.isConnected) return;   // Seite inzwischen geschlossen
+    zeigeAbspielen(false);
+    $("info-hinweis").hidden = navigator.onLine;   // mit Internet kann das Gerät das Format nicht: dann bleibt still das Vorschaubild
+  });
+  video.addEventListener("playing", () => { if (!video.isConnected) return; zeigeAbspielen(false); $("info-hinweis").hidden = true; });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) zeigeAbspielen(true);
+  else spieleInfoVideo();
+}
+
+const infoVideo = () => document.querySelector("#uebung-info video");
+const zeigeAbspielen = sichtbar => { document.querySelector(".info-abspielen").hidden = !sichtbar; };
+
+// Spielt das Video ab; verbietet das Gerät den Selbststart, erscheint der Abspielknopf
+function spieleInfoVideo() {
+  const video = infoVideo();
+  video.play().catch(e => { if (e.name === "NotAllowedError" && video.isConnected) zeigeAbspielen(true); });
+}
+
+// Schließt die Detailseite; das Video wird dabei entfernt und hört auf
+function schliesseUebungsInfo() {
+  $("uebung-info").classList.remove("offen");
+  $("uebung-info").innerHTML = "";
+  if (infoVorher?.isConnected) infoVorher.focus({ preventScroll: true });
+  infoVorher = null;
+}
+
+beiKlick("uebung-info", { "zurueck": schliesseUebungsInfo, "abspielen": spieleInfoVideo });
+
+// Wieder Internet: ein Video, das vorher fehlte, neu versuchen
+window.addEventListener("online", () => {
+  const video = infoVideo();
+  if (!video?.error) return;
+  video.load();
+  spieleInfoVideo();
 });
 
 // ---------------------------------------------------------------------
@@ -2805,15 +2955,19 @@ function trainingKopfHtml(inUebung) {
     '<div id="meldung-training"></div>';
 }
 
+// Trennstellen für lange Übungsnamen in den schmalen Kacheln ("Trizeps-drücken" statt "Trizepsdrücke-n")
+const mitTrennstellen = name => name.replace(/([a-zäöüß])(drücken|heben|strecke[nr]|beuge[nr]|rudern|crunches)/g, "$1\u00ad$2");
+
 // Übersicht: Kacheln mit Name, Kreisen, Zähler und Fortschrittsbalken
 function uebersichtHtml() {
   return `<div class="kacheln">${daten.laufend.uebungen.map((ue, i) => {
     const alle = ue.saetze.length;
     const fertige = ue.saetze.filter(s => s.fertig).length;
-    return `<button class="kachel${fertige === alle && fertige > 0 ? " fertig" : ""}" data-aktion="oeffnen" data-ueb="${i}">` +
-      `<span class="kachel-name">${escapeHtml(uebungsName(ue.uebungId))}</span>` +
+    const x = findeUebung(ue.uebungId);
+    return `<div class="kachel${fertige === alle && fertige > 0 ? " fertig" : ""}" data-ueb="${i}"><button class="kachel-oeffnen" data-aktion="oeffnen" data-ueb="${i}">` +
+      `<span class="kachel-name">${escapeHtml(mitTrennstellen(uebungsName(ue.uebungId)))}</span>` +
       `<span class="kachel-fuss"><span class="kachel-kreise" aria-hidden="true">${ue.saetze.map(s => punktHtml(s.fertig)).join("")}</span> ${fertige}/${alle}</span>` +
-      `<span class="balken"><span class="balken-fuell" style="width:${alle > 0 ? Math.round(fertige / alle * 100) : 0}%"></span></span></button>`;
+      `<span class="balken"><span class="balken-fuell" style="width:${alle > 0 ? Math.round(fertige / alle * 100) : 0}%"></span></span></button>${x ? vorschauHtml(x) : ""}</div>`;
   }).join("")}<button class="kachel kachel-plus" data-aktion="uebung-neu">${icon("plus")}${T("Übung")}</button></div>`;
 }
 
@@ -2944,6 +3098,7 @@ function klickBeenden() {
 // Alle Klicks im Training: das Attribut data-aktion sagt, was passieren soll
 beiKlick("tab-training", {
   "oeffnen": d => oeffneUebung(Number(d.ueb)),
+  "uebung-info": d => oeffneUebungsInfo(d.id),
   "uebersicht": () => oeffneUebung(null),
   "aendern": d => aendereWert(Number(d.ueb), Number(d.satz), d.feld, Number(d.delta)),
   "fertig": d => satzFertig(Number(d.ueb), Number(d.satz)),
@@ -2983,7 +3138,7 @@ const aktiverTab = () => document.querySelector(".tab.sichtbar")?.id.replace("ta
 // kein laufendes Training, kein Editor, keine Einstellungen, keine Übungsauswahl (die Offline-App fragt das, siehe build.js)
 function appIstRuhig() {
   const tab = aktiverTab();
-  return !daten.laufend && auswahlCallback === null && !(tab === "start" && startGewichtOffen) && tab in TAB_TITEL;
+  return !daten.laufend && auswahlCallback === null && !$("uebung-info").classList.contains("offen") && !(tab === "start" && startGewichtOffen) && tab in TAB_TITEL;
 }
 
 // Baut den Text "Mi., 16.12.2026" (auf Englisch "Wed, 16 Dec 2026") aus "2026-12-16"
@@ -4598,7 +4753,7 @@ function zeigeEinstellungen() {
       '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div>') +
     `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
     `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
-    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li></ul></details>`;
+    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)")}</li></ul></details>`;
 }
 
 // Liest die vier Felder so, wie sie gerade dastehen (auch noch nicht Gespeichertes)
@@ -5709,7 +5864,34 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         reg.update().catch(function () {});
       });
     }).catch(function () {});
+    // Übungsvideos erst laden, wenn die App steht und benutzbar ist; ein Update hat Vorrang und bekommt deshalb auch 3 s
+    let uhr;
+    const spaeter = function () { clearTimeout(uhr); uhr = setTimeout(ladeVideos, 3000); };
+    spaeter();
+    navigator.serviceWorker.addEventListener("controllerchange", spaeter);   // erste Installation dauerte länger
+    window.addEventListener("online", spaeter);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") spaeter(); });
   });
+}
+// Holt die fehlenden Übungsvideos nacheinander; der Service Worker speichert sie dabei (sw-medien.js). Bricht das Netz ab,
+// geht es beim nächsten Öffnen, Zurückholen oder mit neuem Internet weiter.
+let ladenLaeuft = false;
+let speicherVoll = false;
+async function ladeVideos() {
+  if (ladenLaeuft || speicherVoll || !navigator.serviceWorker.controller || !navigator.onLine) return;
+  ladenLaeuft = true;
+  try {
+    const speicher = await caches.open("gymlog-medien");
+    const reg = await navigator.serviceWorker.getRegistration();
+    for (const video of new Set(Object.values(MEDIEN).map(function (m) { return m[1]; }))) {
+      if (reg.installing || reg.waiting) break;   // Solange die alte Version Videos ausliefert, könnte die neue nicht übernehmen
+      if (await speicher.match(video)) continue;
+      const antwort = await fetch(video);
+      await antwort.arrayBuffer();
+      if (antwort.ok && !(await speicher.match(video))) { speicherVoll = true; break; }   // nicht alles umsonst laden
+    }
+  } catch (e) { /* kein Netz: später weiter */ }
+  ladenLaeuft = false;
 }
 // bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

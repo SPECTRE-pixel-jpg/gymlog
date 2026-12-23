@@ -165,6 +165,13 @@ test("version-in-einstellungen", async (page) => {
   assert.strictEqual(await page.locator(".lizenzen summary .zeile-wert").innerText(), "Version " + version);
 });
 
+test("ueber-animationen", async (page) => {
+  await oeffne(page);
+  assert.ok((await page.textContent(".ueber-liste")).includes("Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)"));
+  await page.click('[data-sprache="en"]');
+  assert.ok((await page.textContent(".ueber-liste")).includes("Exercise videos: based on Écorché (Charleeh), BodyParts3D and Z-Anatomy (CC BY-SA 4.0)"));
+});
+
 test("ueber-lizenzen", async (page) => {
   await oeffne(page);
   const text = await page.textContent("#tab-einstellungen");

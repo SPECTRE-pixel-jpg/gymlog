@@ -1388,6 +1388,7 @@ const EN = {
   "Eine Wiederholung mehr als letztes Mal": "One more rep than last time", "Gewicht halten": "Hold the weight", "Erholungswoche: weniger Sätze, leichter": "Deload week: fewer sets, lighter",
   // Übungsvideos und Detailseite
   "{name}: Video und Details": "{name}: Video and details", "{name}: Details": "{name}: Details", "Zurück": "Back", "Hauptmuskel": "Primary muscle", "Hilft mit": "Also works",
+  "Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)": "Exercise videos: based on Écorché (Charleeh), BodyParts3D and Z-Anatomy (CC BY-SA 4.0)",
   "Video abspielen": "Play video", "Video braucht einmal Internet": "Video needs internet once",
   // Einstellungen
   "Körper &amp; Ziele": "Body &amp; Goals", "Sätze je Muskel und Woche": "Sets per muscle and week", "Pause": "Rest", "Darstellung": "Appearance", "Sprache": "Language", "Muskelfigur": "Muscle Figure", "Männlich": "Male", "Weiblich": "Female",
@@ -2525,10 +2526,11 @@ function oeffneUebungsInfo(id) {
 function richteInfoVideoEin() {
   const video = infoVideo();
   video.addEventListener("error", () => {
+    if (!video.isConnected) return;   // Seite inzwischen geschlossen
     zeigeAbspielen(false);
     $("info-hinweis").hidden = navigator.onLine;   // mit Internet kann das Gerät das Format nicht: dann bleibt still das Vorschaubild
   });
-  video.addEventListener("playing", () => { zeigeAbspielen(false); $("info-hinweis").hidden = true; });
+  video.addEventListener("playing", () => { if (!video.isConnected) return; zeigeAbspielen(false); $("info-hinweis").hidden = true; });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) zeigeAbspielen(true);
   else spieleInfoVideo();
 }
@@ -4744,7 +4746,7 @@ function zeigeEinstellungen() {
       '<input type="file" id="import-datei" accept=".json,application/json" hidden><div id="meldung-sicherung"></div>') +
     `<p class="einst-fuss" id="buddys-fuss">${einstellungsFussHtml()}</p>` +
     `<details class="karte einst-karte lizenzen"><summary class="zeile"><span class="zeile-text">${T("Über GymLog")}</span><span class="zeile-wert">Version ${APP_VERSION}</span>${icon("pfeil", "zeile-pfeil")}</summary>` +
-    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li></ul></details>`;
+    `<ul class="ueber-liste"><li>${T("Diagramme: Chart.js (MIT-Lizenz)")}</li><li>${T("Körperfigur: body-muscles von Ivan Vulović (Apache-2.0-Lizenz)")}</li><li>${T("Schrift: Inter von Rasmus Andersson (OFL-Lizenz)")}</li><li>${T("Übungsvideos: nach Écorché (Charleeh), BodyParts3D und Z-Anatomy (CC BY-SA 4.0)")}</li></ul></details>`;
 }
 
 // Liest die vier Felder so, wie sie gerade dastehen (auch noch nicht Gespeichertes)

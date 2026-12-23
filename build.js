@@ -43,6 +43,7 @@ async function baue() {
   kopiere(path.join(NM, "chart.js/LICENSE.md"), path.join(ZIEL, "lib/lizenzen/chart.js-LICENSE.md"));
   kopiere(path.join(NM, "body-muscles/LICENSE"), path.join(ZIEL, "lib/lizenzen/body-muscles-LICENSE"));
   kopiere(path.join(NM, "@fontsource-variable/inter/LICENSE"), path.join(ZIEL, "lib/lizenzen/inter-LICENSE"));
+  kopiere(path.join(WURZEL, "medien/LIZENZ.md"), path.join(ZIEL, "lib/lizenzen/uebungsvideos-LIZENZ.md"));
 
   // 2. Schrift Inter: nur lateinische Zeichen (Deutsch), Display-Schnitt (opsz)
   const fontCss = fs.readFileSync(path.join(NM, "@fontsource-variable/inter/opsz.css"), "utf8");
@@ -97,7 +98,34 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         reg.update().catch(function () {});
       });
     }).catch(function () {});
+    // Übungsvideos erst laden, wenn die App steht und benutzbar ist; ein Update hat Vorrang und bekommt deshalb auch 3 s
+    let uhr;
+    const spaeter = function () { clearTimeout(uhr); uhr = setTimeout(ladeVideos, 3000); };
+    spaeter();
+    navigator.serviceWorker.addEventListener("controllerchange", spaeter);   // erste Installation dauerte länger
+    window.addEventListener("online", spaeter);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") spaeter(); });
   });
+}
+// Holt die fehlenden Übungsvideos nacheinander; der Service Worker speichert sie dabei (sw-medien.js). Bricht das Netz ab,
+// geht es beim nächsten Öffnen, Zurückholen oder mit neuem Internet weiter.
+let ladenLaeuft = false;
+let speicherVoll = false;
+async function ladeVideos() {
+  if (ladenLaeuft || speicherVoll || !navigator.serviceWorker.controller || !navigator.onLine) return;
+  ladenLaeuft = true;
+  try {
+    const speicher = await caches.open("gymlog-medien");
+    const reg = await navigator.serviceWorker.getRegistration();
+    for (const video of new Set(Object.values(MEDIEN).map(function (m) { return m[1]; }))) {
+      if (reg.installing || reg.waiting) break;   // Solange die alte Version Videos ausliefert, könnte die neue nicht übernehmen
+      if (await speicher.match(video)) continue;
+      const antwort = await fetch(video);
+      await antwort.arrayBuffer();
+      if (antwort.ok && !(await speicher.match(video))) { speicherVoll = true; break; }   // nicht alles umsonst laden
+    }
+  } catch (e) { /* kein Netz: später weiter */ }
+  ladenLaeuft = false;
 }
 // bittet den Browser, die gespeicherten Trainings nicht von selbst zu löschen
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
