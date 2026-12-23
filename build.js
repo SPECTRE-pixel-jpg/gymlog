@@ -29,7 +29,7 @@ function pruefeVersion() {
   const git = (...args) => spawnSync("git", args, { cwd: WURZEL }).status;
   const tag = "v" + treffer[1];
   if (git("rev-parse", "--verify", "--quiet", "refs/tags/" + tag) !== 0) return;   // Nummer ist noch frei
-  if (git("diff", "--quiet", tag, "--", "gym-app.html", "build.js", "assets") === 1) throw new Error(`Build: ${tag} ist schon veröffentlicht. Bitte APP_VERSION in gym-app.html erhöhen.`);
+  if (git("diff", "--quiet", tag, "--", "gym-app.html", "build.js", "assets", "medien", "sw-medien.js") === 1) throw new Error(`Build: ${tag} ist schon veröffentlicht. Bitte APP_VERSION in gym-app.html erhöhen.`);
 }
 
 async function baue() {
@@ -103,6 +103,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 </script>
 </body>`);
+  html = setzeMedienEin(html);
   fs.writeFileSync(path.join(ZIEL, "index.html"), html);
 
   // 4. Manifest
@@ -131,12 +132,28 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   const dateien = alleDateien(ZIEL).map((d) => path.relative(ZIEL, d).split(path.sep).join("/")).sort();
   const hash = crypto.createHash("sha256");
   for (const d of dateien) hash.update(d).update(fs.readFileSync(path.join(ZIEL, d)));
-  const liste = ["./"].concat(dateien.filter((d) => !d.startsWith("lib/lizenzen/")).map((d) => "./" + d));
-  hash.update(swText("", liste));   // auch eine Änderung am Service Worker selbst ergibt eine neue Version
+  const istVideo = (d) => d.endsWith(".mp4");   // Videos lädt die Seite nach der Installation einzeln, sonst würde ein Abbruch das ganze Update verhindern
+  const liste = ["./"].concat(dateien.filter((d) => !d.startsWith("lib/lizenzen/") && !istVideo(d)).map((d) => "./" + d));
+  const videos = dateien.filter(istVideo).map((d) => "./" + d);
+  hash.update(swText("", liste, videos));   // auch eine Änderung am Service Worker selbst ergibt eine neue Version
   const version = "gymlog-" + hash.digest("hex").slice(0, 12);
-  fs.writeFileSync(path.join(ZIEL, "sw.js"), swText(version, liste));
+  fs.writeFileSync(path.join(ZIEL, "sw.js"), swText(version, liste, videos));
   fs.writeFileSync(path.join(ZIEL, ".nojekyll"), "");
-  console.log(`Offline-App gebaut: docs/ (${liste.length} Dateien, Version ${version})`);
+  console.log(`Offline-App gebaut: docs/ (${liste.length} Dateien, ${videos.length} Videos, Version ${version})`);
+}
+
+// Kopiert die Übungsvideos und Vorschaubilder mit einer Prüfsumme im Namen (geändertes Video = neuer Name) und trägt die Namen in die App ein
+function setzeMedienEin(html) {
+  const zeile = html.match(/^const MEDIEN = (.*);$/m);
+  if (!zeile) throw new Error("Build: Zeile const MEDIEN fehlt in gym-app.html");
+  const medien = Object.entries(JSON.parse(zeile[1])).map(([id, dateien]) => [id, dateien.map((d) => {
+    const inhalt = fs.readFileSync(path.join(WURZEL, d));
+    const endung = path.extname(d);
+    const neu = `uebungen/${path.basename(d, endung)}-${crypto.createHash("sha256").update(inhalt).digest("hex").slice(0, 8)}${endung}`;
+    kopiere(path.join(WURZEL, d), path.join(ZIEL, neu));
+    return neu;
+  })]);
+  return ersetze(html, zeile[0], `const MEDIEN = ${JSON.stringify(Object.fromEntries(medien))};`);
 }
 
 // Alle Dateien eines Ordners (rekursiv)
@@ -148,11 +165,14 @@ function alleDateien(ordner) {
 }
 
 // Text des Service Workers: beim Installieren alles speichern, danach immer zuerst aus dem Speicher laden
-function swText(version, liste) {
+function swText(version, liste, videos) {
   return `// Service Worker von GymLog (wird von build.js erzeugt, nicht von Hand ändern)
 // Speichert beim Installieren alle Dateien auf dem Gerät; danach lädt die App komplett ohne Internet.
 const VERSION = ${JSON.stringify(version)};
 const DATEIEN = ${JSON.stringify(liste, null, 2)};
+const VIDEOS = ${JSON.stringify(videos, null, 2)};
+
+${fs.readFileSync(path.join(WURZEL, "sw-medien.js"), "utf8").trim()}
 
 // cache: "reload" holt jede Datei frisch vom Server (GitHub Pages erlaubt sonst 10 Minuten alte Kopien)
 self.addEventListener("install", function (e) {
@@ -165,12 +185,13 @@ const EIGENE = /^gymlog-[0-9a-f]{12}/;
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (namen) {
     return Promise.all(namen.filter(function (n) { return EIGENE.test(n) && n !== VERSION; }).map(function (n) { return caches.delete(n); }));
-  }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return raeumeMedienAuf(VIDEOS); }).catch(function () {}).then(function () { return self.clients.claim(); }));
 });
 
 // zuerst aus dem Speicher, sonst aus dem Netz; Seitenaufrufe bekommen immer index.html
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
+  if (/\\/uebungen\\/[^/]+\\.mp4$/.test(new URL(e.request.url).pathname)) { e.respondWith(videoAntwort(e.request)); return; }
   const anfrage = e.request.mode === "navigate" ? "./index.html" : e.request;
   e.respondWith(caches.match(anfrage, { ignoreSearch: true }).then(function (treffer) { return treffer || fetch(e.request); }));
 });

@@ -815,7 +815,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.16";
+const APP_VERSION = "0.17";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -828,6 +828,19 @@ const summe = (liste, wert = x => x) => liste.reduce((bisher, x) => bisher + wer
 const kopiere = x => JSON.parse(JSON.stringify(x));                     // tiefe Kopie
 const vergleiche = (a, b) => a < b ? -1 : a > b ? 1 : 0;                // für sort, aufsteigend
 const nurWerte = s => ({ wdh: s.wdh, kg: s.kg });                       // ein Satz ohne "fertig"
+
+// Übungsvideos: Kennung der Übung -> [Vorschaubild, Video]. Die Zeile schreibt medien.js, build.js setzt die veröffentlichten Dateinamen ein.
+const MEDIEN = {"beinbeuger":["medien/beinbeuger.webp","medien/beinbeuger.mp4"],"beinstrecker":["medien/beinstrecker.webp","medien/beinstrecker.mp4"],"bizepscurls":["medien/bizepscurls.webp","medien/bizepscurls.mp4"],"breites-rudern":["medien/breites-rudern.webp","medien/breites-rudern.mp4"],"butterfly":["medien/butterfly.webp","medien/butterfly.mp4"],"face-pulls":["medien/face-pulls.webp","medien/face-pulls.mp4"],"hammer-curls":["medien/hammer-curls.webp","medien/hammer-curls.mp4"],"kabel-crunches":["medien/kabel-crunches.webp","medien/kabel-crunches.mp4"],"kabel-curls":["medien/kabel-curls.webp","medien/kabel-curls.mp4"],"katana-extensions":["medien/katana-extensions.webp","medien/katana-extensions.mp4"],"kh-schulterdruecken":["medien/kh-schulterdruecken.webp","medien/kh-schulterdruecken.mp4"],"klimmzuege":["medien/klimmzuege.webp","medien/klimmzuege.mp4"],"kniebeugen":["medien/kniebeugen.webp","medien/kniebeugen.mp4"],"latzug":["medien/latzug.webp","medien/latzug.mp4"],"rumaenisches-kh":["medien/rumaenisches-kh.webp","medien/rumaenisches-kh.mp4"],"schraegbank":["medien/schraegbank.webp","medien/schraegbank.mp4"],"seitheben":["medien/seitheben.webp","medien/seitheben.mp4"],"trizepsdruecken":["medien/trizepsdruecken.webp","medien/trizepsdruecken.mp4"]};
+// Übungen, die im Video genauso aussehen wie eine andere
+const GLEICHES_VIDEO = { "kniebeugen-pause": "kniebeugen" };
+// Eigene Übungen mit genau diesem Namen (klein geschrieben) bekommen ebenfalls ein Video
+const VIDEO_FUER_NAMEN = { "breites rudern": "breites-rudern", "katana extensions": "katana-extensions" };
+
+// Vorschaubild und Video einer Übung oder null
+function medienVon(x) {
+  const m = MEDIEN[x.eigen ? VIDEO_FUER_NAMEN[x.name.trim().toLowerCase()] : GLEICHES_VIDEO[x.id] || x.id];
+  return m ? { bild: m[0], video: m[1] } : null;
+}
 
 // Die 15 Muskelgruppen (genau diese Schreibweise wird überall benutzt)
 const MUSKELN = [

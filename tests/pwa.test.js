@@ -36,6 +36,22 @@ test("pwa-dateien-vollstaendig", async (page, url) => {
   assert.ok(html.includes('rel="apple-touch-icon"') && html.includes('rel="manifest"'));
 });
 
+test("pwa-medien", async () => {
+  const html = fs.readFileSync(path.join(DOCS, "index.html"), "utf8");
+  const medien = JSON.parse(html.match(/^const MEDIEN = (.*);$/m)[1]);
+  const sw = fs.readFileSync(path.join(DOCS, "sw.js"), "utf8");
+  const dateien = JSON.parse(sw.match(/const DATEIEN = (\[[^\]]*\]);/)[1]);
+  const videos = JSON.parse(sw.match(/const VIDEOS = (\[[^\]]*\]);/)[1]);
+  assert.ok(Object.keys(medien).length >= 18);
+  for (const [id, [bild, video]] of Object.entries(medien)) {
+    assert.ok(new RegExp(`^uebungen/${id}-[0-9a-f]{8}\\.webp$`).test(bild) && fs.existsSync(path.join(DOCS, bild)), bild);
+    assert.ok(new RegExp(`^uebungen/${id}-[0-9a-f]{8}\\.mp4$`).test(video) && fs.existsSync(path.join(DOCS, video)), video);
+    assert.ok(dateien.includes("./" + bild), "Bild gehört zur Installation");
+    assert.ok(!dateien.includes("./" + video) && videos.includes("./" + video), "Video kommt erst danach");
+  }
+  assert.ok(!html.includes('"medien/'), "keine alten Pfade");
+});
+
 test("pwa-offline-voll-nutzbar", async (page, url, context) => {
   const fremd = [];
   page.on("request", (r) => { if (!r.url().startsWith(url)) fremd.push(r.url()); });

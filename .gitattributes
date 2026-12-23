@@ -1,3 +1,5 @@
 # Zeilenenden immer LF: build.js findet seine Stellen sonst nicht (21.12.2026)
 * text=auto eol=lf
 *.png binary
+*.webp binary
+*.mp4 binary
