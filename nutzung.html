@@ -16,7 +16,7 @@
   button { font: inherit; color: var(--akzent); background: none; border: none; cursor: pointer; }
   #neu, #kopieren { min-height: 44px; padding: 0 18px; font-weight: 600; background: var(--karte); border-radius: 22px; }
   .karte { background: var(--karte); border-radius: 16px; }
-  #zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  #zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px; }
   #zahlen .karte { padding: 14px 16px; color: var(--gedimmt); }
   #zahlen strong { display: block; font-size: 30px; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
   #tabelle { overflow-x: auto; }
@@ -29,6 +29,19 @@
   th[aria-sort="descending"] button::after { content: " ↓"; }
   tbody td { border-top: 1px solid var(--linie); }
   td:first-child { font-family: ui-monospace, Consolas, monospace; font-size: 14px; color: var(--gedimmt); }
+  tbody tr.geraet { cursor: pointer; }
+  tbody tr.geraet:hover td { background: #f8f8fa; }
+  #tabelle td:first-child button { min-height: 44px; margin: -12px 0; padding: 0; font: inherit; }
+  td.detail { padding: 20px 16px 28px; font-family: inherit; font-size: 16px; color: var(--text); white-space: normal; background: #f8f8fa; }
+  td.detail h2 { margin: 24px 0 8px; font-size: 20px; }
+  td.detail h2:first-child { margin-top: 0; }
+  td.detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; margin: 0; }
+  td.detail dt { font-size: 14px; color: var(--gedimmt); }
+  td.detail dd { margin: 0; overflow-wrap: anywhere; }
+  td.detail .log { max-height: 480px; overflow: auto; background: var(--karte); border-radius: 12px; }
+  td.detail .log td:first-child { font: inherit; color: var(--text); }
+  td.detail .log th { position: sticky; top: 0; font-size: 14px; color: var(--gedimmt); background: var(--karte); }
+  td.detail .log td:last-child { white-space: normal; min-width: 220px; }
   #meldung { margin: 0; padding: 20px; color: var(--gedimmt); }
   #freischalten { padding: 20px; }
   #freischalten h2 { margin: 0 0 8px; font-size: 20px; }
@@ -60,10 +73,16 @@
 "use strict";
 const FIREBASE = { projekt: "gymlog-buddys", apiKey: "AIzaSyCaDzCn-Jp2HilK6QDRvcJUygNrbapEWM8" };   // wie BUDDYS_FIREBASE in gym-app.html
 const SPEICHER = "gymlog_nutzung_leser";   // Anmeldung dieses Browsers (anonymes Konto)
-const SPALTEN = [["id", "Gerät"], ["zuerst", "Zuerst gesehen"], ["zuletzt", "Zuletzt gesehen"], ["system", "System"], ["browser", "Browser"], ["modus", "Läuft als"], ["version", "Version"]];
+const SPALTEN = [["id", "Gerät"], ["zuerst", "Zuerst gesehen"], ["zuletzt", "Zuletzt gesehen"], ["besuche", "Besuche"], ["sekunden", "Zeit"], ["system", "System"], ["browser", "Browser"], ["modus", "Läuft als"], ["version", "Version"]];
+const FELDER = ["zuerst", "zuletzt", "system", "browser", "modus", "version", "geraet", "summe", "besuche"];   // was bei Firebase steht
+const BEREICHE = { start: "Start", log: "Log", fortschritt: "Fortschritt", muskeln: "Muskeln", splits: "Splits", zyklus: "Mesozyklus", buddys: "Buddys", einstellungen: "Einstellungen", training: "Training", editor: "Training bearbeiten", splitedit: "Split bearbeiten" };
+// iPhones nennen ihr Modell nicht, die Bildschirmgröße grenzt es ein
+const IPHONES = { "440x956@3": "16 Pro Max oder 17 Pro Max", "420x912@3": "Air", "402x874@3": "16 Pro, 17 oder 17 Pro", "430x932@3": "14 Pro Max, 15 Plus, 15 Pro Max oder 16 Plus", "393x852@3": "14 Pro, 15, 15 Pro oder 16",
+  "428x926@3": "12 Pro Max, 13 Pro Max oder 14 Plus", "390x844@3": "12, 13, 14 oder 16e", "375x812@3": "X, XS, 11 Pro, 12 mini oder 13 mini", "414x896@3": "XS Max oder 11 Pro Max", "414x896@2": "XR oder 11", "414x736@3": "6 Plus bis 8 Plus", "375x667@2": "6 bis 8 oder SE" };
 const $ = id => document.getElementById(id);
 let geraete = [];
 let sortierung = { spalte: "zuletzt", auf: false };
+let offen = null;   // Kennung des aufgeklappten Geräts
 
 const post = (url, optionen) => fetch(`${url}?key=${FIREBASE.apiKey}`, { method: "POST", ...optionen });
 
@@ -90,8 +109,8 @@ async function holeGeraete(token) {
     const j = await r.json();
     for (const d of j.documents || []) {
       const g = { id: d.name.split("/").pop() };
-      for (const [k] of SPALTEN.slice(1)) g[k] = d.fields?.[k]?.stringValue || "";
-      liste.push(g);
+      for (const k of FELDER) g[k] = d.fields?.[k]?.stringValue || "";
+      liste.push(lies(g));
     }
     marke = j.nextPageToken || "";
   } while (marke);
@@ -106,6 +125,119 @@ function vorTagen(n) {
 }
 const datumDeutsch = t => t.split("-").reverse().join(".");
 
+// Macht aus den Texten von Firebase Zahlen und Listen (Aufbau: gym-app.html, Abschnitt 19e); Unlesbares fällt weg
+function lies(g) {
+  let angaben = {};
+  try { angaben = Object(JSON.parse(g.geraet)); } catch (e) { /* Version vor 0.28 */ }
+  const [besuche, sekunden, tage] = (g.summe || "0/0/0").split("/").map(Number);
+  const log = g.besuche.split("|").map(t => t.split(" ")).filter(t => t.length === 6 && t.slice(0, 4).every(z => /^\d{1,11}$/.test(z))).map(([von, bis, sek, pausen, bereiche, version]) => ({
+    von: new Date(von * 1000), bis: new Date(bis * 1000), sekunden: Number(sek), pausen: Number(pausen), version,
+    bereiche: bereiche.split(",").map(b => b.match(/^([a-z]+)(\d+)$/)).filter(Boolean).map(m => [m[1], Number(m[2])])
+  }));
+  return { ...g, angaben, besuche, sekunden, tage, log };
+}
+
+const alsTag = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const uhrzeit = d => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const dauer = s => s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
+const zahl = z => z.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+const summeVon = liste => liste.reduce((a, b) => a + b, 0);
+const bereichName = b => BEREICHE[b] || b;
+
+// Der häufigste Schlüssel, z. B. der Wochentag mit den meisten Besuchen: [schlüssel, anzahl]
+function haeufigster(liste, schluessel, gewicht = () => 1) {
+  const n = new Map();
+  for (const x of liste) n.set(schluessel(x), (n.get(schluessel(x)) || 0) + gewicht(x));
+  return [...n].sort((a, b) => b[1] - a[1])[0];
+}
+
+// Längste Reihe aufeinanderfolgender Tage
+function laengsteSerie(tage) {
+  let beste = 0, serie = 0, vorher = null;
+  for (const t of tage) {
+    const nr = Math.round(Date.parse(t) / 864e5);
+    serie = nr - vorher === 1 && vorher !== null ? serie + 1 : 1;
+    vorher = nr;
+    beste = Math.max(beste, serie);
+  }
+  return beste;
+}
+
+// Was das Gerät direkt verrät
+function abgelesen(g) {
+  const a = g.angaben;
+  let system = a.systemversion || "";
+  if (g.system === "Windows" && system) system = system === "10.0" ? "10 oder 11" : Number(system.split(".")[0]) >= 13 ? "11" : "10";
+  if (g.system === "Mac" && system.startsWith("10.15")) system = "";   // Browser nennen hier immer 10.15
+  if (/^iP/.test(g.system) && g.browser === "Safari" && parseFloat(a.browserversion) > parseFloat(system)) system = a.browserversion;   // neue iPhones nennen im System eine alte Version
+  return [["Kennung", g.id], ["Modell", a.modell], ["System", `${g.system} ${system}`.trim()], ["Browser", `${g.browser} ${a.browserversion || ""}`.trim()], ["Läuft als", g.modus], ["GymLog", g.version],
+    ["Bildschirm", a.bildschirm?.replace("x", " × ").replace("@", ", Dichte ")], ["Touch", a.touch], ["Sprache", a.sprache], ["Zeitzone", a.zeitzone], ["Dunkelmodus", a.dunkel], ["Sprache in GymLog", a.appsprache], ["Farbthema", a.thema],
+    ["Verbindung", a.verbindung], ["Prozessorkerne", a.kerne], ["Arbeitsspeicher", a.speicher && `mindestens ${a.speicher} GB`],
+    ["Zuerst gesehen", datumDeutsch(g.zuerst)], ["Zuletzt gesehen", datumDeutsch(g.zuletzt)], ["Besuche", g.besuche], ["Zeit gesamt", dauer(g.sekunden)], ["Aktive Tage", g.tage]];
+}
+
+// Was sich daraus schließen lässt (geschätzt, aus den gespeicherten Besuchen)
+function geschlossen(g) {
+  const weg = Math.round((Date.parse(vorTagen(0)) - Date.parse(g.zuletzt)) / 864e5);
+  const fakten = [["Status", g.besuche === 1 ? "nur einmal da" : weg <= 7 ? "aktiv" : weg <= 30 ? `seit ${weg} Tagen weg` : "wohl abgesprungen"],
+    ["Vermutlich ein", g.system === "iPhone" && IPHONES[g.angaben.bildschirm] ? `iPhone ${IPHONES[g.angaben.bildschirm]}` : ""]];
+  if (!g.log.length) return fakten;
+  const log = g.log;
+  const tage = [...new Set(log.map(b => alsTag(b.von)))].sort();
+  const wochen = Math.max(1, (Date.now() - log[0].von) / 6048e5);
+  const [wochentag] = haeufigster(log, b => b.von.toLocaleDateString("de-DE", { weekday: "long" }));
+  const [stunde] = haeufigster(log, b => b.von.getHours());
+  const zeiten = log.flatMap(b => b.bereiche);
+  const liebling = zeiten.length ? haeufigster(zeiten, z => z[0], z => z[1]) : null;
+  const trainings = log.filter(b => b.bereiche.some(([k]) => k === "training") && b.bis - b.von >= 15 * 6e4);
+  const abstaende = tage.slice(1).map((t, i) => (Date.parse(t) - Date.parse(tage[i])) / 864e5);
+  const versionen = [...new Set(log.map(b => b.version))];
+  return [...fakten,
+    ["Besuche je Woche", zahl(log.length / wochen)], ["Dauer je Besuch", dauer(summeVon(log.map(b => b.sekunden)) / log.length)], ["Längster Besuch", dauer(Math.max(...log.map(b => b.sekunden)))],
+    ["Meistens am", wochentag], ["Meistens um", `${stunde}–${stunde + 1} Uhr`], ["Tage am Stück", laengsteSerie(tage)], ["Kommt alle", abstaende.length ? `${zahl(summeVon(abstaende) / abstaende.length)} Tage` : ""],
+    ["Meistens in", liebling && `${bereichName(liebling[0])} (${Math.round(100 * liebling[1] / summeVon(zeiten.map(z => z[1])))} %)`],
+    ["Wohl im Gym trainiert", `${trainings.length}-mal`], ["Trainiert etwa", trainings.length ? dauer(summeVon(trainings.map(b => (b.bis - b.von) / 1000)) / trainings.length) : ""],
+    ["Benutzte Versionen", versionen.join(", ")]];
+}
+
+function faktenListe(fakten) {
+  const dl = element("dl");
+  for (const [name, wert] of fakten) {
+    if (wert === undefined || wert === null || wert === "") continue;
+    const paar = element("div");
+    paar.append(element("dt", name), element("dd", wert));
+    dl.append(paar);
+  }
+  return dl;
+}
+
+// Aufgeklappte Zeile: Abgelesenes, Schlüsse und jeder Besuch
+function detailZeile(g) {
+  const td = element("td");
+  td.className = "detail";
+  td.colSpan = SPALTEN.length;
+  td.append(element("h2", "Abgelesen"), faktenListe(abgelesen(g)), element("h2", "Daraus geschlossen"), faktenListe(geschlossen(g)));
+  if (g.log.length) {
+    const kopf = element("tr");
+    kopf.append(...["Tag", "Von", "Bis", "Benutzt", "Kurz weg", "Version", "Bereiche"].map(t => element("th", t)));
+    const zeilen = [...g.log].reverse().map(b => {
+      const tr = element("tr");
+      const bereiche = [...b.bereiche].sort((x, y) => y[1] - x[1]).map(([k, s]) => `${bereichName(k)} ${dauer(s)}`).join(", ");
+      tr.append(...[b.von.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }), uhrzeit(b.von), uhrzeit(b.bis), dauer(b.sekunden), `${b.pausen}-mal`, b.version, bereiche].map(t => element("td", t)));
+      return tr;
+    });
+    const tabelle = element("table");
+    tabelle.append(kopf, ...zeilen);
+    const rahmen = element("div");
+    rahmen.className = "log";
+    rahmen.append(tabelle);
+    td.append(element("h2", "Besuche"), rahmen);
+  }
+  const tr = element("tr");
+  tr.append(td);
+  return tr;
+}
+
 function element(name, text) {
   const e = document.createElement(name);
   if (text !== undefined) e.textContent = text;   // nie innerHTML: die Einträge kommen aus dem Netz
@@ -114,7 +246,7 @@ function element(name, text) {
 
 function zeichne() {
   const seit = (feld, tage) => geraete.filter(g => g[feld] >= vorTagen(tage)).length;
-  $("zahlen").replaceChildren(...[["Geräte", geraete.length], ["heute aktiv", seit("zuletzt", 0)], ["aktiv in 7 Tagen", seit("zuletzt", 6)], ["aktiv in 30 Tagen", seit("zuletzt", 29)], ["neu in 7 Tagen", seit("zuerst", 6)]].map(([text, zahl]) => {
+  $("zahlen").replaceChildren(...[["Geräte", geraete.length], ["heute aktiv", seit("zuletzt", 0)], ["aktiv in 7 Tagen", seit("zuletzt", 6)], ["aktiv in 30 Tagen", seit("zuletzt", 29)], ["neu in 7 Tagen", seit("zuerst", 6)], ["Besuche", summeVon(geraete.map(g => g.besuche))], ["Zeit gesamt", (s => s < 3600 ? dauer(s) : `${zahl(s / 3600)} h`)(summeVon(geraete.map(g => g.sekunden)))]].map(([text, zahl]) => {
     const k = element("div");
     k.className = "karte";
     k.append(element("strong", zahl), text);
@@ -129,11 +261,20 @@ function zeichne() {
     return th;
   }));
   const { spalte, auf } = sortierung;
-  const sortiert = [...geraete].sort((a, b) => (auf ? 1 : -1) * a[spalte].localeCompare(b[spalte], "de", { numeric: true }) || b.zuletzt.localeCompare(a.zuletzt));
-  document.querySelector("tbody").replaceChildren(...sortiert.map(g => {
+  const sortiert = [...geraete].sort((a, b) => (auf ? 1 : -1) * (typeof a[spalte] === "number" ? a[spalte] - b[spalte] : a[spalte].localeCompare(b[spalte], "de", { numeric: true })) || b.zuletzt.localeCompare(a.zuletzt));
+  document.querySelector("tbody").replaceChildren(...sortiert.flatMap(g => {
     const tr = element("tr");
-    tr.append(...SPALTEN.map(([k]) => element("td", k === "id" ? g.id.slice(0, 6) : k.startsWith("zu") ? datumDeutsch(g[k]) : g[k])));
-    return tr;
+    tr.className = "geraet";
+    tr.dataset.id = g.id;
+    tr.append(...SPALTEN.map(([k]) => {
+      if (k !== "id") return element("td", k.startsWith("zu") ? datumDeutsch(g[k]) : k === "sekunden" ? dauer(g[k]) : g[k]);
+      const knopf = element("button", g.id.slice(0, 6));
+      knopf.setAttribute("aria-expanded", g.id === offen);
+      const td = element("td");
+      td.append(knopf);
+      return td;
+    }));
+    return g.id === offen ? [tr, detailZeile(g)] : [tr];
   }));
 }
 
@@ -156,8 +297,15 @@ async function lade() {
 document.querySelector("thead").addEventListener("click", e => {
   const spalte = e.target.dataset.spalte;
   if (!spalte) return;
-  sortierung = { spalte, auf: sortierung.spalte === spalte ? !sortierung.auf : !spalte.startsWith("zu") };
+  sortierung = { spalte, auf: sortierung.spalte === spalte ? !sortierung.auf : !/^zu|besuche|sekunden/.test(spalte) };
   zeichne();
+});
+document.querySelector("tbody").addEventListener("click", e => {
+  const id = e.target.closest("tr.geraet")?.dataset.id;
+  if (!id) return;
+  offen = offen === id ? null : id;
+  zeichne();
+  if (e.target.closest("button")) document.querySelector(`tr.geraet[data-id="${CSS.escape(id)}"] button`).focus();   // Tastatur bleibt an ihrer Stelle
 });
 $("neu").addEventListener("click", lade);
 $("kopieren").addEventListener("click", () => navigator.clipboard.writeText($("leser-id").textContent).then(() => { $("kopieren").textContent = "Kopiert"; }));

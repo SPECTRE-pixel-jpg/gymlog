@@ -874,7 +874,7 @@
 // =====================================================================
 
 // Versionsnummer, steht in den Einstellungen bei "Über GymLog"; gleich dem Git-Tag (v0.16). Bei jeder neuen Version erhöhen, build.js prüft das.
-const APP_VERSION = "0.26";
+const APP_VERSION = "0.28";
 
 // Kurzschreibweise: das Element mit dieser id
 const $ = id => document.getElementById(id);
@@ -1453,7 +1453,7 @@ const EN = {
   "Letzte Sicherung: {datum}": "Last backup: {datum}", "Noch nie gesichert": "Never backed up",
   // Nutzung zählen
   "Nutzung": "Usage", "Mitzählen": "Count me", "An": "On", "Aus": "Off",
-  "Gezählt werden nur eine zufällige Kennung, erste und letzte Nutzung, Betriebssystem, Browser, ob GymLog als App läuft, und die Version. Keine Trainings, kein Name. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.": "This only records a random ID, first and last use, operating system, browser, whether GymLog runs as an app, and the version. No workouts, no name. Stored with Google Firebase; Google sees your IP address.",
+  "Aufgezeichnet wird unter einer zufälligen Kennung: wann und wie lange GymLog offen ist, wie lange in welchem Bereich, dazu Angaben zu Gerät und Browser (z. B. Modell, System, Bildschirm, Sprache, Zeitzone), Farbthema und Version. Keine Übungen, Gewichte oder Namen. Aus löscht alles. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.": "Recorded under a random ID: when and how long GymLog is open, how long in each section, plus device and browser details (e.g. model, system, screen, language, time zone), color theme and version. No exercises, weights or names. Off deletes everything. Stored with Google Firebase; Google sees your IP address.",
   "Trainings bleiben auf diesem Gerät.": "Workouts stay on this device."
 };
 
@@ -2191,6 +2191,7 @@ let einstellungenVon = "start";   // Bereich, aus dem die Einstellungen geöffne
 function zeigeTab(name) {
   const vorher = aktiverTab();
   if (vorher !== name) {
+    besuchTakt(vorher);
     // ein neuer Bereich beginnt oben (beim Neuzeichnen desselben bleibt die Position) und blendet weich ein
     // (Klasse neu setzen, damit die Animation jedes Mal startet)
     window.scrollTo(0, 0);
@@ -5912,15 +5913,23 @@ beiKlick("tab-buddys", {
 });
 
 // =====================================================================
-// 19e. NUTZUNG ZÄHLEN (ohne Namen und Trainings, abschaltbar in den Einstellungen)
+// 19e. NUTZUNG ZÄHLEN (ohne Namen und Trainingsinhalte, abschaltbar in den Einstellungen)
 // =====================================================================
-// Beim ersten Öffnen bekommt das Gerät eine zufällige Kennung. Höchstens einmal am Tag (oder nach einem Update) geht ein Eintrag an nutzung/{id}
-// bei Firebase: zuerst und zuletzt gesehen, System, Browser, App oder Browser, Version. Ohne Konto und ohne Verbindung zu den Buddys.
-// Im Speicher: { erlaubt: true/false, id, zuerst, gesendet: zuletzt angekommener Eintrag als Text, loeschen: [ids] }; fehlt = zum ersten Mal geöffnet
+// Beim ersten Öffnen bekommt das Gerät eine zufällige Kennung. Bei jedem Öffnen und Weglegen geht sein Eintrag an nutzung/{id} bei Firebase:
+// zuerst und zuletzt gesehen, Gerät und Browser, Version, Summen und die letzten Besuche. Ohne Konto und ohne Verbindung zu den Buddys.
+// Im Speicher: { erlaubt: true/false, id, zuerst, gesendet: zuletzt angekommener Eintrag als Text (ohne Besuche), loeschen: [ids],
+//   summe: { besuche, sekunden, tage }, besuche: Text }; fehlt = zum ersten Mal geöffnet
+// Ein Besuch als Text: "von bis sekunden pausen bereiche version", z. B. "1766600000 1766600300 125 1 start20,log105 0.28"; mehrere trennt "|".
+// von und bis in Sekunden seit 1970; sekunden = wirklich zu sehen; pausen = wie oft kurz weggelegt. Kompakt, weil keepalive höchstens 64 KB erlaubt.
 
 const NUTZUNG_SCHLUESSEL = "gymlog_nutzung";
 const NUTZUNG_HIER = location.protocol === "https:";   // Vorschau und Tests auf dem PC zählen nicht mit
 let nutzungKette = Promise.resolve();                  // Anfragen laufen nacheinander, damit ein Löschen nie ein Schreiben überholt
+const BESUCH_PAUSE = 15 * 60;                          // Sekunden: kürzer weg = derselbe Besuch (z. B. Handy zwischen zwei Sätzen gesperrt)
+const BESUCHE_MAX = 500;                               // ältere Besuche zählen nur noch in der Summe
+const BESUCHE_ZEICHEN = 40000;                         // wie in firestore.rules
+const BESUCHE = /^(\d+ \d+ \d+ \d+ (-|[a-z]+\d+(,[a-z]+\d+)*) [\d.]+(\||$))*$/;
+let besuchSeit = null;                                 // seit wann (ms) der offene Bereich zu sehen ist; null = App nicht zu sehen oder Zählen aus
 
 const nutzungVerfuegbar = () => NUTZUNG_HIER && BUDDYS_FIREBASE.projekt !== "" && !!window.crypto;
 
@@ -5932,13 +5941,15 @@ function ladeNutzung() {
   const loeschen = Array.isArray(n.loeschen) ? n.loeschen.filter(id => BUDDY_ID.test(id)) : [];
   if (!n.erlaubt) return { erlaubt: false, loeschen };
   if (!BUDDY_ID.test(n.id) || !DATUM.test(n.zuerst)) return null;
-  return { erlaubt: true, id: n.id, zuerst: n.zuerst, gesendet: typeof n.gesendet === "string" ? n.gesendet : null, loeschen };
+  return { erlaubt: true, id: n.id, zuerst: n.zuerst, gesendet: typeof n.gesendet === "string" ? n.gesendet : null, loeschen,
+    summe: Object.fromEntries(["besuche", "sekunden", "tage"].map(k => [k, Number.isInteger(n.summe?.[k]) ? n.summe[k] : 0])),
+    besuche: typeof n.besuche === "string" && BESUCHE.test(n.besuche) ? n.besuche : "" };
 }
 const speichereNutzung = n => localStorage.setItem(NUTZUNG_SCHLUESSEL, JSON.stringify(n));
 
 const nutzungAn = () => nutzungVerfuegbar() && ladeNutzung()?.erlaubt === true;
 
-// Betriebssystem und Browser, nur grob und ohne Version
+// Betriebssystem und Browser, nur grob
 function geraeteAngaben() {
   const ua = navigator.userAgent;
   const erster = liste => (liste.find(([, muster]) => muster.test(ua)) || ["Andere"])[0];
@@ -5949,20 +5960,106 @@ function geraeteAngaben() {
   return { system, browser, modus: alsApp ? "App" : "Browser" };
 }
 
+// Alles Genauere, was der Browser über das Gerät verrät, als Text; Leeres fehlt (z. B. nennt das iPhone sein Modell nicht)
+async function geraeteDetails() {
+  const ua = navigator.userAgent;
+  const fund = muster => ua.match(muster)?.[1].replace(/_/g, ".");
+  const kennung = { Samsung: "SamsungBrowser", Edge: "Edg(?:e|A|iOS)?", Opera: "(?:OPR|OPT)", Firefox: "(?:Firefox|FxiOS)", Chrome: "(?:Chrome|CriOS)", Safari: "Version" }[geraeteAngaben().browser];
+  const genau = await navigator.userAgentData?.getHighEntropyValues?.(["model", "platformVersion"]).catch(() => null);   // nur Chrome und Verwandte
+  const angaben = {
+    modell: genau?.model || fund(/Android [\d.]+; (?!K\))([^;)]+?)(?: Build[^)]*)?\)/),
+    systemversion: genau?.platformVersion || fund(/(?:iPhone OS|CPU OS|Android|Windows NT|Mac OS X) ([\d_.]+)/),
+    browserversion: kennung && fund(new RegExp(`${kennung}/([\\d.]+)`)),
+    bildschirm: `${screen.width}x${screen.height}@${Math.round(devicePixelRatio * 100) / 100}`,
+    touch: navigator.maxTouchPoints > 0 ? "ja" : "nein",
+    sprache: navigator.language,
+    zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    dunkel: matchMedia("(prefers-color-scheme: dark)").matches ? "ja" : "nein",
+    appsprache: daten.einstellungen.sprache,
+    thema: daten.einstellungen.thema,
+    verbindung: navigator.connection?.effectiveType,
+    kerne: navigator.hardwareConcurrency,
+    speicher: navigator.deviceMemory
+  };
+  return JSON.stringify(Object.fromEntries(Object.entries(angaben).filter(([, w]) => w !== undefined && w !== null && w !== "").map(([k, w]) => [k, String(w).slice(0, 50)])));
+}
+
+const jetztSekunden = () => Math.floor(Date.now() / 1000);
+const besuchAlsText = b => [b.von, b.bis, b.sekunden, b.pausen, Object.entries(b.bereiche).map(([k, s]) => k + s).join(",") || "-", b.version].join(" ");
+function besuchAusText(text) {
+  const [von, bis, sekunden, pausen, bereiche, version] = text.split(" ");
+  return { von: Number(von), bis: Number(bis), sekunden: Number(sekunden), pausen: Number(pausen), version,
+    bereiche: Object.fromEntries(bereiche === "-" ? [] : bereiche.split(",").map(b => [b.replace(/\d+$/, ""), Number(b.match(/\d+$/)[0])])) };
+}
+
+// Ändert die gespeicherten Besuche; aendere bekommt die Liste (neuester zuletzt) und die Summen
+function aendereBesuche(aendere) {
+  const n = nutzungVerfuegbar() ? ladeNutzung() : null;
+  if (n === null || !n.erlaubt) { besuchSeit = null; return; }
+  const liste = n.besuche === "" ? [] : n.besuche.split("|").map(besuchAusText);
+  aendere(liste, n.summe);
+  const texte = liste.slice(-BESUCHE_MAX).map(besuchAlsText);
+  while (texte.join("|").length > BESUCHE_ZEICHEN) texte.shift();
+  speichereNutzung({ ...n, besuche: texte.join("|") });
+}
+
+// Die App ist zu sehen: neuer Besuch, oder der letzte geht nach einer kurzen Pause weiter
+function beginneBesuch() {
+  besuchSeit = Date.now();
+  aendereBesuche((liste, summe) => {
+    const jetzt = jetztSekunden();
+    const letzter = letztes(liste);
+    if (letzter && Math.abs(jetzt - letzter.bis) < BESUCH_PAUSE) { letzter.pausen++; return; }
+    if (!letzter || datumText(new Date(letzter.von * 1000)) !== heuteDatum()) summe.tage++;
+    summe.besuche++;
+    liste.push({ von: jetzt, bis: jetzt, sekunden: 0, pausen: 0, bereiche: {}, version: APP_VERSION });
+  });
+}
+
+// Schreibt dem Bereich die Zeit seit dem letzten Aufruf gut (beim Wechsel des Bereichs und beim Weglegen)
+function besuchTakt(bereich) {
+  if (besuchSeit === null) return;
+  const sekunden = Math.max(0, Math.round((Date.now() - besuchSeit) / 1000));
+  besuchSeit = Date.now();
+  aendereBesuche((liste, summe) => {
+    const b = letztes(liste);
+    if (!b) return;
+    b.bis = jetztSekunden();
+    b.sekunden += sekunden;
+    summe.sekunden += sekunden;
+    if (sekunden > 0) b.bereiche[bereich] = (b.bereiche[bereich] || 0) + sekunden;
+  });
+}
+
+// Beim Öffnen und Zurückholen
+function nutzungBeginn() {
+  if (!nutzungVerfuegbar()) return;
+  if (ladeNutzung() === null) { setzeNutzung(true); return; }   // zum ersten Mal geöffnet
+  beginneBesuch();
+  nutzungAbgleich();
+}
+// Beim Weglegen und Schließen
+function nutzungEnde() {
+  besuchTakt(aktiverTab());
+  besuchSeit = null;
+  nutzungAbgleich();
+}
+
 // Schaltet das Zählen an oder aus; beim Ausschalten wird ein vorhandener Eintrag bei Firebase gelöscht
 function setzeNutzung(erlaubt) {
   const n = ladeNutzung();
   if (n !== null && n.erlaubt === erlaubt) return;
   const loeschen = n === null ? [] : n.erlaubt ? n.loeschen.concat(n.id) : n.loeschen;
   speichereNutzung(erlaubt ? { erlaubt, id: zufallsText(16), zuerst: heuteDatum(), gesendet: null, loeschen } : { erlaubt, loeschen });
+  besuchSeit = null;
+  if (erlaubt) beginneBesuch();
   nutzungAbgleich();
 }
 
 // Startet einen Durchgang; klappt er nicht, kommt der nächste beim nächsten Öffnen
 function nutzungAbgleich() {
   if (!nutzungVerfuegbar()) return nutzungKette;
-  if (ladeNutzung() === null) setzeNutzung(true);   // zum ersten Mal geöffnet; ruft den Abgleich selbst auf
-  else nutzungKette = nutzungKette.then(nutzungLauf).catch(() => {});
+  nutzungKette = nutzungKette.then(nutzungLauf).catch(() => {});
   return nutzungKette;
 }
 
@@ -5974,18 +6071,21 @@ async function nutzungLauf() {
     const da = ladeNutzung();
     if (da !== null) speichereNutzung({ ...da, loeschen: da.loeschen.filter(x => x !== id) });
   }
+  if (!nutzungAn()) return;
+  const geraet = await geraeteDetails();
   const n = ladeNutzung();
   if (n === null || !n.erlaubt) return;
-  const eintrag = { zuerst: n.zuerst, zuletzt: heuteDatum(), ...geraeteAngaben(), version: APP_VERSION };
+  const eintrag = { zuerst: n.zuerst, zuletzt: heuteDatum(), ...geraeteAngaben(), version: APP_VERSION, geraet, summe: [n.summe.besuche, n.summe.sekunden, n.summe.tage].join("/") };
   const text = JSON.stringify(eintrag);
   if (text === n.gesendet) return;
+  eintrag.besuche = n.besuche;
   const fields = Object.fromEntries(Object.entries(eintrag).map(([k, w]) => [k, { stringValue: w }]));
-  const r = await fbAnfrage(adresse(n.id), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  const r = await fbAnfrage(adresse(n.id), { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });   // keepalive: kommt auch an, wenn die App gerade geschlossen wird
   const da = ladeNutzung();
   if (r.status === 200 && da !== null && da.id === n.id) speichereNutzung({ ...da, gesendet: text });
 }
 
-const nutzungText = () => T("Gezählt werden nur eine zufällige Kennung, erste und letzte Nutzung, Betriebssystem, Browser, ob GymLog als App läuft, und die Version. Keine Trainings, kein Name. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.");
+const nutzungText = () => T("Aufgezeichnet wird unter einer zufälligen Kennung: wann und wie lange GymLog offen ist, wie lange in welchem Bereich, dazu Angaben zu Gerät und Browser (z. B. Modell, System, Bildschirm, Sprache, Zeitzone), Farbthema und Version. Keine Übungen, Gewichte oder Namen. Aus löscht alles. Gespeichert bei Google Firebase, Google sieht deine IP-Adresse.");
 
 // Umschalter in den Einstellungen
 function nutzungEinstellungHtml() {
@@ -6133,12 +6233,12 @@ else zeigeTab("start");
 
 // Beim Öffnen und bei jedem Zurückholen der App: Daten aus anderen Fenstern übernehmen, Buddys abgleichen
 buddysAbgleich();
-nutzungAbgleich();
+if (document.visibilityState === "visible") nutzungBeginn();
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible") { nutzungEnde(); return; }
   uebernimmGespeichertes();
   buddysAbgleich();
-  nutzungAbgleich();
+  nutzungBeginn();
 });
 window.addEventListener("storage", e => {
   if (e.key === SCHLUESSEL) uebernimmGespeichertes();

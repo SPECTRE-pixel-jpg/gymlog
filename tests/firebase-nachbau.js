@@ -44,7 +44,7 @@ async function richteFirebaseEin(context, fb) {
       if (req.method() === "DELETE") { fb.nutzung.delete(nr); return antwort(route, 200, {}); }
       if (req.method() !== "PATCH" || nr.length !== 22) return fehler(route, 403, "PERMISSION_DENIED");
       const neu = req.postDataJSON().fields;
-      if (Object.keys(neu).sort().join() !== "browser,modus,system,version,zuerst,zuletzt") return fehler(route, 403, "PERMISSION_DENIED");
+      if (Object.keys(neu).sort().join() !== "besuche,browser,geraet,modus,summe,system,version,zuerst,zuletzt") return fehler(route, 403, "PERMISSION_DENIED");
       fb.nutzung.set(nr, neu);
       return antwort(route, 200, { fields: neu });
     }
